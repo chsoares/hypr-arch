@@ -442,7 +442,7 @@ Scope {
                                     property real realSpacing: 15
                                     spacing: 0
                                     
-                                    // Novo Revealer para o IP da tun0 - PRIMEIRO (último visualmente)
+                                    // Revealer para o IP da VPN (tun0 preferido, wg0 como fallback)
                                     Revealer {
                                         reveal: ipFetcher.tun0IsUp // Usando o novo ID 'ipFetcher'
                                         Layout.fillHeight: true

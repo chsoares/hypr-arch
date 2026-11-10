@@ -7,6 +7,8 @@ Item {
     id: root
 
     property string ipAddress: ""
+    // Kept under the old name for Bar.qml compatibility; now means either
+    // tun0 or wg0 has an IPv4 address.
     property bool tun0IsUp: false
 
     // Uma propriedade temporária para saber se o IP foi encontrado NESTE ciclo de Process.
@@ -14,7 +16,7 @@ Item {
 
     Process {
         id: ipProcess
-        command: ["bash", "-c", "ip -4 addr show tun0 | grep -oP '(?<=inet\\s)\\d+(\\.\\d+){3}'"]
+        command: ["bash", "-c", "for iface in tun0 wg0; do ip=$(ip -4 addr show \"$iface\" 2>/dev/null | grep -oP '(?<=inet\\s)\\d+(\\.\\d+){3}' | head -n 1); if [ -n \"$ip\" ]; then echo \"$ip\"; exit 0; fi; done"]
         running: true // Inicia automaticamente na criação
 
         stdout: SplitParser {
@@ -47,7 +49,7 @@ Item {
             if (!root.ipFoundThisCycle) {
                 root.ipAddress = "";
                 root.tun0IsUp = false;
-                console.log("ipfetcher.qml: No IP found in this cycle. Resetting IP/tun0 status.");
+                console.log("ipfetcher.qml: No IP found on tun0 or wg0. Resetting VPN status.");
             }
             
             // Resetar a flag para o proximo ciclo
