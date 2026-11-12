@@ -178,3 +178,6 @@ nuspell
 
 # === BUILD DEPENDENCIES (for AUR packages) ===
 base-devel
+
+# === INPUT / MOUSE ===
+python-evdev
