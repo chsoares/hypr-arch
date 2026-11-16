@@ -137,6 +137,7 @@ Singleton {
                     property bool showPerformanceProfileToggle: false
                 }
                 property JsonObject tray: JsonObject {
+                    property bool enabled: false
                     property bool monochromeIcons: true
                     property list<string> blacklistedApps: ["spotify-client", "electron"]
                 }
