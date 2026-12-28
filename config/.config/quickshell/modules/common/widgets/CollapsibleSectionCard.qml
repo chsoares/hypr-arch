@@ -1,0 +1,119 @@
+import "root:/modules/common"
+import "root:/modules/common/widgets"
+import QtQuick
+import QtQuick.Layouts
+
+/**
+ * Collapsible panel section with the same geometry and animation as the
+ * audio panel's Applications/Media cards.
+ */
+Rectangle {
+    id: card
+
+    property string title: ""
+    property string iconName: ""
+    property bool collapsed: false
+    property real contentSpacing: 4
+    property alias headerActions: headerActionsRow.data
+
+    readonly property real headerHeight: headerRow.implicitHeight
+    readonly property real contentHeight: contentColumn.implicitHeight
+    signal toggleRequested()
+
+    default property alias content: contentColumn.data
+
+    Layout.fillWidth: true
+    color: Appearance.colors.colLayer2
+    radius: Appearance.rounding.normal
+    clip: true
+    implicitHeight: 24 + headerHeight + (collapsed ? 0 : 8 + contentHeight)
+
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Appearance.animation.elementMove.duration
+            easing.type: Appearance.animation.elementMove.type
+            easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+        }
+    }
+
+    RowLayout {
+        id: headerRow
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            topMargin: 12
+            leftMargin: 12
+            rightMargin: 12
+        }
+        spacing: 8
+
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            visible: card.iconName.length > 0
+            text: card.iconName
+            iconSize: Appearance.font.pixelSize.larger
+            color: Appearance.colors.colOnLayer1
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            font.pixelSize: Appearance.font.pixelSize.large
+            color: Appearance.colors.colOnLayer1
+            text: card.title
+        }
+
+        Row {
+            id: headerActionsRow
+            visible: children.length > 0
+            spacing: 4
+            Layout.alignment: Qt.AlignVCenter
+        }
+
+        RippleButton {
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 30
+            implicitHeight: 30
+            buttonRadius: Appearance.rounding.full
+            colBackground: Appearance.colors.colLayer3Hover
+            colBackgroundHover: Appearance.colors.colLayer3Active
+            colRipple: Appearance.colors.colLayer3Active
+            onClicked: card.toggleRequested()
+
+            contentItem: MaterialSymbol {
+                text: card.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"
+                iconSize: Appearance.font.pixelSize.larger
+                horizontalAlignment: Text.AlignHCenter
+                color: Appearance.colors.colOnLayer1
+            }
+        }
+    }
+
+    Item {
+        id: contentArea
+        anchors {
+            top: headerRow.bottom
+            topMargin: 8
+            left: parent.left
+            right: parent.right
+            leftMargin: 12
+            rightMargin: 12
+        }
+        height: contentColumn.implicitHeight
+        opacity: card.collapsed ? 0 : 1
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Appearance.animation.elementMove.duration / 2
+                easing.type: Appearance.animation.elementMove.type
+                easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+            }
+        }
+
+        ColumnLayout {
+            id: contentColumn
+            width: parent.width
+            spacing: card.contentSpacing
+        }
+    }
+}

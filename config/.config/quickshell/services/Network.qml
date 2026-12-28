@@ -25,11 +25,17 @@ Singleton {
     property bool refreshing: false
     property string wifiStatus: "disconnected"
     property var wifiNetworks: []
+    readonly property int activeWifiFrequency: {
+        const active = root.wifiNetworks.find(network => network.active);
+        return active ? (active.frequency ?? 0) : 0;
+    }
     property string networkName: ""
     property int networkStrength: 0
     property var activeDevice: ({})
     property string linkSpeed: ""
     property string connectivity: "unknown"
+    property string networkState: ""
+    property var savedProfiles: []
     property string lastError: ""
 
     readonly property var activeAddresses: activeDevice.addresses ?? []
@@ -39,6 +45,7 @@ Singleton {
     readonly property string macAddress: activeDevice.mac ?? ""
     readonly property string interfaceName: activeDevice.device ?? ""
     readonly property string activeConnection: activeDevice.connection ?? ""
+    readonly property bool restricted: connectivity === "portal" || connectivity === "limited"
 
     readonly property string materialSymbol: {
         if (root.ethernet)
@@ -67,12 +74,47 @@ Singleton {
         return protectedLine.split(":").map(part => part.split("\u0001").join(":"));
     }
 
+    function isSavedNetwork(ssid: string): bool {
+        return root.savedProfiles.includes(ssid);
+    }
+
+    function bandLabel(frequency: int): string {
+        const f = Number(frequency);
+        if (!f || f <= 0)
+            return "";
+        if (f >= 2400 && f < 2500)
+            return "2.4 GHz";
+        if (f >= 4900 && f < 5925)
+            return "5 GHz";
+        if (f >= 5925 && f < 7125)
+            return "6 GHz";
+        return `${(f / 1000).toFixed(1)} GHz`;
+    }
+
+    function refreshDetails() {
+        if (root.interfaceName.length > 0)
+            root.fetchDeviceInfo(root.interfaceName);
+    }
+
+    function forgetNetwork(ssid: string) {
+        if (ssid.length === 0)
+            return;
+        root.lastError = "";
+        forgetProc.ssid = ssid;
+        forgetProc.running = false;
+        forgetProc.running = true;
+    }
+
     function update() {
         refreshing = true;
         deviceStatusProc.running = false;
         deviceStatusProc.running = true;
         wifiRadioProc.running = false;
         wifiRadioProc.running = true;
+        generalStatusProc.running = false;
+        generalStatusProc.running = true;
+        connectionsProc.running = false;
+        connectionsProc.running = true;
     }
 
     function refreshAll() {
@@ -343,6 +385,62 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             const value = linkSpeedStdout.text.trim();
             root.linkSpeed = (value.length > 0 && Number(value) > 0) ? value : "";
+        }
+    }
+
+    Process {
+        id: generalStatusProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["nmcli", "-t", "-f", "STATE,CONNECTIVITY", "general"]
+        stdout: StdioCollector { id: generalStatusStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                return;
+            const parts = generalStatusStdout.text.trim().split(":");
+            if (parts.length >= 2) {
+                root.networkState = parts[0];
+                root.connectivity = parts[1];
+            }
+        }
+    }
+
+    Process {
+        id: connectionsProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"]
+        stdout: StdioCollector { id: connectionsStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                return;
+            const names = [];
+            for (const line of connectionsStdout.text.trim().split("\n")) {
+                if (!line.trim())
+                    continue;
+                const parts = root.splitTerseLine(line);
+                if (parts.length < 2)
+                    continue;
+                const name = parts[0];
+                const type = parts[1];
+                if ((type === "802-11-wireless" || type === "wifi") && !names.includes(name))
+                    names.push(name);
+            }
+            root.savedProfiles = names;
+        }
+    }
+
+    Process {
+        id: forgetProc
+        property string ssid: ""
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["nmcli", "connection", "delete", "id", ssid]
+        stderr: SplitParser {
+            onRead: data => {
+                root.lastError = data;
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.update();
+            root.refreshWifiNetworks();
         }
     }
 

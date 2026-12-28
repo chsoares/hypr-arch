@@ -27,10 +27,25 @@ Singleton {
         ? UPower.displayDevice.percentage
         : (mockEnabled ? Math.max(0, Math.min(1, (Config.options.battery.mock.level ?? 0) / 100)) : 0)
     readonly property bool allowAutomaticSuspend: Config.options.battery.automaticSuspend
-    readonly property bool healthSupported: realAvailable && (UPower.displayDevice.healthSupported ?? false)
-    readonly property real healthPercentage: realAvailable ? (UPower.displayDevice.healthPercentage ?? 0) : 0
-    readonly property real timeToEmpty: realAvailable ? (UPower.displayDevice.timeToEmpty ?? 0) : 0
-    readonly property real timeToFull: realAvailable ? (UPower.displayDevice.timeToFull ?? 0) : 0
+    readonly property bool healthSupported: realAvailable ? (UPower.displayDevice.healthSupported ?? false) : mock
+    readonly property real healthPercentage: realAvailable
+        ? (UPower.displayDevice.healthPercentage ?? 0)
+        : (mock ? 0.92 : 0)
+    readonly property real timeToEmpty: realAvailable
+        ? (UPower.displayDevice.timeToEmpty ?? 0)
+        : (mock && !isCharging ? Math.round(percentage * 240 * 60) : 0)
+    readonly property real timeToFull: realAvailable
+        ? (UPower.displayDevice.timeToFull ?? 0)
+        : (mock && isCharging ? Math.round((1 - percentage) * 90 * 60) : 0)
+    readonly property real chargeRate: realAvailable
+        ? Math.abs(UPower.displayDevice.changeRate ?? 0)
+        : (mock ? (isCharging ? 18.4 : 7.6) : 0)
+    readonly property real energy: realAvailable
+        ? (UPower.displayDevice.energy ?? 0)
+        : (mock ? percentage * 56 : 0)
+    readonly property real energyCapacity: realAvailable
+        ? (UPower.displayDevice.energyCapacity ?? 0)
+        : (mock ? 56 : 0)
     readonly property string model: realAvailable ? (UPower.displayDevice.model ?? "") : (mock ? "Mock battery" : "")
 
     property bool isLow: percentage <= Config.options.battery.low / 100

@@ -168,6 +168,12 @@ Singleton {
                 }
             }
 
+            property JsonObject bluetooth: JsonObject {
+                property JsonObject mock: JsonObject {
+                    property bool enable: false
+                }
+            }
+
             property JsonObject dock: JsonObject {
                 property bool enable: false
                 property bool monochromeIcons: true
