@@ -37,7 +37,6 @@ Scope {
     property real uploadRate: 0
     property real pingLatency: -1
     property var pingSamples: []
-    property real fakeTrafficLevel: 0.25
 
     readonly property bool hasPingSamples: pingSamples.length > 0
     readonly property real packetLoss: {
@@ -277,16 +276,6 @@ Scope {
     FileView {
         id: netDevFile
         path: "/proc/net/dev"
-    }
-
-    Timer {
-        interval: 800
-        running: root.open && Network.connected
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            root.fakeTrafficLevel = 0.12 + Math.random() * 0.7;
-        }
     }
 
     Process {
@@ -531,18 +520,28 @@ Scope {
                             visible: Network.connected
 
                             Rectangle {
+                                id: trafficTrack
                                 anchors.fill: parent
                                 radius: height / 2
+                                clip: true
                                 color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
 
                                 Rectangle {
+                                    id: trafficSegment
                                     height: parent.height
+                                    width: parent.width / 3
                                     radius: height / 2
-                                    width: Math.max(height, parent.width * root.fakeTrafficLevel)
                                     color: Appearance.colors.colPrimary
 
-                                    Behavior on width {
-                                        NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                                    SequentialAnimation on x {
+                                        running: root.open && Network.connected
+                                        loops: Animation.Infinite
+                                        NumberAnimation {
+                                            from: -trafficSegment.width
+                                            to: trafficTrack.width
+                                            duration: 1800
+                                            easing.type: Easing.Linear
+                                        }
                                     }
                                 }
                             }
