@@ -1,100 +1,91 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/services"
-import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 
-Item {
+Rectangle {
     id: root
-    required property PwNode node;
-	PwObjectTracker { objects: [ node ] }
+    required property PwNode node
+    PwObjectTracker { objects: [ node ] }
 
-    implicitHeight: rowLayout.implicitHeight
+    readonly property bool muted: root.node?.audio?.muted ?? false
+    readonly property real volume: root.node?.audio?.volume ?? 0
+    readonly property string appName: {
+        const props = root.node?.properties ?? {};
+        let app = props["application.name"] ?? (root.node?.description ?? "");
+        if (!app || app.length === 0)
+            app = root.node?.name ?? qsTr("Unknown application");
+        const media = props["media.name"];
+        return media !== undefined && media.length > 0 ? `${app} • ${media}` : app;
+    }
 
-    RowLayout {
-        id: rowLayout
+    color: Appearance.colors.colLayer2
+    radius: Appearance.rounding.small
+    implicitHeight: column.implicitHeight + 16
+
+    ColumnLayout {
+        id: column
         anchors.fill: parent
-        spacing: 5
+        anchors.margins: 8
+        spacing: 4
 
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: 8
 
-            StyledText {
-                Layout.fillWidth: true
-                font.pixelSize: Appearance.font.pixelSize.small
-                elide: Text.ElideRight
-                text: {
-                    // application.name -> description -> name
-                    const app = root.node.properties["application.name"] ?? (root.node.description != "" ? root.node.description : root.node.name);
-                    const media = root.node.properties["media.name"];
-                    return media != undefined ? `${app} • ${media}` : app;
+            RippleButton {
+                Layout.preferredWidth: 28
+                Layout.preferredHeight: 28
+                buttonRadius: 14
+                onClicked: {
+                    if (root.node?.audio)
+                        root.node.audio.muted = !root.node.audio.muted;
+                }
+
+                contentItem: MaterialSymbol {
+                    anchors.centerIn: parent
+                    text: root.muted ? "volume_off" : "volume_up"
+                    iconSize: Appearance.font.pixelSize.large
+                    color: root.muted ? Appearance.colors.colOnLayer2Disabled : Appearance.colors.colOnLayer2
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                StyledToolTip {
+                    content: root.muted ? qsTr("Unmute") : qsTr("Mute")
                 }
             }
 
-            RowLayout {
-                spacing: 5
-                Image {
-                    property real size: 16
-                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                    visible: source != ""
-                    sourceSize.width: size
-                    sourceSize.height: size
-                    source: {
-                        let icon;
-                        icon = AppSearch.guessIcon(root.node.properties["application.icon-name"]);
-                        if (AppSearch.iconExists(icon)) return Quickshell.iconPath(icon, "image-missing");
-                        icon = AppSearch.guessIcon(root.node.properties["node.name"]);
-                        return Quickshell.iconPath(icon, "image-missing");
-                    }
-                }
-                
-                StyledSlider {
-                    id: slider
-                    Layout.fillWidth: true
-                    enabled: !root.node.audio.muted
-                    opacity: root.node.audio.muted ? 0.5 : 1.0
-                    value: root.node.audio.volume
-                    onValueChanged: root.node.audio.volume = value
-                    
-                    Behavior on opacity {
-                        animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                    }
-                }
-                
-                RippleButton {
-                    id: muteButton
-                    Layout.preferredWidth: 28
-                    Layout.preferredHeight: 28
-                    Layout.alignment: Qt.AlignVCenter
-                    buttonRadius: 14
-                    
-                    onClicked: {
-                        root.node.audio.muted = !root.node.audio.muted
-                    }
-                    
-                    contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: root.node.audio.muted ? "volume_off" : "volume_up"
-                        iconSize: 24
-                        color: root.node.audio.muted ? Appearance.colors.colOnLayer2Disabled : Appearance.colors.colOnLayer2
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        
-                        Behavior on color {
-                            animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
-                        }
-                    }
-                    
-                    StyledToolTip {
-                        content: root.node.audio.muted ? qsTr("Unmute") : qsTr("Mute")
-                    }
-                }
+            StyledText {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                font.pixelSize: Appearance.font.pixelSize.normal
+                color: root.muted ? Appearance.colors.colOnLayer2Disabled : Appearance.colors.colOnLayer2
+                text: root.appName
+            }
+
+            StyledText {
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: Appearance.colors.colSubtext
+                text: `${Math.round(root.volume * 100)}%`
+            }
+        }
+
+        StyledSlider {
+            Layout.fillWidth: true
+            scale: 0.8
+            from: 0
+            to: 1.5
+            enabled: !root.muted
+            opacity: root.muted ? 0.5 : 1.0
+            value: root.volume
+            onValueChanged: {
+                if (root.node?.audio)
+                    root.node.audio.volume = value;
             }
         }
     }

@@ -485,20 +485,21 @@ Scope {
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
-                                Row {
+                                RowLayout {
                                     spacing: 4
 
                                     MaterialSymbol {
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: "package_2"
                                         iconSize: Appearance.font.pixelSize.larger
                                         color: Appearance.colors.colOnLayer0
                                     }
 
                                     StyledText {
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: yayUpdates.updateCount
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         color: Appearance.colors.colOnLayer0
-                                        verticalAlignment: Text.AlignVCenter
                                     }
                                 }
                             }
@@ -507,20 +508,21 @@ Scope {
                                 reveal: ipFetcher.tun0IsUp
                                 Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignVCenter
-                                Row {
+                                RowLayout {
                                     spacing: 4
 
                                     MaterialSymbol {
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: "vpn_lock"
                                         iconSize: Appearance.font.pixelSize.larger
                                         color: Appearance.colors.colOnLayer0
                                     }
 
                                     StyledText {
+                                        Layout.alignment: Qt.AlignVCenter
                                         text: ipFetcher.ipAddress
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         color: Appearance.colors.colOnLayer0
-                                        verticalAlignment: Text.AlignVCenter
                                     }
                                 }
                             }

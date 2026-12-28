@@ -10,7 +10,6 @@ import Quickshell.Bluetooth
 import Quickshell.Hyprland
 
 QuickToggleButton {
-    visible: BluetoothStatus.available
     toggled: BluetoothStatus.bluetoothEnabled
     buttonIcon: BluetoothStatus.bluetoothConnected ? "bluetooth_connected" : BluetoothStatus.bluetoothEnabled ? "bluetooth" : "bluetooth_disabled"
     onClicked: {
