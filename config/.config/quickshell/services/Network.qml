@@ -44,7 +44,12 @@ Singleton {
 
     readonly property var activeAddresses: activeDevice.addresses ?? []
     readonly property var dnsServers: activeDevice.dns ?? []
-    readonly property string ipAddress: activeAddresses.length > 0 ? activeAddresses[0] : ""
+    readonly property string ipAddressRaw: activeAddresses.length > 0 ? activeAddresses[0] : ""
+    readonly property string ipAddress: ipAddressRaw.split("/")[0]
+    readonly property string ipPrefix: {
+        const parts = ipAddressRaw.split("/");
+        return parts.length > 1 ? parts[1] : "";
+    }
     readonly property string gateway: activeDevice.gateway ?? ""
     readonly property string macAddress: activeDevice.mac ?? ""
     readonly property string interfaceName: activeDevice.device ?? ""

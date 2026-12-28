@@ -486,12 +486,9 @@ Scope {
                         text: Network.lastError
                     }
 
-                    // Principal connection info (outside the boxes)
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                        spacing: 10
+                    // Principal connection info (same open section style as Audio Output/Input)
+                    PanelCard {
+                        fillColor: Appearance.colors.colLayer1
 
                         RowLayout {
                             Layout.fillWidth: true
@@ -503,7 +500,7 @@ Scope {
                                 text: root.connectionTitle()
                                 font.pixelSize: Appearance.font.pixelSize.large
                                 color: Network.connected
-                                    ? Appearance.colors.colOnLayer0
+                                    ? Appearance.colors.colOnLayer1
                                     : Appearance.colors.colSubtext
                             }
 
@@ -515,12 +512,10 @@ Scope {
                             }
                         }
 
-                        GridLayout {
+                        ColumnLayout {
                             Layout.fillWidth: true
                             visible: Network.connected
-                            columns: 2
-                            columnSpacing: 12
-                            rowSpacing: 10
+                            spacing: 6
 
                             QuickStat {
                                 iconName: "public"
@@ -534,7 +529,7 @@ Scope {
                                 value: root.formatPing()
                                 valueColor: root.hasPingSamples && root.pingLatency < 0
                                     ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer0
+                                    : Appearance.colors.colSubtext
                             }
                             QuickStat {
                                 iconName: "upload"
@@ -600,6 +595,12 @@ Scope {
                                 label: qsTr("DNS")
                                 value: Network.dnsServers.length > 0 ? Network.dnsServers.join(", ") : "—"
                                 copyable: Network.dnsServers.length > 0
+                            }
+                            StatCell {
+                                visible: Network.ipPrefix.length > 0
+                                Layout.columnSpan: 2
+                                label: qsTr("Subnet prefix")
+                                value: `/${Network.ipPrefix}`
                             }
                             StatCell {
                                 label: qsTr("Interface")
@@ -830,51 +831,47 @@ Scope {
         }
     }
 
-    component QuickStat: ColumnLayout {
+    component QuickStat: Item {
         id: stat
         property string iconName: ""
         property string label: ""
         property string value: ""
         property bool copyable: false
-        property color valueColor: Appearance.colors.colOnLayer0
+        property color valueColor: Appearance.colors.colSubtext
         readonly property bool hovered: copyArea.containsMouse
 
         Layout.fillWidth: true
-        spacing: 2
+        implicitHeight: row.implicitHeight
 
         RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
+            id: row
+            anchors.fill: parent
+            spacing: 8
 
             MaterialSymbol {
                 Layout.alignment: Qt.AlignVCenter
                 text: stat.iconName
-                iconSize: Appearance.font.pixelSize.normal
-                color: Appearance.colors.colPrimary
+                iconSize: Appearance.font.pixelSize.large
+                color: Appearance.colors.colOnLayer1
             }
 
             StyledText {
                 Layout.fillWidth: true
+                elide: Text.ElideRight
                 text: stat.label
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colSubtext
+                font.pixelSize: Appearance.font.pixelSize.normal
+                color: Appearance.colors.colOnLayer1
             }
-        }
-
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: valueRow.implicitHeight
 
             RowLayout {
-                id: valueRow
-                anchors.fill: parent
-                spacing: 6
+                Layout.alignment: Qt.AlignVCenter
+                spacing: 4
 
                 StyledText {
-                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
                     elide: Text.ElideRight
                     text: stat.value.length > 0 ? stat.value : "—"
-                    font.pixelSize: Appearance.font.pixelSize.normal
+                    font.pixelSize: Appearance.font.pixelSize.small
                     color: stat.valueColor
                 }
 
@@ -883,18 +880,18 @@ Scope {
                     visible: stat.copyable && stat.value.length > 0
                     text: "content_copy"
                     iconSize: Appearance.font.pixelSize.small
-                    color: stat.hovered ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                    color: stat.hovered ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
                 }
             }
+        }
 
-            MouseArea {
-                id: copyArea
-                anchors.fill: parent
-                enabled: stat.copyable && stat.value.length > 0
-                hoverEnabled: true
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: root.copyText(stat.value)
-            }
+        MouseArea {
+            id: copyArea
+            anchors.fill: parent
+            enabled: stat.copyable && stat.value.length > 0
+            hoverEnabled: true
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: root.copyText(stat.value)
         }
     }
 
