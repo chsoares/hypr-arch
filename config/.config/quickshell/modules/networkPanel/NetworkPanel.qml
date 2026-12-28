@@ -21,6 +21,7 @@ Scope {
     property string speedtestDownload: ""
     property string speedtestUpload: ""
     property string speedtestError: ""
+    property bool detailsCollapsed: false
     property bool wifiCollapsed: false
     property bool speedtestCollapsed: false
     readonly property bool speedtestRunning: speedtestPhase === "download" || speedtestPhase === "upload"
@@ -492,19 +493,12 @@ Scope {
                         text: Network.lastError
                     }
 
-                    // Connection (principal, open on the panel background)
+                    // Principal connection row (outside the boxes)
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.leftMargin: 4
                         Layout.rightMargin: 4
                         spacing: 8
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: qsTr("Connection")
-                            font.pixelSize: Appearance.font.pixelSize.large
-                            color: Appearance.colors.colOnLayer0
-                        }
 
                         Rectangle {
                             Layout.fillWidth: true
@@ -585,10 +579,19 @@ Scope {
                                 color: Appearance.colors.colSubtext
                             }
                         }
+                    }
+
+                    // Connection details (boxed extra)
+                    CollapsibleSectionCard {
+                        visible: Network.connected
+                        title: qsTr("Connection details")
+                        iconName: "info"
+                        collapsed: root.detailsCollapsed
+                        contentSpacing: 10
+                        onToggleRequested: root.detailsCollapsed = !root.detailsCollapsed
 
                         GridLayout {
                             Layout.fillWidth: true
-                            visible: Network.connected
                             columns: 2
                             columnSpacing: 12
                             rowSpacing: 10
@@ -639,21 +642,18 @@ Scope {
                                 copyable: Network.macAddress.length > 0
                             }
                         }
-                    }
 
-                    // Activity (principal, open on the panel background)
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                        visible: Network.connected
-                        spacing: 8
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 1
+                            color: Appearance.colors.colOutlineVariant
+                        }
 
                         StyledText {
                             Layout.fillWidth: true
                             text: qsTr("Activity")
-                            font.pixelSize: Appearance.font.pixelSize.large
-                            color: Appearance.colors.colOnLayer0
+                            font.pixelSize: Appearance.font.pixelSize.normal
+                            color: Appearance.colors.colOnLayer1
                         }
 
                         GridLayout {
@@ -667,14 +667,14 @@ Scope {
                                 value: root.formatPing()
                                 valueColor: root.hasPingSamples && root.pingLatency < 0
                                     ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer0
+                                    : Appearance.colors.colOnLayer2
                             }
                             StatCell {
                                 label: qsTr("Packet loss")
                                 value: root.formatPacketLoss()
                                 valueColor: root.hasPingSamples && root.packetLoss > 0
                                     ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer0
+                                    : Appearance.colors.colOnLayer2
                             }
                             StatCell {
                                 label: qsTr("Download")
@@ -941,7 +941,7 @@ Scope {
         property string label: ""
         property string value: ""
         property bool copyable: false
-        property color valueColor: Appearance.colors.colOnLayer0
+        property color valueColor: Appearance.colors.colOnLayer2
         readonly property bool hovered: cellCopyArea.containsMouse
 
         Layout.fillWidth: true
