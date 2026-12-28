@@ -201,11 +201,6 @@ Scope {
                                 Layout.fillWidth: true
                                 spacing: 8
 
-                                MaterialSymbol {
-                                    text: root.outputMuted ? "volume_off" : "volume_up"
-                                    iconSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.colors.colOnLayer1
-                                }
                                 StyledText {
                                     Layout.fillWidth: true
                                     font.pixelSize: Appearance.font.pixelSize.large
@@ -296,11 +291,6 @@ Scope {
                                 Layout.fillWidth: true
                                 spacing: 8
 
-                                MaterialSymbol {
-                                    text: root.inputMuted ? "mic_off" : "mic"
-                                    iconSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.colors.colOnLayer1
-                                }
                                 StyledText {
                                     Layout.fillWidth: true
                                     font.pixelSize: Appearance.font.pixelSize.large
@@ -391,11 +381,6 @@ Scope {
                                 Layout.fillWidth: true
                                 spacing: 8
 
-                                MaterialSymbol {
-                                    text: "apps"
-                                    iconSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.colors.colOnLayer1
-                                }
                                 StyledText {
                                     Layout.fillWidth: true
                                     font.pixelSize: Appearance.font.pixelSize.large

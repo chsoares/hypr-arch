@@ -77,7 +77,13 @@ Rectangle {
 
         StyledSlider {
             Layout.fillWidth: true
-            scale: 0.8
+            Layout.preferredHeight: 12
+            scale: 0.4
+            trackHeight: 6
+            handleHeight: 16
+            handleWidth: 3
+            backgroundDotSize: 2
+            backgroundDotMargins: 2
             from: 0
             to: 1.5
             enabled: !root.muted

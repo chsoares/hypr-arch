@@ -470,7 +470,6 @@ Scope {
 
                             Revealer { // Microphone muted
                                 reveal: Audio.source?.audio?.muted ?? false
-                                Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
@@ -482,7 +481,6 @@ Scope {
 
                             Revealer { // Package updates
                                 reveal: yayUpdates.hasUpdates
-                                Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 RowLayout {
@@ -506,7 +504,6 @@ Scope {
 
                             Revealer { // VPN IP
                                 reveal: ipFetcher.tun0IsUp
-                                Layout.fillHeight: true
                                 Layout.alignment: Qt.AlignVCenter
                                 RowLayout {
                                     spacing: 4
