@@ -420,9 +420,9 @@ Scope {
                             }
 
                             BarPanelButton { // Audio
-                                iconName: ((Audio.sink?.audio?.muted ?? false) || (Audio.sink?.audio?.volume ?? 0) <= 0.001)
-                                    ? "volume_off"
-                                    : ((Audio.sink?.audio?.volume ?? 0) < 0.5 ? "volume_down" : "volume_up")
+                                iconName: "volume_mute"
+                                iconSize: 25
+                                iconFill: 1
                                 tooltip: qsTr("Audio")
                                 toggled: GlobalStates.activeRightSidebar === "audio"
                                 onClicked: GlobalStates.toggleRightSidebar("audio")
@@ -469,11 +469,22 @@ Scope {
                             }
 
                             Revealer { // Microphone muted
-                                reveal: Audio.source?.audio?.muted ?? false
+                                reveal: Audio.sourceMuted
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
                                     text: "mic_off"
+                                    iconSize: Appearance.font.pixelSize.larger
+                                    color: Appearance.colors.colOnLayer0
+                                }
+                            }
+
+                            Revealer { // Output sound muted
+                                reveal: Audio.sinkMuted
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.rightMargin: reveal ? 10 : 0
+                                MaterialSymbol {
+                                    text: "volume_off"
                                     iconSize: Appearance.font.pixelSize.larger
                                     color: Appearance.colors.colOnLayer0
                                 }

@@ -11,6 +11,8 @@ RippleButton {
     property string iconName: ""
     property string iconSource: ""
     property string tooltip: ""
+    property real iconSize: Appearance.font.pixelSize.larger
+    property real iconFill: 0
 
     Layout.alignment: Qt.AlignVCenter
     Layout.fillWidth: false
@@ -33,7 +35,8 @@ RippleButton {
             anchors.centerIn: parent
             visible: root.iconName.length > 0
             text: root.iconName
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: root.iconSize
+            fill: root.iconFill
             color: root.toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer0
         }
 

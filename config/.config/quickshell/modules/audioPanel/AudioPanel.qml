@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 
@@ -19,13 +18,11 @@ Scope {
     readonly property bool outputMuted: Audio.sink?.audio?.muted ?? false
     readonly property bool outputHasAudio: !!(Audio.sink?.audio)
     readonly property real outputVolume: Audio.sink?.audio?.volume ?? 0
-    readonly property bool inputUntyped: !!Audio.source && !(Audio.source?.audio)
-    readonly property bool inputHasAudio: !!(Audio.source?.audio) || inputUntyped
-    readonly property bool inputMuted: Audio.source?.audio ? Audio.source.audio.muted : inputFallbackMuted
-    readonly property real inputVolume: Audio.source?.audio ? Audio.source.audio.volume : inputFallbackVolume
+    readonly property bool inputUntyped: Audio.sourceUntyped
+    readonly property bool inputHasAudio: Audio.sourceHasAudio
+    readonly property bool inputMuted: Audio.sourceMuted
+    readonly property real inputVolume: Audio.sourceVolume
     readonly property bool anyAudible: (outputHasAudio && !outputMuted) || (inputHasAudio && !inputMuted)
-    property real inputFallbackVolume: 0
-    property bool inputFallbackMuted: false
 
     readonly property var outputDevices: {
         return Pipewire.nodes.values.filter(node => {
@@ -64,14 +61,7 @@ Scope {
     }
 
     function setInputMuted(muted: bool) {
-        if (Audio.source?.audio) {
-            Audio.source.audio.muted = muted;
-            return;
-        }
-        if (!root.inputUntyped)
-            return;
-        root.inputFallbackMuted = muted;
-        Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", muted ? "1" : "0"]);
+        Audio.setSourceMuted(muted);
     }
 
     function toggleOutputMute() {
@@ -83,22 +73,7 @@ Scope {
     }
 
     function setInputVolume(value: real) {
-        const volume = Math.max(0, Math.min(1, value));
-        if (Audio.source?.audio) {
-            Audio.source.audio.volume = volume;
-            return;
-        }
-        if (!root.inputUntyped)
-            return;
-        root.inputFallbackVolume = volume;
-        Quickshell.execDetached(["wpctl", "set-volume", "@DEFAULT_SOURCE@", String(volume)]);
-    }
-
-    function refreshInputFallback() {
-        if (!root.inputUntyped)
-            return;
-        inputVolumeRead.running = false;
-        inputVolumeRead.running = true;
+        Audio.setSourceVolume(value);
     }
 
     function toggleAllMuted() {
@@ -164,33 +139,6 @@ Scope {
         enabled: root.open && root.inputHasAudio && !root.inputUntyped && !!Audio.source
     }
 
-    onInputUntypedChanged: {
-        if (root.inputUntyped)
-            root.refreshInputFallback();
-    }
-
-    Process {
-        id: inputVolumeRead
-        command: ["wpctl", "get-volume", "@DEFAULT_SOURCE@"]
-        stdout: StdioCollector { id: inputVolumeReadStdout }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 || !root.inputUntyped)
-                return;
-            const text = inputVolumeReadStdout.text;
-            const match = text.match(/Volume:\s*([0-9.]+)/);
-            if (match)
-                root.inputFallbackVolume = Math.max(0, Math.min(1, parseFloat(match[1])));
-            root.inputFallbackMuted = text.includes("[MUTED]");
-        }
-    }
-
-    Timer {
-        interval: 1500
-        running: root.open && root.inputUntyped
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: root.refreshInputFallback()
-    }
 
     SidebarPanel {
         panelId: "audio"

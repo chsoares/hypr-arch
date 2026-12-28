@@ -1,6 +1,7 @@
 import "root:/modules/common"
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 pragma Singleton
 pragma ComponentBehavior: Bound
@@ -15,7 +16,77 @@ Singleton {
     property PwNode sink: Pipewire.defaultAudioSink
     property PwNode source: Pipewire.defaultAudioSource
 
+    readonly property bool sinkMuted: sink?.audio?.muted ?? false
+    readonly property bool sourceUntyped: !!source && !(source?.audio)
+    readonly property bool sourceHasAudio: !!(source?.audio) || sourceUntyped
+    readonly property bool sourceMuted: source?.audio ? source.audio.muted : sourceFallbackMuted
+    readonly property real sourceVolume: source?.audio ? source.audio.volume : sourceFallbackVolume
+    property bool sourceFallbackMuted: false
+    property real sourceFallbackVolume: 0
+
     signal sinkProtectionTriggered(string reason);
+
+    function setSourceMuted(muted: bool) {
+        if (source?.audio) {
+            source.audio.muted = muted;
+            return;
+        }
+        if (!sourceUntyped)
+            return;
+        sourceFallbackMuted = muted;
+        Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", muted ? "1" : "0"]);
+    }
+
+    function setSourceVolume(volume: real) {
+        const v = Math.max(0, Math.min(1, volume));
+        if (source?.audio) {
+            source.audio.volume = v;
+            return;
+        }
+        if (!sourceUntyped)
+            return;
+        sourceFallbackVolume = v;
+        Quickshell.execDetached(["wpctl", "set-volume", "@DEFAULT_SOURCE@", String(v)]);
+    }
+
+    function toggleSourceMute() {
+        setSourceMuted(!sourceMuted);
+    }
+
+    function refreshSourceFallback() {
+        if (!sourceUntyped)
+            return;
+        sourceRead.running = false;
+        sourceRead.running = true;
+    }
+
+    onSourceUntypedChanged: {
+        if (sourceUntyped)
+            refreshSourceFallback();
+    }
+
+    Process {
+        id: sourceRead
+        command: ["wpctl", "get-volume", "@DEFAULT_SOURCE@"]
+        stdout: StdioCollector { id: sourceReadStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || !root.sourceUntyped)
+                return;
+            const text = sourceReadStdout.text;
+            const match = text.match(/Volume:\s*([0-9.]+)/);
+            if (match)
+                root.sourceFallbackVolume = Math.max(0, Math.min(1, parseFloat(match[1])));
+            root.sourceFallbackMuted = text.includes("[MUTED]");
+        }
+    }
+
+    Timer {
+        interval: 1500
+        running: root.sourceUntyped
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refreshSourceFallback()
+    }
 
     PwObjectTracker {
         objects: [sink, source]
