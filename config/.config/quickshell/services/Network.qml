@@ -37,6 +37,8 @@ Singleton {
     property string networkState: ""
     property bool networkingEnabled: true
     property bool networkingPending: false
+    property bool connectingWired: false
+    property string wiredDevice: ""
     property var savedProfiles: []
     property string lastError: ""
 
@@ -173,6 +175,16 @@ Singleton {
         connectProc.running = true;
     }
 
+    function connectWired() {
+        if (root.wiredDevice.length === 0 || root.connectingWired)
+            return;
+        root.lastError = "";
+        root.connectingWired = true;
+        connectWiredProc.command = ["nmcli", "device", "connect", root.wiredDevice];
+        connectWiredProc.running = false;
+        connectWiredProc.running = true;
+    }
+
     function disconnectActive() {
         if (!root.connected || root.interfaceName.length === 0)
             return;
@@ -235,16 +247,17 @@ Singleton {
                 if (state === "unmanaged" || state === "unavailable")
                     continue;
                 hasEthernetDevice = true;
+                ethDev = device;
                 if (state.startsWith("connected")) {
                     hasEthernet = true;
                     ethConnName = connection;
-                    ethDev = device;
                 }
             }
         }
 
         root.wifiAvailable = hasWifiDevice;
         root.ethernetAvailable = hasEthernetDevice;
+        root.wiredDevice = hasEthernetDevice ? ethDev : "";
         root.ethernet = hasEthernet;
         root.wifi = hasWifi;
         root.connected = hasEthernet || hasWifi;
@@ -582,6 +595,22 @@ Singleton {
             connectProc.errorBuffer = "";
             root.update();
             root.refreshWifiNetworks();
+        }
+    }
+
+    Process {
+        id: connectWiredProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        stderr: SplitParser {
+            onRead: data => {
+                root.lastError = data.trim();
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.connectingWired = false;
+            if (exitCode !== 0 && root.lastError.length === 0)
+                root.lastError = qsTr("Could not connect the wired interface.");
+            root.update();
         }
     }
 

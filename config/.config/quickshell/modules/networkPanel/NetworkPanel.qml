@@ -21,7 +21,6 @@ Scope {
     property string speedtestDownload: ""
     property string speedtestUpload: ""
     property string speedtestError: ""
-    property bool detailsCollapsed: false
     property bool wifiCollapsed: false
     property bool speedtestCollapsed: false
     readonly property bool speedtestRunning: speedtestPhase === "download" || speedtestPhase === "upload"
@@ -135,24 +134,29 @@ Scope {
         Quickshell.execDetached(["wl-copy", text]);
     }
 
-    function heroTitle(): string {
+    function heroSubtitle(): string {
+        if (!Network.networkingEnabled)
+            return qsTr("Networking off");
+        if (Network.networkState.startsWith("connecting") || Network.wifiStatus === "connecting")
+            return qsTr("Connecting...");
+        if (Network.connected)
+            return qsTr("Connected");
+        return qsTr("Disconnected");
+    }
+
+    function connectionTitle(): string {
         if (!Network.networkingEnabled)
             return qsTr("Networking off");
         if (!Network.connected)
-            return Network.networkName.length > 0 ? Network.networkName : qsTr("Not connected");
+            return qsTr("Not connected");
         return Network.networkName.length > 0 ? Network.networkName : qsTr("Connected");
     }
 
-    function heroSubtitle(): string {
+    function connectionSubtitle(): string {
         if (!Network.networkingEnabled)
-            return qsTr("All connectivity is disabled");
-        if (!Network.connected) {
-            if (Network.networkState.startsWith("connecting") || Network.wifiStatus === "connecting")
-                return qsTr("Connecting...");
-            if (Network.wifiAvailable && Network.wifiEnabled)
-                return qsTr("Wi-Fi on • Not connected");
-            return qsTr("Offline");
-        }
+            return qsTr("Turn networking on to connect");
+        if (!Network.connected)
+            return qsTr("No active connection");
         const type = Network.activeType === "ethernet" ? qsTr("Wired") : qsTr("Wi-Fi");
         if (Network.activeType === "ethernet" && Network.linkSpeed.length > 0)
             return `${type} • ${Network.linkSpeed} Mbps`;
@@ -385,7 +389,7 @@ Scope {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: root.heroTitle()
+                                text: qsTr("Network")
                                 font.family: Appearance.font.family.title
                                 font.pixelSize: Appearance.font.pixelSize.huge
                                 color: Appearance.colors.colOnLayer0
@@ -451,34 +455,6 @@ Scope {
                         }
                     }
 
-                    // Contextual actions (outside the boxes)
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                        spacing: 6
-                        visible: Network.wifiAvailable || Network.connected
-
-                        PillButton {
-                            visible: Network.wifiAvailable
-                            iconName: Network.wifiEnabled ? "wifi" : "wifi_off"
-                            label: Network.wifiEnabled ? qsTr("Wi-Fi on") : qsTr("Wi-Fi off")
-                            active: Network.wifiEnabled
-                            enabled: Network.networkingEnabled && !Network.networkingPending
-                            onClicked: Network.toggleWifi()
-                        }
-
-                        PillButton {
-                            visible: Network.connected
-                            iconName: "link_off"
-                            label: qsTr("Disconnect")
-                            active: false
-                            onClicked: Network.disconnectActive()
-                        }
-
-                        Item { Layout.fillWidth: true }
-                    }
-
                     // Connectivity warnings / errors (outside the boxes)
                     RowLayout {
                         Layout.fillWidth: true
@@ -516,17 +492,103 @@ Scope {
                         text: Network.lastError
                     }
 
-                    // Connection details
-                    CollapsibleSectionCard {
-                        visible: Network.connected
-                        title: qsTr("Connection details")
-                        iconName: "info"
-                        collapsed: root.detailsCollapsed
-                        contentSpacing: 10
-                        onToggleRequested: root.detailsCollapsed = !root.detailsCollapsed
+                    // Connection (principal, open on the panel background)
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        spacing: 8
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: qsTr("Connection")
+                            font.pixelSize: Appearance.font.pixelSize.large
+                            color: Appearance.colors.colOnLayer0
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: connectionRow.implicitHeight + 18
+                            radius: Appearance.rounding.small
+                            color: Network.connected
+                                ? Appearance.colors.colSecondaryContainer
+                                : Appearance.colors.colLayer1
+
+                            Behavior on color {
+                                animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                            }
+
+                            RowLayout {
+                                id: connectionRow
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                spacing: 10
+
+                                MaterialSymbol {
+                                    Layout.alignment: Qt.AlignVCenter
+                                    text: Network.materialSymbol
+                                    iconSize: Appearance.font.pixelSize.larger
+                                    color: Network.connected
+                                        ? Appearance.colors.colOnSecondaryContainer
+                                        : Appearance.colors.colSubtext
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: root.connectionTitle()
+                                        font.pixelSize: Appearance.font.pixelSize.normal
+                                        color: Network.connected
+                                            ? Appearance.colors.colOnSecondaryContainer
+                                            : Appearance.colors.colOnLayer1
+                                    }
+
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+                                        text: root.connectionSubtitle()
+                                        font.pixelSize: Appearance.font.pixelSize.small
+                                        color: Network.connected
+                                            ? Appearance.colors.colOnSecondaryContainer
+                                            : Appearance.colors.colSubtext
+                                    }
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: !Network.connected && Network.ethernetAvailable && Network.networkingEnabled
+                            spacing: 8
+
+                            PillButton {
+                                iconName: "link"
+                                label: Network.connectingWired ? qsTr("Connecting...") : qsTr("Connect")
+                                active: Network.connectingWired
+                                enabled: !Network.connectingWired && Network.wiredDevice.length > 0
+                                onClicked: Network.connectWired()
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                visible: Network.wiredDevice.length > 0
+                                elide: Text.ElideRight
+                                text: Network.connectingWired
+                                    ? qsTr("Activating the wired connection...")
+                                    : qsTr("Reconnect the wired interface")
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.colors.colSubtext
+                            }
+                        }
 
                         GridLayout {
                             Layout.fillWidth: true
+                            visible: Network.connected
                             columns: 2
                             columnSpacing: 12
                             rowSpacing: 10
@@ -548,36 +610,6 @@ Scope {
                                 label: qsTr("DNS")
                                 value: Network.dnsServers.length > 0 ? Network.dnsServers.join(", ") : "—"
                                 copyable: Network.dnsServers.length > 0
-                            }
-                            StatCell {
-                                label: qsTr("Ping")
-                                value: root.formatPing()
-                                valueColor: root.hasPingSamples && root.pingLatency < 0
-                                    ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer2
-                            }
-                            StatCell {
-                                label: qsTr("Packet loss")
-                                value: root.formatPacketLoss()
-                                valueColor: root.hasPingSamples && root.packetLoss > 0
-                                    ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer2
-                            }
-                            StatCell {
-                                label: qsTr("Download")
-                                value: root.formatRate(root.downloadRate)
-                            }
-                            StatCell {
-                                label: qsTr("Upload")
-                                value: root.formatRate(root.uploadRate)
-                            }
-                            StatCell {
-                                label: qsTr("Downloaded")
-                                value: root.formatBytes(root.rxBytes)
-                            }
-                            StatCell {
-                                label: qsTr("Uploaded")
-                                value: root.formatBytes(root.txBytes)
                             }
                             StatCell {
                                 label: qsTr("Interface")
@@ -605,6 +637,60 @@ Scope {
                                 label: qsTr("MAC address")
                                 value: Network.macAddress.length > 0 ? Network.macAddress : "—"
                                 copyable: Network.macAddress.length > 0
+                            }
+                        }
+                    }
+
+                    // Activity (principal, open on the panel background)
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        visible: Network.connected
+                        spacing: 8
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: qsTr("Activity")
+                            font.pixelSize: Appearance.font.pixelSize.large
+                            color: Appearance.colors.colOnLayer0
+                        }
+
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 2
+                            columnSpacing: 12
+                            rowSpacing: 10
+
+                            StatCell {
+                                label: qsTr("Ping")
+                                value: root.formatPing()
+                                valueColor: root.hasPingSamples && root.pingLatency < 0
+                                    ? Appearance.m3colors.m3error
+                                    : Appearance.colors.colOnLayer0
+                            }
+                            StatCell {
+                                label: qsTr("Packet loss")
+                                value: root.formatPacketLoss()
+                                valueColor: root.hasPingSamples && root.packetLoss > 0
+                                    ? Appearance.m3colors.m3error
+                                    : Appearance.colors.colOnLayer0
+                            }
+                            StatCell {
+                                label: qsTr("Download")
+                                value: root.formatRate(root.downloadRate)
+                            }
+                            StatCell {
+                                label: qsTr("Upload")
+                                value: root.formatRate(root.uploadRate)
+                            }
+                            StatCell {
+                                label: qsTr("Downloaded")
+                                value: root.formatBytes(root.rxBytes)
+                            }
+                            StatCell {
+                                label: qsTr("Uploaded")
+                                value: root.formatBytes(root.txBytes)
                             }
                         }
                     }
@@ -855,7 +941,7 @@ Scope {
         property string label: ""
         property string value: ""
         property bool copyable: false
-        property color valueColor: Appearance.colors.colOnLayer2
+        property color valueColor: Appearance.colors.colOnLayer0
         readonly property bool hovered: cellCopyArea.containsMouse
 
         Layout.fillWidth: true
