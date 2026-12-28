@@ -519,26 +519,22 @@ Scope {
 
                             QuickStat {
                                 iconName: "public"
-                                label: qsTr("IP")
                                 value: Network.ipAddress.length > 0 ? Network.ipAddress : "—"
                                 copyable: Network.ipAddress.length > 0
                             }
                             QuickStat {
                                 iconName: "timer"
-                                label: qsTr("Ping")
                                 value: root.formatPing()
                                 valueColor: root.hasPingSamples && root.pingLatency < 0
                                     ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colSubtext
+                                    : Appearance.colors.colOnLayer1
                             }
                             QuickStat {
                                 iconName: "upload"
-                                label: qsTr("Up")
                                 value: root.formatRate(root.uploadRate)
                             }
                             QuickStat {
                                 iconName: "download"
-                                label: qsTr("Down")
                                 value: root.formatRate(root.downloadRate)
                             }
                         }
@@ -831,67 +827,45 @@ Scope {
         }
     }
 
-    component QuickStat: Item {
+    component QuickStat: RowLayout {
         id: stat
         property string iconName: ""
-        property string label: ""
         property string value: ""
         property bool copyable: false
-        property color valueColor: Appearance.colors.colSubtext
-        readonly property bool hovered: copyArea.containsMouse
+        property color valueColor: Appearance.colors.colOnLayer1
 
         Layout.fillWidth: true
-        implicitHeight: row.implicitHeight
+        spacing: 8
 
-        RowLayout {
-            id: row
-            anchors.fill: parent
-            spacing: 8
-
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                text: stat.iconName
-                iconSize: Appearance.font.pixelSize.large
-                color: Appearance.colors.colOnLayer1
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-                text: stat.label
-                font.pixelSize: Appearance.font.pixelSize.normal
-                color: Appearance.colors.colOnLayer1
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignVCenter
-                spacing: 4
-
-                StyledText {
-                    Layout.alignment: Qt.AlignVCenter
-                    elide: Text.ElideRight
-                    text: stat.value.length > 0 ? stat.value : "—"
-                    font.pixelSize: Appearance.font.pixelSize.small
-                    color: stat.valueColor
-                }
-
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignVCenter
-                    visible: stat.copyable && stat.value.length > 0
-                    text: "content_copy"
-                    iconSize: Appearance.font.pixelSize.small
-                    color: stat.hovered ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
-                }
-            }
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            text: stat.iconName
+            iconSize: Appearance.font.pixelSize.large
+            color: Appearance.colors.colOnLayer1
         }
 
-        MouseArea {
-            id: copyArea
-            anchors.fill: parent
-            enabled: stat.copyable && stat.value.length > 0
-            hoverEnabled: true
-            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        StyledText {
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: stat.value.length > 0 ? stat.value : "—"
+            font.pixelSize: Appearance.font.pixelSize.normal
+            color: stat.valueColor
+        }
+
+        RippleButton {
+            Layout.alignment: Qt.AlignVCenter
+            visible: stat.copyable && stat.value.length > 0
+            implicitWidth: 26
+            implicitHeight: 26
+            buttonRadius: Appearance.rounding.full
             onClicked: root.copyText(stat.value)
+
+            contentItem: MaterialSymbol {
+                anchors.centerIn: parent
+                text: "content_copy"
+                iconSize: Appearance.font.pixelSize.normal
+                color: Appearance.colors.colSubtext
+            }
         }
     }
 
