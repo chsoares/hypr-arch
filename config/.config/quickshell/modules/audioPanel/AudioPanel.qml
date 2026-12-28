@@ -55,6 +55,9 @@ Scope {
     readonly property bool mediaCollapsed: Persistent.states.sidebar.audio.mediaCollapsed
     property bool outputListExpanded: false
     property bool inputListExpanded: false
+    property bool hasSavedMuteState: false
+    property bool savedOutputMuted: false
+    property bool savedInputMuted: false
     readonly property var selectedOutputDevice: {
         const current = Pipewire.defaultAudioSink;
         if (!current) return null;
@@ -142,11 +145,17 @@ Scope {
         Audio.setSourceMuted(muted);
     }
 
+    function forgetGlobalMuteMemory() {
+        root.hasSavedMuteState = false;
+    }
+
     function toggleOutputMute() {
+        root.forgetGlobalMuteMemory();
         setOutputMuted(!root.outputMuted);
     }
 
     function toggleInputMute() {
+        root.forgetGlobalMuteMemory();
         setInputMuted(!root.inputMuted);
     }
 
@@ -155,9 +164,24 @@ Scope {
     }
 
     function toggleAllMuted() {
-        const mute = root.anyAudible;
-        setOutputMuted(mute);
-        setInputMuted(mute);
+        if (root.anyAudible) {
+            root.savedOutputMuted = root.outputMuted;
+            root.savedInputMuted = root.inputMuted;
+            root.hasSavedMuteState = true;
+            setOutputMuted(true);
+            setInputMuted(true);
+            return;
+        }
+        if (root.hasSavedMuteState) {
+            const outputWasMuted = root.savedOutputMuted;
+            const inputWasMuted = root.savedInputMuted;
+            root.hasSavedMuteState = false;
+            setOutputMuted(outputWasMuted);
+            setInputMuted(inputWasMuted);
+            return;
+        }
+        setOutputMuted(false);
+        setInputMuted(false);
     }
 
     function setOutputDevice(node) {
