@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.Pipewire
 
@@ -17,10 +18,13 @@ Scope {
     readonly property bool outputMuted: Audio.sink?.audio?.muted ?? false
     readonly property bool outputHasAudio: !!(Audio.sink?.audio)
     readonly property real outputVolume: Audio.sink?.audio?.volume ?? 0
-    readonly property bool inputMuted: Audio.source?.audio?.muted ?? false
-    readonly property bool inputHasAudio: !!(Audio.source?.audio)
-    readonly property real inputVolume: Audio.source?.audio?.volume ?? 0
+    readonly property bool inputUntyped: !!Audio.source && !(Audio.source?.audio)
+    readonly property bool inputHasAudio: !!(Audio.source?.audio) || inputUntyped
+    readonly property bool inputMuted: Audio.source?.audio ? Audio.source.audio.muted : inputFallbackMuted
+    readonly property real inputVolume: Audio.source?.audio ? Audio.source.audio.volume : inputFallbackVolume
     readonly property bool anyAudible: (outputHasAudio && !outputMuted) || (inputHasAudio && !inputMuted)
+    property real inputFallbackVolume: 0
+    property bool inputFallbackMuted: false
 
     readonly property var outputDevices: {
         return Pipewire.nodes.values.filter(node => {
@@ -29,7 +33,10 @@ Scope {
     }
     readonly property var inputDevices: {
         return Pipewire.nodes.values.filter(node => {
-            return !node.isStream && !node.isSink && node.audio && node.name !== "quickshell";
+            if (node.isStream || node.isSink || node.name === "quickshell")
+                return false;
+            const isCurrent = Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.id === node.id;
+            return !!node.audio || isCurrent;
         });
     }
     readonly property var appPwNodes: Pipewire.nodes.values.filter(node => {
@@ -56,8 +63,33 @@ Scope {
     }
 
     function toggleInputMute() {
-        if (Audio.source?.audio)
+        if (Audio.source?.audio) {
             Audio.source.audio.muted = !Audio.source.audio.muted;
+            return;
+        }
+        if (!root.inputUntyped)
+            return;
+        root.inputFallbackMuted = !root.inputFallbackMuted;
+        Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", root.inputFallbackMuted ? "1" : "0"]);
+    }
+
+    function setInputVolume(value: real) {
+        const volume = Math.max(0, Math.min(1, value));
+        if (Audio.source?.audio) {
+            Audio.source.audio.volume = volume;
+            return;
+        }
+        if (!root.inputUntyped)
+            return;
+        root.inputFallbackVolume = volume;
+        Quickshell.execDetached(["wpctl", "set-volume", "@DEFAULT_SOURCE@", String(volume)]);
+    }
+
+    function refreshInputFallback() {
+        if (!root.inputUntyped)
+            return;
+        inputVolumeRead.running = false;
+        inputVolumeRead.running = true;
     }
 
     function toggleAllMuted() {
@@ -77,7 +109,10 @@ Scope {
     function setInputDevice(node) {
         if (!node)
             return;
-        Pipewire.preferredDefaultAudioSource = node;
+        if (node.audio)
+            Pipewire.preferredDefaultAudioSource = node;
+        if (node.id !== undefined && node.id !== null)
+            Quickshell.execDetached(["wpctl", "set-default", String(node.id)]);
     }
 
     function deviceLabel(node): string {
@@ -119,7 +154,35 @@ Scope {
     PwNodePeakMonitor {
         id: inputPeak
         node: Audio.source
-        enabled: root.open && !!Audio.source
+        enabled: root.open && root.inputHasAudio && !root.inputUntyped && !!Audio.source
+    }
+
+    onInputUntypedChanged: {
+        if (root.inputUntyped)
+            root.refreshInputFallback();
+    }
+
+    Process {
+        id: inputVolumeRead
+        command: ["wpctl", "get-volume", "@DEFAULT_SOURCE@"]
+        stdout: StdioCollector { id: inputVolumeReadStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || !root.inputUntyped)
+                return;
+            const text = inputVolumeReadStdout.text;
+            const match = text.match(/Volume:\s*([0-9.]+)/);
+            if (match)
+                root.inputFallbackVolume = Math.max(0, Math.min(1, parseFloat(match[1])));
+            root.inputFallbackMuted = text.includes("[MUTED]");
+        }
+    }
+
+    Timer {
+        interval: 1500
+        running: root.open && root.inputUntyped
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.refreshInputFallback()
     }
 
     SidebarPanel {
@@ -214,6 +277,10 @@ Scope {
                                 }
                             }
 
+                            LevelMeter {
+                                value: outputPeak.peak
+                            }
+
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
@@ -248,11 +315,6 @@ Scope {
                                             Audio.sink.audio.volume = value;
                                     }
                                 }
-                            }
-
-                            LevelMeter {
-                                value: outputPeak.peak
-                                visible: root.outputHasAudio
                             }
 
                             StyledText {
@@ -304,6 +366,10 @@ Scope {
                                 }
                             }
 
+                            LevelMeter {
+                                value: inputPeak.peak
+                            }
+
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
@@ -333,16 +399,8 @@ Scope {
                                     value: root.inputVolume
                                     enabled: root.inputHasAudio && !root.inputMuted
                                     opacity: root.inputMuted ? 0.5 : 1.0
-                                    onValueChanged: {
-                                        if (Audio.source?.audio)
-                                            Audio.source.audio.volume = value;
-                                    }
+                                    onMoved: root.setInputVolume(value)
                                 }
-                            }
-
-                            LevelMeter {
-                                value: inputPeak.peak
-                                visible: root.inputHasAudio
                             }
 
                             StyledText {
@@ -373,6 +431,8 @@ Scope {
 
                     // Per-app mixer
                     SectionCard {
+                        fillColor: Appearance.colors.colLayer2
+
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 6
@@ -439,9 +499,10 @@ Scope {
 
     component SectionCard: Rectangle {
         id: card
+        property color fillColor: Appearance.colors.colLayer1
         Layout.fillWidth: true
         implicitHeight: cardColumn.implicitHeight + 24
-        color: Appearance.colors.colLayer1
+        color: fillColor
         radius: Appearance.rounding.normal
         clip: true
         default property alias content: cardColumn.data
@@ -465,7 +526,7 @@ Scope {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: Appearance.colors.colSecondaryContainer
+            color: Appearance.colors.colOutlineVariant
 
             Rectangle {
                 height: parent.height

@@ -7,7 +7,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 
-Rectangle {
+Item {
     id: root
     required property PwNode node
     PwObjectTracker { objects: [ node ] }
@@ -23,14 +23,13 @@ Rectangle {
         return media !== undefined && media.length > 0 ? `${app} • ${media}` : app;
     }
 
-    color: Appearance.colors.colLayer2
-    radius: Appearance.rounding.small
-    implicitHeight: column.implicitHeight + 16
+    implicitHeight: column.implicitHeight + 4
 
     ColumnLayout {
         id: column
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.topMargin: 2
+        anchors.bottomMargin: 2
         spacing: 4
 
         RowLayout {
