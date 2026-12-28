@@ -28,9 +28,16 @@ Item { // Player instance
     property list<real> visualizerPoints: []
     property real maxVisualizerValue: 1000 // Max value in the data points
     property int visualizerSmoothing: 2 // Number of points to average for smoothing
+    property bool embedded: false
+    property real widgetWidth: Appearance.sizes.mediaControlsWidth * 1.5
+    property real widgetHeight: Appearance.sizes.mediaControlsHeight
+    property real popupRounding: Appearance.rounding.screenRounding - Appearance.sizes.elevationMargin + 1
+    property real contentPadding: 13
+    property real artRounding: Appearance.rounding.verysmall
+    readonly property real effectiveRounding: embedded ? Appearance.rounding.normal : popupRounding
 
-    implicitWidth: widgetWidth
-    implicitHeight: widgetHeight
+    implicitWidth: embedded ? 400 : widgetWidth
+    implicitHeight: embedded ? 150 : widgetHeight
 
     component TrackChangeButton: RippleButton {
         implicitWidth: 24
@@ -110,13 +117,14 @@ Item { // Player instance
 
     StyledRectangularShadow {
         target: background
+        visible: !playerController.embedded
     }
     Rectangle { // Background
         id: background
         anchors.fill: parent
-        anchors.margins: Appearance.sizes.elevationMargin
+        anchors.margins: playerController.embedded ? 0 : Appearance.sizes.elevationMargin
         color: blendedColors.colLayer0
-        radius: root.popupRounding
+        radius: playerController.effectiveRounding
 
         layer.enabled: true
         layer.effect: OpacityMask {
@@ -150,7 +158,7 @@ Item { // Player instance
             Rectangle {
                 anchors.fill: parent
                 color: ColorUtils.transparentize(blendedColors.colLayer0, 0.25)
-                radius: root.popupRounding
+                radius: playerController.effectiveRounding
             }
         }
 
@@ -166,14 +174,14 @@ Item { // Player instance
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: root.contentPadding
+            anchors.margins: playerController.contentPadding
             spacing: 15
 
             Rectangle { // Art background
                 id: artBackground
                 Layout.fillHeight: true
                 implicitWidth: height
-                radius: root.artRounding
+                radius: playerController.artRounding
                 color: ColorUtils.transparentize(blendedColors.colLayer1, 0.5)
 
                 layer.enabled: true
