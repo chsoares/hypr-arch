@@ -53,8 +53,8 @@ Scope {
 
     readonly property bool appsCollapsed: Persistent.states.sidebar.audio.appsCollapsed
     readonly property bool mediaCollapsed: Persistent.states.sidebar.audio.mediaCollapsed
-    property bool outputListExpanded: false
-    property bool inputListExpanded: false
+    property bool outputListManuallyExpanded: false
+    property bool inputListManuallyExpanded: false
     property bool hasSavedMuteState: false
     property bool savedOutputMuted: false
     property bool savedInputMuted: false
@@ -80,6 +80,24 @@ Scope {
         heroRow.implicitHeight + outputCard.implicitHeight + inputCard.implicitHeight + appsCard.implicitHeight
         + contentColumn.spacing * 4 + 16
     ))
+    readonly property real minMediaPlayerHeight: 92
+    readonly property real expandedOutputCardHeight: 24
+        + outputHeaderRow.implicitHeight + 8 + 4 + 8 + outputSliderRow.implicitHeight
+        + 8 + outputSelector.collapsedHeight + outputSelector.expandedExtraHeight
+    readonly property real expandedInputCardHeight: 24
+        + inputHeaderRow.implicitHeight + 8 + 4 + 8 + inputSliderRow.implicitHeight
+        + 8 + inputSelector.collapsedHeight + inputSelector.expandedExtraHeight
+    readonly property real minMediaCardHeight: {
+        if (playerCount <= 0)
+            return 0;
+        if (mediaCollapsed)
+            return 24 + mediaCard.headerHeight;
+        return 24 + 8 + mediaCard.headerHeight + playersSpacing * (playerCount - 1) + playerCount * minMediaPlayerHeight;
+    }
+    readonly property real expandedListsRequiredHeight: heroRow.implicitHeight
+        + expandedOutputCardHeight + expandedInputCardHeight + appsCard.implicitHeight
+        + minMediaCardHeight + contentColumn.spacing * (playerCount > 0 ? 4 : 3) + 16
+    readonly property bool listsAutoExpanded: expandedListsRequiredHeight <= flickable.height
     readonly property real playerHeight: {
         if (playerCount <= 0 || mediaCollapsed)
             return 0;
@@ -188,7 +206,7 @@ Scope {
         if (!node)
             return;
         Pipewire.preferredDefaultAudioSink = node;
-        root.outputListExpanded = false;
+        root.outputListManuallyExpanded = false;
     }
 
     function setInputDevice(node) {
@@ -198,7 +216,7 @@ Scope {
             Pipewire.preferredDefaultAudioSource = node;
         if (node.id !== undefined && node.id !== null)
             Quickshell.execDetached(["wpctl", "set-default", String(node.id)]);
-        root.inputListExpanded = false;
+        root.inputListManuallyExpanded = false;
     }
 
     function deviceLabel(node): string {
@@ -342,6 +360,7 @@ Scope {
                             spacing: 8
 
                             RowLayout {
+                                id: outputHeaderRow
                                 Layout.fillWidth: true
                                 spacing: 8
 
@@ -363,6 +382,7 @@ Scope {
                             }
 
                             RowLayout {
+                                id: outputSliderRow
                                 Layout.fillWidth: true
                                 spacing: 8
 
@@ -396,12 +416,17 @@ Scope {
                             }
 
                             DeviceSelector {
+                                id: outputSelector
                                 Layout.fillWidth: true
                                 devices: root.outputDevices
                                 selectedDevice: root.selectedOutputDevice
                                 isInput: false
-                                expanded: root.outputListExpanded
-                                onToggleRequested: root.outputListExpanded = !root.outputListExpanded
+                                autoExpanded: root.listsAutoExpanded
+                                expanded: root.listsAutoExpanded || root.outputListManuallyExpanded
+                                onToggleRequested: {
+                                    if (!root.listsAutoExpanded)
+                                        root.outputListManuallyExpanded = !root.outputListManuallyExpanded;
+                                }
                             }
                         }
                     }
@@ -414,6 +439,7 @@ Scope {
                             spacing: 8
 
                             RowLayout {
+                                id: inputHeaderRow
                                 Layout.fillWidth: true
                                 spacing: 8
 
@@ -435,6 +461,7 @@ Scope {
                             }
 
                             RowLayout {
+                                id: inputSliderRow
                                 Layout.fillWidth: true
                                 spacing: 8
 
@@ -465,12 +492,17 @@ Scope {
                             }
 
                             DeviceSelector {
+                                id: inputSelector
                                 Layout.fillWidth: true
                                 devices: root.inputDevices
                                 selectedDevice: root.selectedInputDevice
                                 isInput: true
-                                expanded: root.inputListExpanded
-                                onToggleRequested: root.inputListExpanded = !root.inputListExpanded
+                                autoExpanded: root.listsAutoExpanded
+                                expanded: root.listsAutoExpanded || root.inputListManuallyExpanded
+                                onToggleRequested: {
+                                    if (!root.listsAutoExpanded)
+                                        root.inputListManuallyExpanded = !root.inputListManuallyExpanded;
+                                }
                             }
                         }
                     }
@@ -704,8 +736,12 @@ Scope {
         property var selectedDevice: null
         property bool isInput: false
         property bool expanded: false
+        property bool autoExpanded: false
         signal toggleRequested()
 
+        readonly property bool showPlus: canExpand && !autoExpanded && !expanded
+        readonly property real collapsedHeight: selectedRow.height
+        readonly property real expandedExtraHeight: 8 + listColumn.implicitHeight
         readonly property var otherDevices: {
             const currentId = selector.selectedDevice?.id;
             return (selector.devices ?? []).filter(node => !currentId || node.id !== currentId);
@@ -713,7 +749,7 @@ Scope {
         readonly property bool canExpand: otherDevices.length > 0
         readonly property bool isOpen: expanded && canExpand
 
-        implicitHeight: selectedRow.height + (isOpen ? 8 + listColumn.implicitHeight : 0)
+        implicitHeight: collapsedHeight + (isOpen ? expandedExtraHeight : 0)
         clip: true
 
         Behavior on implicitHeight {
@@ -737,7 +773,7 @@ Scope {
                 id: selectedRowContent
                 anchors.fill: parent
                 anchors.leftMargin: 10
-                anchors.rightMargin: 10
+                anchors.rightMargin: selector.showPlus ? 28 : 10
                 spacing: 8
 
                 MaterialSymbol {
@@ -759,12 +795,23 @@ Scope {
                 }
             }
 
+            MaterialSymbol {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.topMargin: 4
+                anchors.rightMargin: 6
+                visible: selector.showPlus
+                text: "add"
+                iconSize: Appearance.font.pixelSize.large
+                color: Appearance.colors.colOnSecondaryContainer
+            }
+
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                cursorShape: selector.canExpand ? Qt.PointingHandCursor : Qt.ArrowCursor
+                cursorShape: (selector.canExpand && !selector.autoExpanded) ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    if (selector.canExpand)
+                    if (selector.canExpand && !selector.autoExpanded)
                         selector.toggleRequested();
                 }
             }
