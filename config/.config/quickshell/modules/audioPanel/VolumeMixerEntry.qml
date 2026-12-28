@@ -53,10 +53,6 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
-
-                StyledToolTip {
-                    content: root.muted ? qsTr("Unmute") : qsTr("Mute")
-                }
             }
 
             StyledText {

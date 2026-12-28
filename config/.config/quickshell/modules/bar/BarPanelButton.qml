@@ -10,7 +10,6 @@ RippleButton {
 
     property string iconName: ""
     property string iconSource: ""
-    property string tooltip: ""
     property real iconSize: Appearance.font.pixelSize.larger
     property real iconFill: 0
 
@@ -55,9 +54,5 @@ RippleButton {
             source: customIcon
             color: root.toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer0
         }
-    }
-
-    StyledToolTip {
-        content: root.tooltip
     }
 }

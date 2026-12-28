@@ -410,7 +410,6 @@ Scope {
                             BarPanelButton { // Main sidebar
                                 Layout.rightMargin: Appearance.rounding.screenRounding
                                 iconSource: SystemInfo.distroIcon
-                                tooltip: qsTr("System sidebar")
                                 toggled: GlobalStates.activeRightSidebar === "main"
                                 onClicked: {
                                     GlobalStates.toggleRightSidebar("main");
@@ -423,7 +422,6 @@ Scope {
                                 iconName: "volume_mute"
                                 iconSize: 25
                                 iconFill: 1
-                                tooltip: qsTr("Audio")
                                 toggled: GlobalStates.activeRightSidebar === "audio"
                                 onClicked: GlobalStates.toggleRightSidebar("audio")
                             }
@@ -442,14 +440,12 @@ Scope {
                                     if (p >= 0.2) return "battery_2_bar";
                                     return "battery_1_bar";
                                 }
-                                tooltip: `${qsTr("Battery")} ${Math.round(Battery.percentage * 100)}%`
                                 toggled: GlobalStates.activeRightSidebar === "battery"
                                 onClicked: GlobalStates.toggleRightSidebar("battery")
                             }
 
                             BarPanelButton { // Network
                                 iconName: Network.materialSymbol
-                                tooltip: Network.networkName.length > 0 ? Network.networkName : qsTr("Network")
                                 toggled: GlobalStates.activeRightSidebar === "network"
                                 onClicked: GlobalStates.toggleRightSidebar("network")
                             }
@@ -457,7 +453,6 @@ Scope {
                             BarPanelButton { // Bluetooth
                                 visible: BluetoothStatus.bluetoothEnabled
                                 iconName: BluetoothStatus.bluetoothConnected ? "bluetooth_connected" : "bluetooth"
-                                tooltip: BluetoothStatus.bluetoothDeviceName.length > 0 ? BluetoothStatus.bluetoothDeviceName : qsTr("Bluetooth")
                                 toggled: GlobalStates.activeRightSidebar === "bluetooth"
                                 onClicked: GlobalStates.toggleRightSidebar("bluetooth")
                             }

@@ -168,9 +168,6 @@ Scope {
                                         iconSize: Appearance.font.pixelSize.larger
                                         color: Appearance.colors.colOnLayer1
                                     }
-                                    StyledToolTip {
-                                        content: qsTr("Refresh network state")
-                                    }
                                 }
                             }
 
@@ -245,9 +242,6 @@ Scope {
                                         text: "refresh"
                                         iconSize: Appearance.font.pixelSize.large
                                         color: Appearance.colors.colOnLayer1
-                                    }
-                                    StyledToolTip {
-                                        content: qsTr("Scan for Wi-Fi networks")
                                     }
                                 }
                             }
@@ -516,9 +510,6 @@ Scope {
                             text: "link_off"
                             iconSize: Appearance.font.pixelSize.normal
                             color: Appearance.colors.colOnLayer2
-                        }
-                        StyledToolTip {
-                            content: qsTr("Disconnect")
                         }
                     }
                 }

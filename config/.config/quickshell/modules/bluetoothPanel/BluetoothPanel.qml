@@ -188,9 +188,6 @@ Scope {
                                         iconSize: Appearance.font.pixelSize.large
                                         color: Appearance.colors.colOnLayer1
                                     }
-                                    StyledToolTip {
-                                        content: qsTr("Scan for devices")
-                                    }
                                 }
                             }
 

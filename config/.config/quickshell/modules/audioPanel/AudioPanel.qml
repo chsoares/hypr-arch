@@ -68,7 +68,7 @@ Scope {
     readonly property real playerHeight: {
         if (playerCount <= 0 || mediaCollapsed)
             return 0;
-        const chrome = 24 + 8 + mediaHeaderRow.implicitHeight + playersSpacing * (playerCount - 1);
+        const chrome = 24 + 8 + mediaCard.headerHeight + playersSpacing * (playerCount - 1);
         const perPlayer = (mediaAvailableHeight - chrome) / playerCount;
         return Math.max(92, Math.min(150, perPlayer));
     }
@@ -342,9 +342,6 @@ Scope {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                     }
-                                    StyledToolTip {
-                                        content: root.outputMuted ? qsTr("Unmute") : qsTr("Mute")
-                                    }
                                 }
 
                                 StyledSlider {
@@ -432,9 +429,6 @@ Scope {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                     }
-                                    StyledToolTip {
-                                        content: root.inputMuted ? qsTr("Unmute microphone") : qsTr("Mute microphone")
-                                    }
                                 }
 
                                 StyledSlider {
@@ -474,133 +468,169 @@ Scope {
                     }
 
                     // Per-app mixer
-                    SectionCard {
+                    CollapsibleSectionCard {
                         id: appsCard
-                        fillColor: Appearance.colors.colLayer2
+                        title: qsTr("Applications")
+                        collapsed: root.appsCollapsed
+                        contentSpacing: 4
+                        onToggleRequested: root.toggleAppsCollapsed()
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 6
+                            spacing: 4
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 8
+                            Repeater {
+                                model: root.appPwNodes
 
-                                StyledText {
+                                VolumeMixerEntry {
                                     Layout.fillWidth: true
-                                    font.pixelSize: Appearance.font.pixelSize.large
-                                    color: Appearance.colors.colOnLayer1
-                                    text: qsTr("Applications")
-                                }
-                                StyledText {
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.colors.colSubtext
-                                    text: `${root.appPwNodes.length}`
-                                }
-                                CollapseButton {
-                                    collapsed: root.appsCollapsed
-                                    onClicked: root.toggleAppsCollapsed()
+                                    required property var modelData
+                                    node: modelData
                                 }
                             }
 
                             ColumnLayout {
-                                visible: !root.appsCollapsed
+                                visible: root.appPwNodes.length === 0
                                 Layout.fillWidth: true
-                                spacing: 4
+                                Layout.topMargin: 8
+                                Layout.bottomMargin: 8
+                                spacing: 5
 
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 4
-
-                                    Repeater {
-                                        model: root.appPwNodes
-
-                                        VolumeMixerEntry {
-                                            Layout.fillWidth: true
-                                            required property var modelData
-                                            node: modelData
-                                        }
-                                    }
+                                MaterialSymbol {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    iconSize: 45
+                                    color: Appearance.colors.colSubtext
+                                    text: "brand_awareness"
                                 }
-
-                                ColumnLayout {
-                                    visible: root.appPwNodes.length === 0
-                                    Layout.fillWidth: true
-                                    Layout.topMargin: 8
-                                    Layout.bottomMargin: 8
-                                    spacing: 5
-
-                                    MaterialSymbol {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        iconSize: 45
-                                        color: Appearance.colors.colSubtext
-                                        text: "brand_awareness"
-                                    }
-                                    StyledText {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        font.pixelSize: Appearance.font.pixelSize.normal
-                                        color: Appearance.colors.colSubtext
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: qsTr("No applications playing audio")
-                                    }
+                                StyledText {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    font.pixelSize: Appearance.font.pixelSize.normal
+                                    color: Appearance.colors.colSubtext
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: qsTr("No applications playing audio")
                                 }
                             }
                         }
                     }
 
                     // Media players
-                    SectionCard {
+                    CollapsibleSectionCard {
                         id: mediaCard
                         visible: root.playerCount > 0
-                        fillColor: Appearance.colors.colLayer2
+                        title: qsTr("Media")
+                        collapsed: root.mediaCollapsed
+                        contentSpacing: root.playersSpacing
+                        onToggleRequested: root.toggleMediaCollapsed()
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: root.playersSpacing
 
-                            RowLayout {
-                                id: mediaHeaderRow
-                                Layout.fillWidth: true
-                                spacing: 8
+                            Repeater {
+                                model: root.meaningfulPlayers
 
-                                StyledText {
+                                PlayerControl {
+                                    required property MprisPlayer modelData
                                     Layout.fillWidth: true
-                                    font.pixelSize: Appearance.font.pixelSize.large
-                                    color: Appearance.colors.colOnLayer1
-                                    text: qsTr("Media")
-                                }
-                                StyledText {
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.colors.colSubtext
-                                    text: `${root.playerCount}`
-                                }
-                                CollapseButton {
-                                    collapsed: root.mediaCollapsed
-                                    onClicked: root.toggleMediaCollapsed()
-                                }
-                            }
-
-                            ColumnLayout {
-                                visible: !root.mediaCollapsed
-                                Layout.fillWidth: true
-                                spacing: root.playersSpacing
-
-                                Repeater {
-                                    model: root.meaningfulPlayers
-
-                                    PlayerControl {
-                                        required property MprisPlayer modelData
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: root.playerHeight
-                                        player: modelData
-                                        embedded: true
-                                        visualizerPoints: root.visualizerPoints
-                                    }
+                                    Layout.preferredHeight: root.playerHeight
+                                    player: modelData
+                                    embedded: true
+                                    visualizerPoints: root.visualizerPoints
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    component CollapsibleSectionCard: Rectangle {
+        id: card
+        property string title: ""
+        property bool collapsed: false
+        property real contentSpacing: 4
+        readonly property real headerHeight: headerRow.implicitHeight
+        readonly property real contentHeight: contentColumn.implicitHeight
+        signal toggleRequested()
+        default property alias content: contentColumn.data
+
+        Layout.fillWidth: true
+        color: Appearance.colors.colLayer2
+        radius: Appearance.rounding.normal
+        clip: true
+        implicitHeight: 24 + headerHeight + (collapsed ? 0 : 8 + contentHeight)
+
+        Behavior on implicitHeight {
+            NumberAnimation {
+                duration: Appearance.animation.elementMove.duration
+                easing.type: Appearance.animation.elementMove.type
+                easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+            }
+        }
+
+        RowLayout {
+            id: headerRow
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                topMargin: 12
+                leftMargin: 12
+                rightMargin: 12
+            }
+            spacing: 8
+
+            StyledText {
+                Layout.fillWidth: true
+                font.pixelSize: Appearance.font.pixelSize.large
+                color: Appearance.colors.colOnLayer1
+                text: card.title
+            }
+
+            RippleButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 30
+                implicitHeight: 30
+                buttonRadius: Appearance.rounding.full
+                colBackground: Appearance.colors.colLayer3Hover
+                colBackgroundHover: Appearance.colors.colLayer3Active
+                colRipple: Appearance.colors.colLayer3Active
+                onClicked: card.toggleRequested()
+
+                contentItem: MaterialSymbol {
+                    text: card.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"
+                    iconSize: Appearance.font.pixelSize.larger
+                    horizontalAlignment: Text.AlignHCenter
+                    color: Appearance.colors.colOnLayer1
+                }
+            }
+        }
+
+        Item {
+            id: contentArea
+            anchors {
+                top: headerRow.bottom
+                topMargin: 8
+                left: parent.left
+                right: parent.right
+                leftMargin: 12
+                rightMargin: 12
+            }
+            height: contentColumn.implicitHeight
+            opacity: card.collapsed ? 0 : 1
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.animation.elementMove.duration / 2
+                    easing.type: Appearance.animation.elementMove.type
+                    easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+                }
+            }
+
+            ColumnLayout {
+                id: contentColumn
+                width: parent.width
+                spacing: card.contentSpacing
             }
         }
     }
@@ -646,27 +676,6 @@ Scope {
                     NumberAnimation { duration: 60 }
                 }
             }
-        }
-    }
-
-    component CollapseButton: RippleButton {
-        id: cb
-        property bool collapsed: false
-        Layout.alignment: Qt.AlignVCenter
-        implicitWidth: 26
-        implicitHeight: 26
-        buttonRadius: Appearance.rounding.full
-        colBackground: Appearance.colors.colLayer1
-        colBackgroundHover: Appearance.colors.colLayer1Hover
-        colRipple: Appearance.colors.colLayer1Active
-        contentItem: MaterialSymbol {
-            anchors.centerIn: parent
-            text: cb.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"
-            iconSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
-        }
-        StyledToolTip {
-            content: cb.collapsed ? qsTr("Expand") : qsTr("Collapse")
         }
     }
 
