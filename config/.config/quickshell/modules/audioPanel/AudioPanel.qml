@@ -455,6 +455,7 @@ Scope {
                     CollapsibleSectionCard {
                         id: appsCard
                         title: qsTr("Applications")
+                        iconName: "apps"
                         collapsed: root.appsCollapsed
                         contentSpacing: 4
                         onToggleRequested: root.toggleAppsCollapsed()
@@ -502,6 +503,7 @@ Scope {
                         id: mediaCard
                         visible: root.playerCount > 0
                         title: qsTr("Media")
+                        iconName: "music_note"
                         collapsed: root.mediaCollapsed
                         contentSpacing: root.playersSpacing
                         onToggleRequested: root.toggleMediaCollapsed()
@@ -532,6 +534,7 @@ Scope {
     component CollapsibleSectionCard: Rectangle {
         id: card
         property string title: ""
+        property string iconName: ""
         property bool collapsed: false
         property real contentSpacing: 4
         readonly property real headerHeight: headerRow.implicitHeight
@@ -564,6 +567,14 @@ Scope {
                 rightMargin: 12
             }
             spacing: 8
+
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignVCenter
+                visible: card.iconName.length > 0
+                text: card.iconName
+                iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colOnLayer1
+            }
 
             StyledText {
                 Layout.fillWidth: true
@@ -717,7 +728,6 @@ Scope {
                     Layout.alignment: Qt.AlignVCenter
                     elide: Text.ElideRight
                     font.pixelSize: Appearance.font.pixelSize.small
-                    font.weight: Font.DemiBold
                     color: Appearance.colors.colOnSecondaryContainer
                     text: selector.selectedDevice
                         ? root.deviceLabel(selector.selectedDevice)
@@ -813,7 +823,6 @@ Scope {
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
                 font.pixelSize: Appearance.font.pixelSize.small
-                font.weight: row.active ? Font.DemiBold : Font.Normal
                 color: row.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
                 text: root.deviceLabel(row.node)
             }
