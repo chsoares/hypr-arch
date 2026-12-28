@@ -2,6 +2,7 @@ import "root:/"
 import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/modules/sidebar"
 import QtQuick
 import QtQuick.Controls
@@ -57,20 +58,28 @@ Scope {
         return qsTr("Whisper");
     }
 
-    function toggleOutputMute() {
+    function setOutputMuted(muted: bool) {
         if (Audio.sink?.audio)
-            Audio.sink.audio.muted = !Audio.sink.audio.muted;
+            Audio.sink.audio.muted = muted;
     }
 
-    function toggleInputMute() {
+    function setInputMuted(muted: bool) {
         if (Audio.source?.audio) {
-            Audio.source.audio.muted = !Audio.source.audio.muted;
+            Audio.source.audio.muted = muted;
             return;
         }
         if (!root.inputUntyped)
             return;
-        root.inputFallbackMuted = !root.inputFallbackMuted;
-        Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", root.inputFallbackMuted ? "1" : "0"]);
+        root.inputFallbackMuted = muted;
+        Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", muted ? "1" : "0"]);
+    }
+
+    function toggleOutputMute() {
+        setOutputMuted(!root.outputMuted);
+    }
+
+    function toggleInputMute() {
+        setInputMuted(!root.inputMuted);
     }
 
     function setInputVolume(value: real) {
@@ -94,10 +103,8 @@ Scope {
 
     function toggleAllMuted() {
         const mute = root.anyAudible;
-        if (Audio.sink?.audio)
-            Audio.sink.audio.muted = mute;
-        if (Audio.source?.audio)
-            Audio.source.audio.muted = mute;
+        setOutputMuted(mute);
+        setInputMuted(mute);
     }
 
     function setOutputDevice(node) {
@@ -526,13 +533,13 @@ Scope {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: Appearance.colors.colOutlineVariant
+            color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
 
             Rectangle {
                 height: parent.height
                 radius: height / 2
                 width: parent.width * Math.max(0, Math.min(1, meter.value))
-                color: Appearance.colors.colPrimary
+                color: Appearance.colors.colSecondaryContainer
 
                 Behavior on width {
                     NumberAnimation { duration: 60 }
