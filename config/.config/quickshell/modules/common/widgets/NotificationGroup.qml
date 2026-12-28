@@ -113,7 +113,7 @@ Item { // Notification group area
         id: background
         anchors.left: parent.left
         width: parent.width
-        color: Appearance.colors.colLayer0
+        color: root.popup ? Appearance.colors.colLayer0 : "transparent"
         radius: Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
         anchors.leftMargin: root.xOffset
 
