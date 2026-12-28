@@ -500,57 +500,39 @@ Scope {
                         Layout.rightMargin: 4
                         spacing: 8
 
-                        Rectangle {
+                        RowLayout {
                             Layout.fillWidth: true
-                            implicitHeight: connectionRow.implicitHeight + 18
-                            radius: Appearance.rounding.small
-                            color: Network.connected
-                                ? Appearance.colors.colSecondaryContainer
-                                : Appearance.colors.colLayer1
+                            spacing: 10
 
-                            Behavior on color {
-                                animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                            MaterialSymbol {
+                                Layout.alignment: Qt.AlignVCenter
+                                text: Network.materialSymbol
+                                iconSize: Appearance.font.pixelSize.larger
+                                color: Network.connected
+                                    ? Appearance.colors.colPrimary
+                                    : Appearance.colors.colSubtext
                             }
 
-                            RowLayout {
-                                id: connectionRow
-                                anchors.fill: parent
-                                anchors.leftMargin: 12
-                                anchors.rightMargin: 12
-                                spacing: 10
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
 
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    text: Network.materialSymbol
-                                    iconSize: Appearance.font.pixelSize.larger
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: root.connectionTitle()
+                                    font.pixelSize: Appearance.font.pixelSize.large
                                     color: Network.connected
-                                        ? Appearance.colors.colOnSecondaryContainer
+                                        ? Appearance.colors.colOnLayer0
                                         : Appearance.colors.colSubtext
                                 }
 
-                                ColumnLayout {
+                                StyledText {
                                     Layout.fillWidth: true
-                                    spacing: 0
-
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        text: root.connectionTitle()
-                                        font.pixelSize: Appearance.font.pixelSize.normal
-                                        color: Network.connected
-                                            ? Appearance.colors.colOnSecondaryContainer
-                                            : Appearance.colors.colOnLayer1
-                                    }
-
-                                    StyledText {
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        text: root.connectionSubtitle()
-                                        font.pixelSize: Appearance.font.pixelSize.small
-                                        color: Network.connected
-                                            ? Appearance.colors.colOnSecondaryContainer
-                                            : Appearance.colors.colSubtext
-                                    }
+                                    elide: Text.ElideRight
+                                    text: root.connectionSubtitle()
+                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    color: Appearance.colors.colSubtext
                                 }
                             }
                         }
