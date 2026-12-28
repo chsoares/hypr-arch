@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+
+# Manage Git skip-worktree flags for tracked files whose working-tree content
+# is user/environment-specific (theme output, monitor layout, app settings).
+#
+# The files stay in the repository as base versions, while local changes are
+# hidden from git status/diff/stage unless explicitly shown.
+
+set -euo pipefail
+
+repo_root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+cd "$repo_root"
+
+FILES=(
+    config/.config/fuzzel/fuzzel_theme.ini
+    config/.config/hypr/hyprland/colors.lua
+    config/.config/hypr/hyprland/monitors.lua
+    config/.config/hypr/hyprlock.conf
+    config/.config/illogical-impulse/config.json
+    config/.config/kitty/kitty.conf
+    config/.config/Kvantum/MaterialAdw/MaterialAdw.kvconfig
+    config/.config/Kvantum/MaterialAdw/MaterialAdw.svg
+)
+
+is_tracked() {
+    git ls-files --error-unmatch -- "$1" >/dev/null 2>&1
+}
+
+is_hidden() {
+    [[ "$(git ls-files -v -- "$1" | cut -c1)" == "S" ]]
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    hide)
+        for f in "${FILES[@]}"; do
+            if is_tracked "$f"; then
+                git update-index --skip-worktree -- "$f"
+                echo "hidden:  $f"
+            else
+                echo "skipped: $f (not tracked yet)"
+            fi
+        done
+        ;;
+    show)
+        for f in "${FILES[@]}"; do
+            if is_tracked "$f"; then
+                git update-index --no-skip-worktree -- "$f"
+                echo "visible: $f"
+            else
+                echo "skipped: $f (not tracked)"
+            fi
+        done
+        ;;
+    status)
+        for f in "${FILES[@]}"; do
+            if ! is_tracked "$f"; then
+                printf 'untracked %s\n' "$f"
+            elif is_hidden "$f"; then
+                printf 'hidden    %s\n' "$f"
+            else
+                printf 'visible   %s\n' "$f"
+            fi
+        done
+        ;;
+    *)
+        echo "Usage: $0 [hide|show|status]" >&2
+        exit 1
+        ;;
+esac

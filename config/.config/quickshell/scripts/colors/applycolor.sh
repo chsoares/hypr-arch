@@ -168,8 +168,8 @@ apply_sddm() {
 }
 
 apply_hypr() {
-  # Update Hyprland colors.conf with term6 value for fullscreen border color
-  HYPR_COLORS_FILE="$HOME/.config/hypr/hyprland/colors.conf"
+  # Update Hyprland colors.lua with term6 value for fullscreen border color
+  HYPR_COLORS_FILE="$HOME/.config/hypr/hyprland/colors.lua"
   
   if [ -f "$HYPR_COLORS_FILE" ]; then
     # Find term6 value for hyprland border color
@@ -182,8 +182,8 @@ apply_hypr() {
     done
     
     if [ -n "$term6_value" ]; then
-      # Update the fullscreen windowrule border color
-      sed -i "/name = windowrule-colors-fullscreen/{n;s/border_color = rgba([^)]*AA)/border_color = rgba(${term6_value}AA)/}" "$HYPR_COLORS_FILE"
+      # Update the fullscreen window rule border color
+      sed -i --follow-symlinks "/match[[:space:]]*=[[:space:]]*{[[:space:]]*fullscreen/{n;s/border_color = \"rgba([^)]*AA)\"/border_color = \"rgba(${term6_value}AA)\"/}" "$HYPR_COLORS_FILE"
     fi
     
   fi
@@ -219,7 +219,7 @@ apply_kitty() {
     done
     
     # Remove everything after # Theme
-    sed -i '/^# Theme$/,$d' "$KITTY_CONFIG_FILE"
+    sed -i --follow-symlinks '/^# Theme$/,$d' "$KITTY_CONFIG_FILE"
     
     # Append new theme
     cat >> "$KITTY_CONFIG_FILE" << EOF

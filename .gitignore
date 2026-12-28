@@ -1,12 +1,7 @@
-# Fish shell generated files
+# Fish shell generated files (untracked, per-user)
 config/.config/fish/fish_plugins
 config/.config/fish/fish_variables
 
-# illogical-impulse configuration
-config/.config/illogical-impulse/config.json
-
-# colors
-config/.config/fuzzel/fuzzel_theme.ini
-config/.config/hypr/hyprland/colors.conf
-config/.config/Kvuantum/MaterialAdw.kvconfig
-config/.config/Kvuantum/MaterialAdw.svg
+# Python bytecode cache
+__pycache__/
+*.pyc

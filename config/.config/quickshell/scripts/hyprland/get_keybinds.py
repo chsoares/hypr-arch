@@ -11,7 +11,7 @@ COMMENT_BIND_PATTERN = "#/#"
 LUA_COMMENT_BIND_PATTERN = "--#/#"
 
 parser = argparse.ArgumentParser(description='Hyprland keybind reader')
-parser.add_argument('--path', type=str, default="$HOME/.config/hypr/hyprland.conf", help='path to keybind file')
+parser.add_argument('--path', type=str, default="$HOME/.config/hypr/hyprland/keybinds.lua", help='path to keybind file')
 args = parser.parse_args()
 
 Variables = {}

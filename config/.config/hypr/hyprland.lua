@@ -10,7 +10,7 @@ require("hyprland.rules")
 require("hyprland.colors")
 require("hyprland.keybinds")
 
--- Per-machine configs (copy from monitors-example.lua / workspaces-example.lua)
+-- Per-machine configs (monitors.lua is tracked as a base; local edits are hidden via skip-worktree)
 if is_file_exists(HOME .. "/.config/hypr/hyprland/monitors.lua") then
     require("hyprland.monitors")
 end

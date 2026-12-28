@@ -488,22 +488,20 @@ install_dotfiles() {
         rsync -av config/.local/share/ "$XDG_DATA_HOME/"
     fi
     
-    print_success "Dotfiles installed successfully"
-    
-    # Create default monitors.conf if it doesn't exist
-    MONITORS_CONF="$XDG_CONFIG_HOME/hypr/hyprland/monitors.conf"
-    if [[ ! -f "$MONITORS_CONF" ]]; then
-        print_step "Creating default monitors.conf..."
-        mkdir -p "$(dirname "$MONITORS_CONF")"
-        cat > "$MONITORS_CONF" << 'EOF'
-# MONITOR CONFIG
-# To see device name, use `hyprctl monitors`
-monitor = , preferred, auto, 1
-EOF
-        print_success "Created default monitors.conf"
+    # Link copied dotfiles back to this repo with GNU Stow
+    if command -v stow >/dev/null 2>&1; then
+        print_step "Linking dotfiles with GNU Stow..."
+        stow --adopt -t "$HOME" config || print_warning "Stow --adopt failed; configs remain copied"
     else
-        print_success "monitors.conf already exists, skipping creation"
+        print_warning "stow not found; configs remain copied instead of symlinked"
     fi
+
+    # Hide local-only tracked config files from Git status
+    if [[ -x "$base/bin/git-local-config" && -d "$base/.git" ]]; then
+        "$base/bin/git-local-config" hide >/dev/null || print_warning "Could not apply git skip-worktree flags"
+    fi
+
+    print_success "Dotfiles installed successfully"
     
     # Create wallpaper symlink
     print_step "Setting up wallpaper directory..."
