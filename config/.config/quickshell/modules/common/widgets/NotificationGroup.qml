@@ -114,7 +114,7 @@ Item { // Notification group area
         anchors.left: parent.left
         width: parent.width
         color: Appearance.colors.colLayer0
-        radius: Appearance.rounding.normal
+        radius: Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
         anchors.leftMargin: root.xOffset
 
         Behavior on anchors.leftMargin {

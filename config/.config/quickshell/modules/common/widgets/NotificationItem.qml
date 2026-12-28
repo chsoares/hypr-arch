@@ -131,7 +131,7 @@ Item { // Notification item area
         id: background
         width: parent.width
         anchors.left: parent.left
-        radius: Appearance.rounding.small
+        radius: Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
         anchors.leftMargin: root.xOffset
 
         Behavior on anchors.leftMargin {
