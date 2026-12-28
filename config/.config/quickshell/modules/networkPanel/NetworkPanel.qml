@@ -2,6 +2,7 @@ import "root:/"
 import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/modules/sidebar"
 import QtQuick
 import QtQuick.Controls
@@ -16,11 +17,14 @@ Scope {
     property string promptSsid: ""
     property string password: ""
     property bool showPassword: false
-    property bool speedtestRunning: false
-    property string speedtestResult: ""
-    property bool speedtestError: false
+    property string speedtestPhase: "idle" // idle | download | upload | done | error
+    property string speedtestDownload: ""
+    property string speedtestUpload: ""
+    property string speedtestError: ""
     property bool detailsCollapsed: false
     property bool wifiCollapsed: false
+    property bool speedtestCollapsed: false
+    readonly property bool speedtestRunning: speedtestPhase === "download" || speedtestPhase === "upload"
 
     // Live connection stats (while the panel is open).
     property real rxBytes: 0
@@ -79,10 +83,12 @@ Scope {
     function runSpeedtest() {
         if (root.speedtestRunning)
             return;
-        root.speedtestRunning = true;
-        root.speedtestResult = "";
-        root.speedtestError = false;
-        speedtestProc.running = true;
+        root.speedtestPhase = "download";
+        root.speedtestDownload = "";
+        root.speedtestUpload = "";
+        root.speedtestError = "";
+        speedtestDownloadProc.running = false;
+        speedtestDownloadProc.running = true;
     }
 
     function signalIcon(strength: int): string {
@@ -129,19 +135,37 @@ Scope {
         Quickshell.execDetached(["wl-copy", text]);
     }
 
+    function heroTitle(): string {
+        if (!Network.networkingEnabled)
+            return qsTr("Networking off");
+        if (!Network.connected)
+            return Network.networkName.length > 0 ? Network.networkName : qsTr("Not connected");
+        return Network.networkName.length > 0 ? Network.networkName : qsTr("Connected");
+    }
+
     function heroSubtitle(): string {
+        if (!Network.networkingEnabled)
+            return qsTr("All connectivity is disabled");
         if (!Network.connected) {
-            if (Network.wifiEnabled)
-                return Network.wifiStatus === "connecting" ? qsTr("Connecting...") : qsTr("Not connected");
+            if (Network.networkState.startsWith("connecting") || Network.wifiStatus === "connecting")
+                return qsTr("Connecting...");
+            if (Network.wifiAvailable && Network.wifiEnabled)
+                return qsTr("Wi-Fi on • Not connected");
             return qsTr("Offline");
         }
         const type = Network.activeType === "ethernet" ? qsTr("Wired") : qsTr("Wi-Fi");
-        const name = Network.networkName.length > 0 ? Network.networkName : qsTr("Connected");
         if (Network.activeType === "ethernet" && Network.linkSpeed.length > 0)
-            return `${name} • ${type} • ${Network.linkSpeed} Mbps`;
+            return `${type} • ${Network.linkSpeed} Mbps`;
         if (Network.activeType === "wifi" && Network.networkStrength > 0)
-            return `${name} • ${type} • ${Network.networkStrength}%`;
-        return `${name} • ${type}`;
+            return `${type} • ${Network.networkStrength}%`;
+        return type;
+    }
+
+    function openNetworkManager() {
+        const command = Network.activeType === "ethernet"
+            ? (Config.options?.apps?.networkEthernet || Config.options?.apps?.network || "nm-connection-editor")
+            : (Config.options?.apps?.network || Config.options?.apps?.networkEthernet || "nm-connection-editor");
+        Quickshell.execDetached(["bash", "-c", command]);
     }
 
     function resetStats() {
@@ -272,21 +296,40 @@ Scope {
     }
 
     Process {
-        id: speedtestProc
+        id: speedtestDownloadProc
         running: false
         environment: ({ LANG: "C", LC_ALL: "C" })
         command: ["bash", "-c", "curl -sS -o /dev/null --max-time 20 -w '%{speed_download}' 'https://speed.cloudflare.com/__down?bytes=10000000'"]
-        stdout: StdioCollector { id: speedtestStdout }
+        stdout: StdioCollector { id: speedtestDownloadStdout }
         onExited: (exitCode, exitStatus) => {
-            root.speedtestRunning = false;
-            const bytesPerSecond = Number(speedtestStdout.text.trim());
+            const bytesPerSecond = Number(speedtestDownloadStdout.text.trim());
             if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
-                root.speedtestError = true;
-                root.speedtestResult = qsTr("Test failed");
-            } else {
-                root.speedtestError = false;
-                root.speedtestResult = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
+                root.speedtestPhase = "error";
+                root.speedtestError = qsTr("Download test failed. Check your connection.");
+                return;
             }
+            root.speedtestDownload = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
+            root.speedtestPhase = "upload";
+            speedtestUploadProc.running = false;
+            speedtestUploadProc.running = true;
+        }
+    }
+
+    Process {
+        id: speedtestUploadProc
+        running: false
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["bash", "-c", "head -c 5000000 /dev/zero | curl -sS -o /dev/null --max-time 20 -X POST --data-binary @- -w '%{speed_upload}' 'https://speed.cloudflare.com/__up'"]
+        stdout: StdioCollector { id: speedtestUploadStdout }
+        onExited: (exitCode, exitStatus) => {
+            const bytesPerSecond = Number(speedtestUploadStdout.text.trim());
+            if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
+                root.speedtestPhase = "error";
+                root.speedtestError = qsTr("Upload test failed. Check your connection.");
+                return;
+            }
+            root.speedtestUpload = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
+            root.speedtestPhase = "done";
         }
     }
 
@@ -340,7 +383,9 @@ Scope {
                             spacing: 0
 
                             StyledText {
-                                text: qsTr("Network")
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: root.heroTitle()
                                 font.family: Appearance.font.family.title
                                 font.pixelSize: Appearance.font.pixelSize.huge
                                 color: Appearance.colors.colOnLayer0
@@ -355,118 +400,120 @@ Scope {
                             }
                         }
 
-                        StyledSwitch {
-                            visible: Network.wifiAvailable
+                        RowLayout {
                             Layout.alignment: Qt.AlignVCenter
-                            checked: Network.wifiEnabled
-                            onClicked: Network.toggleWifi()
-                        }
+                            spacing: 6
 
-                        RippleButton {
-                            visible: !Network.wifiAvailable
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: Network.refreshAll()
+                            RippleButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                buttonRadius: Appearance.rounding.full
+                                onClicked: root.openNetworkManager()
 
-                            contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "refresh"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer0
+                                contentItem: MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    text: "settings"
+                                    iconSize: Appearance.font.pixelSize.larger
+                                    color: Appearance.colors.colOnLayer0
+                                }
+
+                                StyledToolTip {
+                                    content: qsTr("Open NetworkManager")
+                                }
+                            }
+
+                            Item {
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: networkingSwitch.implicitWidth
+                                implicitHeight: networkingSwitch.implicitHeight
+
+                                HoverHandler {
+                                    id: networkingHover
+                                }
+
+                                StyledSwitch {
+                                    id: networkingSwitch
+                                    anchors.centerIn: parent
+                                    checked: Network.networkingEnabled
+                                    enabled: !Network.networkingPending
+                                    opacity: Network.networkingPending ? 0.5 : 1
+                                    onClicked: Network.setNetworkingEnabled(!Network.networkingEnabled)
+                                }
+
+                                StyledToolTip {
+                                    content: Network.networkingEnabled
+                                        ? qsTr("Disable all networking")
+                                        : qsTr("Enable networking")
+                                    extraVisibleCondition: networkingHover.hovered
+                                }
                             }
                         }
                     }
 
-                    // Connection actions / status
-                    PanelCard {
-                        visible: Network.wifiAvailable || Network.connected || Network.lastError.length > 0
+                    // Contextual actions (outside the boxes)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        spacing: 6
+                        visible: Network.wifiAvailable || Network.connected
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                font.pixelSize: Appearance.font.pixelSize.large
-                                color: Appearance.colors.colOnLayer1
-                                text: Network.connected ? qsTr("Connection") : qsTr("Network state")
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 6
-
-                                PillButton {
-                                    visible: Network.wifiAvailable
-                                    Layout.fillWidth: true
-                                    iconName: Network.wifiEnabled ? "wifi" : "wifi_off"
-                                    label: Network.wifiEnabled ? qsTr("Wi-Fi on") : qsTr("Wi-Fi off")
-                                    active: Network.wifiEnabled
-                                    onClicked: Network.toggleWifi()
-                                }
-
-                                PillButton {
-                                    Layout.fillWidth: true
-                                    iconName: "refresh"
-                                    label: Network.refreshing ? qsTr("Refreshing...") : qsTr("Refresh")
-                                    active: false
-                                    onClicked: Network.refreshAll()
-                                }
-
-                                PillButton {
-                                    visible: Network.connected
-                                    Layout.fillWidth: true
-                                    iconName: "link_off"
-                                    label: qsTr("Disconnect")
-                                    active: false
-                                    onClicked: Network.disconnectActive()
-                                }
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                visible: Network.connected && Network.restricted
-                                spacing: 8
-
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    text: "warning"
-                                    iconSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.m3colors.m3error
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    wrapMode: Text.Wrap
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.m3colors.m3error
-                                    text: Network.connectivity === "portal"
-                                        ? qsTr("Captive portal detected. Sign in through your browser to get online.")
-                                        : qsTr("Limited connectivity. The network cannot reach the internet.")
-                                }
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                visible: !Network.connected
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                text: Network.wifiAvailable && !Network.wifiEnabled
-                                    ? qsTr("Wi-Fi is turned off.")
-                                    : (Network.wifiStatus === "connecting" ? qsTr("Connecting...") : qsTr("No active connection."))
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                visible: Network.lastError.length > 0
-                                wrapMode: Text.Wrap
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.m3colors.m3error
-                                text: Network.lastError
-                            }
+                        PillButton {
+                            visible: Network.wifiAvailable
+                            iconName: Network.wifiEnabled ? "wifi" : "wifi_off"
+                            label: Network.wifiEnabled ? qsTr("Wi-Fi on") : qsTr("Wi-Fi off")
+                            active: Network.wifiEnabled
+                            enabled: Network.networkingEnabled && !Network.networkingPending
+                            onClicked: Network.toggleWifi()
                         }
+
+                        PillButton {
+                            visible: Network.connected
+                            iconName: "link_off"
+                            label: qsTr("Disconnect")
+                            active: false
+                            onClicked: Network.disconnectActive()
+                        }
+
+                        Item { Layout.fillWidth: true }
+                    }
+
+                    // Connectivity warnings / errors (outside the boxes)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        visible: Network.connected && Network.restricted
+                        spacing: 8
+
+                        MaterialSymbol {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "warning"
+                            iconSize: Appearance.font.pixelSize.larger
+                            color: Appearance.m3colors.m3error
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            color: Appearance.m3colors.m3error
+                            text: Network.connectivity === "portal"
+                                ? qsTr("Captive portal detected. Sign in through your browser to get online.")
+                                : qsTr("Limited connectivity. The network cannot reach the internet.")
+                        }
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        visible: Network.lastError.length > 0
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.m3colors.m3error
+                        text: Network.lastError
                     }
 
                     // Connection details
@@ -623,63 +670,153 @@ Scope {
                         }
                     }
 
-                    // Quick speed test
-                    PanelCard {
+                    // Speed test
+                    CollapsibleSectionCard {
                         visible: Network.connected
+                        title: qsTr("Speed test")
+                        iconName: "speed"
+                        collapsed: root.speedtestCollapsed
+                        contentSpacing: 10
+                        onToggleRequested: root.speedtestCollapsed = !root.speedtestCollapsed
 
-                        ColumnLayout {
+                        RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
 
-                            RowLayout {
+                            StyledText {
                                 Layout.fillWidth: true
-                                spacing: 8
-
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    text: "speed"
-                                    iconSize: Appearance.font.pixelSize.larger
-                                    color: Appearance.colors.colOnLayer1
+                                text: {
+                                    if (root.speedtestPhase === "download")
+                                        return qsTr("Testing download...");
+                                    if (root.speedtestPhase === "upload")
+                                        return qsTr("Testing upload...");
+                                    if (root.speedtestPhase === "done")
+                                        return qsTr("Last result");
+                                    if (root.speedtestPhase === "error")
+                                        return qsTr("Test failed");
+                                    return qsTr("Measure download and upload speed");
                                 }
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    font.pixelSize: Appearance.font.pixelSize.large
-                                    color: Appearance.colors.colOnLayer1
-                                    text: qsTr("Speed test")
-                                }
-                                PillButton {
-                                    iconName: root.speedtestRunning ? "hourglass_top" : "play_arrow"
-                                    label: root.speedtestRunning ? qsTr("Testing...") : qsTr("Run")
-                                    active: root.speedtestRunning
-                                    enabled: !root.speedtestRunning
-                                    onClicked: root.runSpeedtest()
-                                }
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: root.speedtestPhase === "error"
+                                    ? Appearance.m3colors.m3error
+                                    : Appearance.colors.colSubtext
                             }
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                visible: root.speedtestResult.length > 0
-                                spacing: 8
+                            PillButton {
+                                iconName: root.speedtestRunning
+                                    ? "hourglass_top"
+                                    : (root.speedtestPhase === "done" || root.speedtestPhase === "error" ? "replay" : "play_arrow")
+                                label: root.speedtestRunning
+                                    ? qsTr("Testing...")
+                                    : (root.speedtestPhase === "done" || root.speedtestPhase === "error" ? qsTr("Run again") : qsTr("Run"))
+                                active: root.speedtestRunning
+                                enabled: !root.speedtestRunning
+                                onClicked: root.runSpeedtest()
+                            }
+                        }
 
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignVCenter
-                                    text: root.speedtestError ? "error" : "download"
-                                    iconSize: Appearance.font.pixelSize.normal
-                                    color: root.speedtestError ? Appearance.m3colors.m3error : Appearance.colors.colSubtext
-                                }
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: root.speedtestError ? Appearance.m3colors.m3error : Appearance.colors.colSubtext
-                                    text: root.speedtestError
-                                        ? root.speedtestResult
-                                        : `${qsTr("Download estimate:")} ${root.speedtestResult}`
+                        Rectangle {
+                            id: speedtestBar
+                            Layout.fillWidth: true
+                            implicitHeight: 6
+                            radius: height / 2
+                            clip: true
+                            visible: root.speedtestRunning
+                            color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
+
+                            Rectangle {
+                                id: speedtestPulse
+                                height: parent.height
+                                width: Math.max(28, speedtestBar.width * 0.32)
+                                radius: height / 2
+                                color: Appearance.colors.colPrimary
+
+                                SequentialAnimation on x {
+                                    running: root.speedtestRunning
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                    NumberAnimation {
+                                        from: -speedtestPulse.width
+                                        to: speedtestBar.width
+                                        duration: 1100
+                                        easing.type: Easing.InOutSine
+                                    }
                                 }
                             }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            SpeedResult {
+                                Layout.fillWidth: true
+                                iconName: "download"
+                                label: qsTr("Download")
+                                value: root.speedtestDownload
+                                active: root.speedtestPhase === "download"
+                            }
+                            SpeedResult {
+                                Layout.fillWidth: true
+                                iconName: "upload"
+                                label: qsTr("Upload")
+                                value: root.speedtestUpload
+                                active: root.speedtestPhase === "upload"
+                            }
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            visible: root.speedtestError.length > 0
+                            wrapMode: Text.Wrap
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            color: Appearance.m3colors.m3error
+                            text: root.speedtestError
                         }
                     }
                 }
             }
+        }
+    }
+
+    component SpeedResult: ColumnLayout {
+        id: result
+        property string iconName: ""
+        property string label: ""
+        property string value: ""
+        property bool active: false
+
+        Layout.fillWidth: true
+        spacing: 4
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignVCenter
+                text: result.iconName
+                iconSize: Appearance.font.pixelSize.normal
+                color: result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: result.label
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+            }
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: result.value.length > 0 ? result.value : (result.active ? qsTr("Testing...") : "—")
+            font.family: result.value.length > 0 ? Appearance.font.family.title : Appearance.font.family.main
+            font.pixelSize: result.value.length > 0 ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
+            color: result.value.length > 0
+                ? Appearance.colors.colOnLayer2
+                : (result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext)
         }
     }
 

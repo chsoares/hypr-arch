@@ -35,6 +35,8 @@ Singleton {
     property string linkSpeed: ""
     property string connectivity: "unknown"
     property string networkState: ""
+    property bool networkingEnabled: true
+    property bool networkingPending: false
     property var savedProfiles: []
     property string lastError: ""
 
@@ -48,6 +50,8 @@ Singleton {
     readonly property bool restricted: connectivity === "portal" || connectivity === "limited"
 
     readonly property string materialSymbol: {
+        if (!root.networkingEnabled)
+            return "signal_wifi_off";
         if (root.ethernet)
             return "lan";
         if (root.wifi) {
@@ -57,7 +61,7 @@ Singleton {
             if (root.networkStrength > 20) return "network_wifi_1_bar";
             return "signal_wifi_0_bar";
         }
-        if (!root.wifiEnabled)
+        if (!root.wifiAvailable || !root.wifiEnabled)
             return "signal_wifi_off";
         if (root.wifiStatus === "connecting")
             return "signal_wifi_statusbar_not_connected";
@@ -105,6 +109,17 @@ Singleton {
         forgetProc.running = true;
     }
 
+    function setNetworkingEnabled(enabled: bool) {
+        if (root.networkingPending)
+            return;
+        root.lastError = "";
+        root.networkingPending = true;
+        networkingSetProc.pendingEnabled = enabled;
+        networkingSetProc.command = ["nmcli", "networking", enabled ? "on" : "off"];
+        networkingSetProc.running = false;
+        networkingSetProc.running = true;
+    }
+
     function update() {
         refreshing = true;
         deviceStatusProc.running = false;
@@ -113,6 +128,8 @@ Singleton {
         wifiRadioProc.running = true;
         generalStatusProc.running = false;
         generalStatusProc.running = true;
+        networkingStatusProc.running = false;
+        networkingStatusProc.running = true;
         connectionsProc.running = false;
         connectionsProc.running = true;
     }
@@ -385,6 +402,55 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             const value = linkSpeedStdout.text.trim();
             root.linkSpeed = (value.length > 0 && Number(value) > 0) ? value : "";
+        }
+    }
+
+    Process {
+        id: networkingStatusProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["nmcli", "networking"]
+        stdout: StdioCollector { id: networkingStatusStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                return;
+            const enabled = networkingStatusStdout.text.trim() === "enabled";
+            if (root.networkingEnabled !== enabled) {
+                root.networkingEnabled = enabled;
+                if (!enabled) {
+                    root.connected = false;
+                    root.activeType = "";
+                    root.networkName = "";
+                    root.activeDevice = ({});
+                    root.linkSpeed = "";
+                } else {
+                    root.update();
+                }
+            }
+        }
+    }
+
+    Process {
+        id: networkingSetProc
+        property bool pendingEnabled: true
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        stderr: SplitParser {
+            onRead: data => {
+                root.lastError = data;
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            root.networkingPending = false;
+            if (exitCode === 0) {
+                root.networkingEnabled = networkingSetProc.pendingEnabled;
+                if (!root.networkingEnabled) {
+                    root.connected = false;
+                    root.activeType = "";
+                    root.networkName = "";
+                    root.activeDevice = ({});
+                    root.linkSpeed = "";
+                }
+            }
+            root.update();
         }
     }
 
