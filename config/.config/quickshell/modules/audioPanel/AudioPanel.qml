@@ -312,7 +312,7 @@ Scope {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 text: root.volumeMood(root.outputVolume, root.outputMuted)
-                                font.pixelSize: Appearance.font.pixelSize.smaller
+                                font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
                             }
                         }
