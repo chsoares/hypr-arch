@@ -15,7 +15,7 @@ import Quickshell
 Rectangle {
     id: root
     radius: Appearance.rounding.normal
-    color: Appearance.colors.colLayer1
+    color: Appearance.colors.colLayer2
 
     property int selectedTab: 0
     property var tabButtonList: [{"icon": "notifications", "name": qsTr("Notifications")}, {"icon": "package_2", "name": qsTr("Updates")}, {"icon": "memory", "name": qsTr("Resources")}]
