@@ -37,6 +37,7 @@ Scope {
     property real uploadRate: 0
     property real pingLatency: -1
     property var pingSamples: []
+    property real fakeTrafficLevel: 0.25
 
     readonly property bool hasPingSamples: pingSamples.length > 0
     readonly property real packetLoss: {
@@ -278,6 +279,16 @@ Scope {
         path: "/proc/net/dev"
     }
 
+    Timer {
+        interval: 800
+        running: root.open && Network.connected
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            root.fakeTrafficLevel = 0.12 + Math.random() * 0.7;
+        }
+    }
+
     Process {
         id: pingProc
         command: ["ping", "-n", "-c", "1", "-W", "1", "1.1.1.1"]
@@ -490,25 +501,50 @@ Scope {
                     PanelCard {
                         fillColor: Appearance.colors.colLayer1
 
-                        RowLayout {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: 0
 
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 text: root.connectionTitle()
-                                font.pixelSize: Appearance.font.pixelSize.large
+                                font.pixelSize: Appearance.font.pixelSize.larger
                                 color: Network.connected
                                     ? Appearance.colors.colOnLayer1
                                     : Appearance.colors.colSubtext
                             }
 
                             StyledText {
+                                Layout.fillWidth: true
                                 visible: Network.connected
+                                elide: Text.ElideRight
                                 text: root.connectionTypeLabel()
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
+                            }
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            implicitHeight: 4
+                            visible: Network.connected
+
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: height / 2
+                                color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
+
+                                Rectangle {
+                                    height: parent.height
+                                    radius: height / 2
+                                    width: Math.max(height, parent.width * root.fakeTrafficLevel)
+                                    color: Appearance.colors.colPrimary
+
+                                    Behavior on width {
+                                        NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                                    }
+                                }
                             }
                         }
 
