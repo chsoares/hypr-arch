@@ -26,7 +26,7 @@ Scope {
     readonly property bool inputHasAudio: Audio.sourceHasAudio
     readonly property bool inputMuted: Audio.sourceMuted
     readonly property real inputVolume: Audio.sourceVolume
-    readonly property bool anyAudible: (outputHasAudio && !outputMuted) || (inputHasAudio && !inputMuted)
+    readonly property bool anyAudible: Audio.anyAudible
 
     readonly property var outputDevices: {
         return Pipewire.nodes.values.filter(node => {
@@ -55,9 +55,6 @@ Scope {
     readonly property bool mediaCollapsed: Persistent.states.sidebar.audio.mediaCollapsed
     property bool outputListManuallyExpanded: false
     property bool inputListManuallyExpanded: false
-    property bool hasSavedMuteState: false
-    property bool savedOutputMuted: false
-    property bool savedInputMuted: false
     readonly property var selectedOutputDevice: {
         const current = Pipewire.defaultAudioSink;
         if (!current) return null;
@@ -155,26 +152,19 @@ Scope {
     }
 
     function setOutputMuted(muted: bool) {
-        if (Audio.sink?.audio)
-            Audio.sink.audio.muted = muted;
+        Audio.setSinkMuted(muted);
     }
 
     function setInputMuted(muted: bool) {
         Audio.setSourceMuted(muted);
     }
 
-    function forgetGlobalMuteMemory() {
-        root.hasSavedMuteState = false;
-    }
-
     function toggleOutputMute() {
-        root.forgetGlobalMuteMemory();
-        setOutputMuted(!root.outputMuted);
+        Audio.toggleOutputMute();
     }
 
     function toggleInputMute() {
-        root.forgetGlobalMuteMemory();
-        setInputMuted(!root.inputMuted);
+        Audio.toggleInputMute();
     }
 
     function setInputVolume(value: real) {
@@ -182,24 +172,7 @@ Scope {
     }
 
     function toggleAllMuted() {
-        if (root.anyAudible) {
-            root.savedOutputMuted = root.outputMuted;
-            root.savedInputMuted = root.inputMuted;
-            root.hasSavedMuteState = true;
-            setOutputMuted(true);
-            setInputMuted(true);
-            return;
-        }
-        if (root.hasSavedMuteState) {
-            const outputWasMuted = root.savedOutputMuted;
-            const inputWasMuted = root.savedInputMuted;
-            root.hasSavedMuteState = false;
-            setOutputMuted(outputWasMuted);
-            setInputMuted(inputWasMuted);
-            return;
-        }
-        setOutputMuted(false);
-        setInputMuted(false);
+        Audio.toggleAllMuted();
     }
 
     function setOutputDevice(node) {

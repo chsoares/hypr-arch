@@ -17,14 +17,56 @@ Singleton {
     property PwNode source: Pipewire.defaultAudioSource
 
     readonly property bool sinkMuted: sink?.audio?.muted ?? false
+    readonly property bool sinkHasAudio: !!(sink?.audio)
     readonly property bool sourceUntyped: !!source && !(source?.audio)
     readonly property bool sourceHasAudio: !!(source?.audio) || sourceUntyped
     readonly property bool sourceMuted: source?.audio ? source.audio.muted : sourceFallbackMuted
     readonly property real sourceVolume: source?.audio ? source.audio.volume : sourceFallbackVolume
     property bool sourceFallbackMuted: false
     property real sourceFallbackVolume: 0
+    readonly property bool anyAudible: (sinkHasAudio && !sinkMuted) || (sourceHasAudio && !sourceMuted)
+
+    property bool hasSavedMuteState: false
+    property bool savedOutputMuted: false
+    property bool savedInputMuted: false
 
     signal sinkProtectionTriggered(string reason);
+
+    function setSinkMuted(muted: bool) {
+        if (sink?.audio)
+            sink.audio.muted = muted;
+    }
+
+    function toggleOutputMute() {
+        hasSavedMuteState = false;
+        setSinkMuted(!sinkMuted);
+    }
+
+    function toggleInputMute() {
+        hasSavedMuteState = false;
+        setSourceMuted(!sourceMuted);
+    }
+
+    function toggleAllMuted() {
+        if (anyAudible) {
+            savedOutputMuted = sinkMuted;
+            savedInputMuted = sourceMuted;
+            hasSavedMuteState = true;
+            setSinkMuted(true);
+            setSourceMuted(true);
+            return;
+        }
+        if (hasSavedMuteState) {
+            const outputWasMuted = savedOutputMuted;
+            const inputWasMuted = savedInputMuted;
+            hasSavedMuteState = false;
+            setSinkMuted(outputWasMuted);
+            setSourceMuted(inputWasMuted);
+            return;
+        }
+        setSinkMuted(false);
+        setSourceMuted(false);
+    }
 
     function setSourceMuted(muted: bool) {
         if (source?.audio) {

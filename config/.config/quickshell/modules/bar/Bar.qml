@@ -424,6 +424,7 @@ Scope {
                                 iconFill: 1
                                 toggled: GlobalStates.activeRightSidebar === "audio"
                                 onClicked: GlobalStates.toggleRightSidebar("audio")
+                                altAction: () => Audio.toggleAllMuted()
                             }
 
                             BarPanelButton { // Battery
