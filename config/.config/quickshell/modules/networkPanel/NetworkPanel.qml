@@ -153,17 +153,10 @@ Scope {
         return Network.networkName.length > 0 ? Network.networkName : qsTr("Connected");
     }
 
-    function connectionSubtitle(): string {
-        if (!Network.networkingEnabled)
-            return qsTr("Turn networking on to connect");
+    function connectionTypeLabel(): string {
         if (!Network.connected)
-            return qsTr("No active connection");
-        const type = Network.activeType === "ethernet" ? qsTr("Wired") : qsTr("Wi-Fi");
-        if (Network.activeType === "ethernet" && Network.linkSpeed.length > 0)
-            return `${type} • ${Network.linkSpeed} Mbps`;
-        if (Network.activeType === "wifi" && Network.networkStrength > 0)
-            return `${type} • ${Network.networkStrength}%`;
-        return type;
+            return "";
+        return Network.activeType === "ethernet" ? qsTr("Wired") : qsTr("Wi-Fi");
     }
 
     function openNetworkManager() {
@@ -493,47 +486,65 @@ Scope {
                         text: Network.lastError
                     }
 
-                    // Principal connection row (outside the boxes)
+                    // Principal connection info (outside the boxes)
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.leftMargin: 4
                         Layout.rightMargin: 4
-                        spacing: 8
+                        spacing: 10
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 10
+                            spacing: 8
 
-                            MaterialSymbol {
-                                Layout.alignment: Qt.AlignVCenter
-                                text: Network.materialSymbol
-                                iconSize: Appearance.font.pixelSize.larger
+                            StyledText {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: root.connectionTitle()
+                                font.pixelSize: Appearance.font.pixelSize.large
                                 color: Network.connected
-                                    ? Appearance.colors.colPrimary
+                                    ? Appearance.colors.colOnLayer0
                                     : Appearance.colors.colSubtext
                             }
 
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
+                            StyledText {
+                                visible: Network.connected
+                                text: root.connectionTypeLabel()
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.colors.colSubtext
+                            }
+                        }
 
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    text: root.connectionTitle()
-                                    font.pixelSize: Appearance.font.pixelSize.large
-                                    color: Network.connected
-                                        ? Appearance.colors.colOnLayer0
-                                        : Appearance.colors.colSubtext
-                                }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            visible: Network.connected
+                            columns: 2
+                            columnSpacing: 12
+                            rowSpacing: 10
 
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    text: root.connectionSubtitle()
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.colors.colSubtext
-                                }
+                            QuickStat {
+                                iconName: "public"
+                                label: qsTr("IP")
+                                value: Network.ipAddress.length > 0 ? Network.ipAddress : "—"
+                                copyable: Network.ipAddress.length > 0
+                            }
+                            QuickStat {
+                                iconName: "timer"
+                                label: qsTr("Ping")
+                                value: root.formatPing()
+                                valueColor: root.hasPingSamples && root.pingLatency < 0
+                                    ? Appearance.m3colors.m3error
+                                    : Appearance.colors.colOnLayer0
+                            }
+                            QuickStat {
+                                iconName: "upload"
+                                label: qsTr("Up")
+                                value: root.formatRate(root.uploadRate)
+                            }
+                            QuickStat {
+                                iconName: "download"
+                                label: qsTr("Down")
+                                value: root.formatRate(root.downloadRate)
                             }
                         }
 
@@ -563,7 +574,7 @@ Scope {
                         }
                     }
 
-                    // Connection details (boxed extra)
+                    // Connection details (boxed extra info)
                     CollapsibleSectionCard {
                         visible: Network.connected
                         title: qsTr("Connection details")
@@ -578,12 +589,6 @@ Scope {
                             columnSpacing: 12
                             rowSpacing: 10
 
-                            StatCell {
-                                Layout.columnSpan: 2
-                                label: qsTr("IP address")
-                                value: Network.ipAddress.length > 0 ? Network.ipAddress : "—"
-                                copyable: Network.ipAddress.length > 0
-                            }
                             StatCell {
                                 Layout.columnSpan: 2
                                 label: qsTr("Gateway")
@@ -631,40 +636,18 @@ Scope {
                             color: Appearance.colors.colOutlineVariant
                         }
 
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: qsTr("Activity")
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnLayer1
-                        }
-
                         GridLayout {
                             Layout.fillWidth: true
-                            columns: 2
+                            columns: 3
                             columnSpacing: 12
                             rowSpacing: 10
 
-                            StatCell {
-                                label: qsTr("Ping")
-                                value: root.formatPing()
-                                valueColor: root.hasPingSamples && root.pingLatency < 0
-                                    ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer2
-                            }
                             StatCell {
                                 label: qsTr("Packet loss")
                                 value: root.formatPacketLoss()
                                 valueColor: root.hasPingSamples && root.packetLoss > 0
                                     ? Appearance.m3colors.m3error
                                     : Appearance.colors.colOnLayer2
-                            }
-                            StatCell {
-                                label: qsTr("Download")
-                                value: root.formatRate(root.downloadRate)
-                            }
-                            StatCell {
-                                label: qsTr("Upload")
-                                value: root.formatRate(root.uploadRate)
                             }
                             StatCell {
                                 label: qsTr("Downloaded")
@@ -843,6 +826,74 @@ Scope {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    component QuickStat: ColumnLayout {
+        id: stat
+        property string iconName: ""
+        property string label: ""
+        property string value: ""
+        property bool copyable: false
+        property color valueColor: Appearance.colors.colOnLayer0
+        readonly property bool hovered: copyArea.containsMouse
+
+        Layout.fillWidth: true
+        spacing: 2
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignVCenter
+                text: stat.iconName
+                iconSize: Appearance.font.pixelSize.normal
+                color: Appearance.colors.colPrimary
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: stat.label
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: Appearance.colors.colSubtext
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: valueRow.implicitHeight
+
+            RowLayout {
+                id: valueRow
+                anchors.fill: parent
+                spacing: 6
+
+                StyledText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: stat.value.length > 0 ? stat.value : "—"
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: stat.valueColor
+                }
+
+                MaterialSymbol {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: stat.copyable && stat.value.length > 0
+                    text: "content_copy"
+                    iconSize: Appearance.font.pixelSize.small
+                    color: stat.hovered ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                }
+            }
+
+            MouseArea {
+                id: copyArea
+                anchors.fill: parent
+                enabled: stat.copyable && stat.value.length > 0
+                hoverEnabled: true
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: root.copyText(stat.value)
             }
         }
     }
