@@ -665,7 +665,7 @@ Scope {
                 height: parent.height
                 radius: height / 2
                 width: parent.width * Math.max(0, Math.min(1, meter.value))
-                color: Appearance.colors.colSecondaryContainer
+                color: ColorUtils.mix(Appearance.colors.colPrimary, Appearance.colors.colLayer1, 0.5)
 
                 Behavior on width {
                     NumberAnimation { duration: 60 }
