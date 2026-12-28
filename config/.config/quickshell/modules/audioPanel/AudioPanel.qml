@@ -63,7 +63,7 @@ Scope {
     readonly property real playersSpacing: 10
     readonly property real mediaAvailableHeight: Math.max(0, flickable.height - (
         heroRow.implicitHeight + outputCard.implicitHeight + inputCard.implicitHeight + appsCard.implicitHeight
-        + contentColumn.spacing * 4
+        + contentColumn.spacing * 4 + 16
     ))
     readonly property real playerHeight: {
         if (playerCount <= 0 || mediaCollapsed)
