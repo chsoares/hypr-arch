@@ -31,6 +31,9 @@ Theme outputs, monitor layout, and per-user settings are tracked files, but loca
 
 - `config/.config/quickshell/shell.qml` is the entry point. Enable/disable modules with the `enable*` booleans; wrap optional modules in `LazyLoader`.
 - Modules live in `quickshell/modules/`, singletons in `quickshell/services/`, helper scripts in `quickshell/scripts/` (colors, kvantum, terminal, AI).
+- Right sidebars share `modules/sidebar/SidebarPanel.qml` and `GlobalStates.activeRightSidebar` (`main`, `audio`, `network`, `bluetooth`, `battery`); only one is open at a time. Bar panel buttons live in `modules/bar/BarPanelButton.qml`; the Arch button opens the main sidebar. `qs ipc call sidebarPanels open|toggle|closeAll [panel]` drives them from scripts.
+- Panel backends: audio uses `Audio.qml`/PipeWire and `modules/audioPanel/`; network uses `Network.qml` (nmcli) and `modules/networkPanel/`; bluetooth uses `BluetoothStatus.qml` (Quickshell.Bluetooth) and `modules/bluetoothPanel/`; battery uses `Battery.qml` (UPower) and `modules/batteryPanel/`. `battery.mock.enable` in `config.json` enables a fake battery for desktop testing. The system tray (`modules/bar/SysTray.qml`) is a hover drawer with a chevron, with no app blacklist.
+- Sidebar panels live in `modules/{sidebar,audioPanel,networkPanel,bluetoothPanel,batteryPanel}/`; do not add new top-level panel state outside `GlobalStates`.
 - Wallpaper/theme pipeline: `scripts/colors/switchwall.sh` -> matugen (`config/.config/matugen/config.toml` and `templates/`) -> generated theme files; `scripts/colors/applycolor.sh` applies colors to Hyprland, kitty, Kvantum, SDDM, OpenRGB, and fish. Runtime state lives under `~/.local/state/quickshell/`.
 - QuickShell's Python venv is `~/.local/state/quickshell/.venv` (packages in `requirements.txt`). System packages are listed in `dependencies.txt`.
 

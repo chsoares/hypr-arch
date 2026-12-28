@@ -356,10 +356,7 @@ Scope {
                         barRightSideMouseArea.trackingScroll = false
                     }
                     onPressed: (event) => {
-                        if (event.button === Qt.LeftButton) {
-                            Hyprland.dispatch('hl.dsp.global("quickshell:sidebarRightOpen")')
-                        }
-                        else if (event.button === Qt.RightButton) {
+                        if (event.button === Qt.RightButton) {
                             MprisController.activePlayer.next()
                         }
                     }
@@ -410,170 +407,122 @@ Scope {
                             spacing: 5
                             layoutDirection: Qt.RightToLeft
                     
-                            RippleButton { // Right sidebar button
-                                id: rightSidebarButton
-
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            BarPanelButton { // Main sidebar
                                 Layout.rightMargin: Appearance.rounding.screenRounding
-                                Layout.fillWidth: false
-
-                                implicitWidth: indicatorsRowLayout.implicitWidth + 10 * 2
-                                implicitHeight: indicatorsRowLayout.implicitHeight + 5 * 2
-
-                                buttonRadius: Appearance.rounding.full
-                                colBackground: barRightSideMouseArea.hovered ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
-                                colBackgroundHover: Appearance.colors.colLayer1Hover
-                                colRipple: Appearance.colors.colLayer1Active
-                                colBackgroundToggled: Appearance.colors.colSecondaryContainer
-                                colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-                                colRippleToggled: Appearance.colors.colSecondaryContainerActive
-                                toggled: GlobalStates.sidebarRightOpen
-                                property color colText: toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer0
-
-                                Behavior on colText {
-                                    animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                                iconSource: SystemInfo.distroIcon
+                                tooltip: qsTr("System sidebar")
+                                toggled: GlobalStates.activeRightSidebar === "main"
+                                onClicked: {
+                                    GlobalStates.toggleRightSidebar("main");
+                                    if (GlobalStates.activeRightSidebar === "main")
+                                        Notifications.timeoutAll();
                                 }
+                            }
 
-                                enabled: false
+                            BarPanelButton { // Audio
+                                iconName: ((Audio.sink?.audio?.muted ?? false) || (Audio.sink?.audio?.volume ?? 0) <= 0.001)
+                                    ? "volume_off"
+                                    : ((Audio.sink?.audio?.volume ?? 0) < 0.5 ? "volume_down" : "volume_up")
+                                tooltip: qsTr("Audio")
+                                toggled: GlobalStates.activeRightSidebar === "audio"
+                                onClicked: GlobalStates.toggleRightSidebar("audio")
+                            }
 
-                                RowLayout {
-                                    id: indicatorsRowLayout
-                                    anchors.centerIn: parent
-                                    property real realSpacing: 15
-                                    spacing: 0
-                                    
-                                    // Revealer para o IP da VPN (tun0 preferido, wg0 como fallback)
-                                    Revealer {
-                                        reveal: ipFetcher.tun0IsUp // Usando o novo ID 'ipFetcher'
-                                        Layout.fillHeight: true
-                                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                                        Layout.alignment: Qt.AlignVCenter
-                                        
-                                        Behavior on Layout.rightMargin {
-                                            NumberAnimation {
-                                                duration: Appearance.animation.elementMoveFast.duration
-                                                easing.type: Appearance.animation.elementMoveFast.type
-                                                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-                                            }
-                                        }
-                                        Row {
-                                            spacing: 4
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            
-                                            MaterialSymbol {
-                                                text: "vpn_lock"
-                                                iconSize: Appearance.font.pixelSize.larger
-                                                color: rightSidebarButton.colText
-                                                anchors.verticalCenter: parent.verticalCenter
-                                            }
-                                            
-                                            Text {
-                                                text: ipFetcher.ipAddress // Usando o novo ID 'ipFetcher'
-                                                font.pixelSize: Appearance.font.pixelSize.normal
-                                                color: rightSidebarButton.colText
-                                                verticalAlignment: Text.AlignVCenter
-                                                anchors.verticalCenter: parent.verticalCenter
-                                            }
-                                        }
-                                    }
-                                    
-                                    // Revealer para o contador de atualizações do yay
-                                    Revealer {
-                                        reveal: yayUpdates.hasUpdates
-                                        Layout.fillHeight: true
-                                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                                        Layout.alignment: Qt.AlignVCenter
-                                        
-                                        Behavior on Layout.rightMargin {
-                                            NumberAnimation {
-                                                duration: Appearance.animation.elementMoveFast.duration
-                                                easing.type: Appearance.animation.elementMoveFast.type
-                                                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-                                            }
-                                        }
-                                        
-                                        Row {
-                                            spacing: 4
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            
-                                            MaterialSymbol {
-                                                text: "package_2"
-                                                iconSize: Appearance.font.pixelSize.larger
-                                                color: rightSidebarButton.colText
-                                                anchors.verticalCenter: parent.verticalCenter
-                                            }
-                                            
-                                            Text {
-                                                text: yayUpdates.updateCount
-                                                font.pixelSize: Appearance.font.pixelSize.normal
-                                                color: rightSidebarButton.colText
-                                                verticalAlignment: Text.AlignVCenter
-                                                anchors.verticalCenter: parent.verticalCenter
-                                            }
-                                        }
-                                    }
-                                    
-                                    Revealer {
-                                        reveal: Audio.sink?.audio?.muted ?? false
-                                        Layout.fillHeight: true
-                                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                                        Behavior on Layout.rightMargin {
-                                            NumberAnimation {
-                                                duration: Appearance.animation.elementMoveFast.duration
-                                                easing.type: Appearance.animation.elementMoveFast.type
-                                                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-                                            }
-                                        }
-                                        MaterialSymbol {
-                                            text: "volume_off"
-                                            iconSize: Appearance.font.pixelSize.larger
-                                            color: rightSidebarButton.colText
-                                        }
-                                    }
-                                    
-                                    Revealer {
-                                        reveal: Audio.source?.audio?.muted ?? false
-                                        Layout.fillHeight: true
-                                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                                        Behavior on Layout.rightMargin {
-                                            NumberAnimation {
-                                                duration: Appearance.animation.elementMoveFast.duration
-                                                easing.type: Appearance.animation.elementMoveFast.type
-                                                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-                                            }
-                                        }
-                                        MaterialSymbol {
-                                            text: "mic_off"
-                                            iconSize: Appearance.font.pixelSize.larger
-                                            color: rightSidebarButton.colText
-                                        }
-                                    }
-                                    
-                                    MaterialSymbol {
-                                        Layout.rightMargin: indicatorsRowLayout.realSpacing
-                                        text: Network.materialSymbol
-                                        iconSize: Appearance.font.pixelSize.larger
-                                        color: rightSidebarButton.colText
-                                    }
-                                    MaterialSymbol {
-                                        text: Bluetooth.bluetoothConnected ? "bluetooth_connected" : Bluetooth.bluetoothEnabled ? "bluetooth" : "bluetooth_disabled"
-                                        iconSize: Appearance.font.pixelSize.larger
-                                        color: rightSidebarButton.colText
-                                        Layout.rightMargin: UPower.displayDevice.isLaptopBattery ? indicatorsRowLayout.realSpacing : 0
-                                    }
-                                    
-                                    BatteryIndicator {
-                                        visible: UPower.displayDevice.isLaptopBattery
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
+                            BarPanelButton { // Battery
+                                visible: Battery.available
+                                iconName: {
+                                    if (Battery.isCharging)
+                                        return "battery_charging_full";
+                                    const p = Battery.percentage;
+                                    if (p >= 0.95) return "battery_full";
+                                    if (p >= 0.8) return "battery_6_bar";
+                                    if (p >= 0.65) return "battery_5_bar";
+                                    if (p >= 0.5) return "battery_4_bar";
+                                    if (p >= 0.35) return "battery_3_bar";
+                                    if (p >= 0.2) return "battery_2_bar";
+                                    return "battery_1_bar";
                                 }
+                                tooltip: `${qsTr("Battery")} ${Math.round(Battery.percentage * 100)}%`
+                                toggled: GlobalStates.activeRightSidebar === "battery"
+                                onClicked: GlobalStates.toggleRightSidebar("battery")
+                            }
+
+                            BarPanelButton { // Network
+                                iconName: Network.materialSymbol
+                                tooltip: Network.networkName.length > 0 ? Network.networkName : qsTr("Network")
+                                toggled: GlobalStates.activeRightSidebar === "network"
+                                onClicked: GlobalStates.toggleRightSidebar("network")
+                            }
+
+                            BarPanelButton { // Bluetooth
+                                visible: BluetoothStatus.bluetoothEnabled
+                                iconName: BluetoothStatus.bluetoothConnected ? "bluetooth_connected" : "bluetooth"
+                                tooltip: BluetoothStatus.bluetoothDeviceName.length > 0 ? BluetoothStatus.bluetoothDeviceName : qsTr("Bluetooth")
+                                toggled: GlobalStates.activeRightSidebar === "bluetooth"
+                                onClicked: GlobalStates.toggleRightSidebar("bluetooth")
                             }
 
                             SysTray {
                                 bar: barRoot
-                                visible: barRoot.useShortenedForm === 0
                                 Layout.fillWidth: false
                                 Layout.fillHeight: true
+                            }
+
+                            Revealer { // Microphone muted
+                                reveal: Audio.source?.audio?.muted ?? false
+                                Layout.fillHeight: true
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.rightMargin: reveal ? 10 : 0
+                                MaterialSymbol {
+                                    text: "mic_off"
+                                    iconSize: Appearance.font.pixelSize.larger
+                                    color: Appearance.colors.colOnLayer0
+                                }
+                            }
+
+                            Revealer { // Package updates
+                                reveal: yayUpdates.hasUpdates
+                                Layout.fillHeight: true
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.rightMargin: reveal ? 10 : 0
+                                Row {
+                                    spacing: 4
+
+                                    MaterialSymbol {
+                                        text: "package_2"
+                                        iconSize: Appearance.font.pixelSize.larger
+                                        color: Appearance.colors.colOnLayer0
+                                    }
+
+                                    StyledText {
+                                        text: yayUpdates.updateCount
+                                        font.pixelSize: Appearance.font.pixelSize.normal
+                                        color: Appearance.colors.colOnLayer0
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
+                            }
+
+                            Revealer { // VPN IP
+                                reveal: ipFetcher.tun0IsUp
+                                Layout.fillHeight: true
+                                Layout.alignment: Qt.AlignVCenter
+                                Row {
+                                    spacing: 4
+
+                                    MaterialSymbol {
+                                        text: "vpn_lock"
+                                        iconSize: Appearance.font.pixelSize.larger
+                                        color: Appearance.colors.colOnLayer0
+                                    }
+
+                                    StyledText {
+                                        text: ipFetcher.ipAddress
+                                        font.pixelSize: Appearance.font.pixelSize.normal
+                                        color: Appearance.colors.colOnLayer0
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                }
                             }
 
                             Item {

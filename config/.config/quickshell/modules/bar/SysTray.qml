@@ -2,60 +2,70 @@ import "root:/modules/common"
 import "root:/modules/common/widgets"
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Hyprland
+import Quickshell
 import Quickshell.Services.SystemTray
-import Quickshell.Wayland
-import Quickshell.Widgets
 
-// TODO: More fancy animation
+/**
+ * System tray drawer: a chevron that reveals the tray icons on hover.
+ */
 Item {
     id: root
 
     required property var bar
 
-    height: parent.height
-    implicitWidth: rowLayout.implicitWidth
-    Layout.leftMargin: Appearance.rounding.screenRounding
+    readonly property int itemCount: SystemTray.items?.values?.length ?? 0
+    readonly property real chevronWidth: 18
+    readonly property real itemsWidth: trayRow.implicitWidth > 0 ? trayRow.implicitWidth + 10 : 0
+    property bool expanded: false
+    property real revealProgress: expanded ? 1 : 0
+
+    visible: itemCount > 0
+    Layout.fillHeight: true
+    Layout.fillWidth: false
+    implicitWidth: chevronWidth + itemsWidth * revealProgress
+    implicitHeight: Appearance.sizes.baseBarHeight
+    clip: true
+
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: Appearance.animation.elementMoveFast.duration
+            easing.type: Appearance.animation.elementMoveFast.type
+            easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+        }
+    }
+
+    HoverHandler {
+        id: hoverHandler
+        onHoveredChanged: root.expanded = hovered
+    }
 
     RowLayout {
-        id: rowLayout
-        visible: true
-
-        anchors.fill: parent
-        spacing: 15
+        id: trayRow
+        anchors.right: chevron.left
+        anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height
+        spacing: 12
 
         Repeater {
             model: SystemTray.items
 
             SysTrayItem {
                 required property SystemTrayItem modelData
-
-                bar: root.bar
                 item: modelData
-                visible: !Config.options.bar.tray.blacklistedApps.includes(modelData.id)
-                
-                // Debug: mostra o ID no console
-                Component.onCompleted: console.log("SystemTray item ID:", modelData.id)
-            }
-
-        }
-
-        StyledText {
-            Layout.alignment: Qt.AlignVCenter
-            font.pixelSize: Appearance.font.pixelSize.larger
-            color: Appearance.colors.colSubtext
-            text: "•"
-            visible: {
-                var visibleItems = 0;
-                for (var i = 0; i < SystemTray.items.values.length; i++) {
-                    if (!Config.options.bar.tray.blacklistedApps.includes(SystemTray.items.values[i].id)) {
-                        visibleItems++;
-                    }
-                }
-                return visibleItems > 0;
+                bar: root.bar
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
             }
         }
-
     }
 
+    MaterialSymbol {
+        id: chevron
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: "chevron_left"
+        iconSize: Appearance.font.pixelSize.larger
+        color: Appearance.colors.colOnLayer0
+    }
 }

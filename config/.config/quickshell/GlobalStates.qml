@@ -8,10 +8,23 @@ pragma ComponentBehavior: Bound
 
 Singleton {
     id: root
-    property bool sidebarRightOpen: false
+    property string activeRightSidebar: "" // "" | "main" | "audio" | "network" | "bluetooth" | "battery"
+    readonly property bool sidebarRightOpen: activeRightSidebar !== ""
     property bool overviewOpen: false
     property bool workspaceShowNumbers: false
     property bool superReleaseMightTrigger: true
+
+    function openRightSidebar(panel: string) {
+        activeRightSidebar = panel;
+    }
+
+    function closeRightSidebar() {
+        activeRightSidebar = "";
+    }
+
+    function toggleRightSidebar(panel: string) {
+        activeRightSidebar = activeRightSidebar === panel ? "" : panel;
+    }
 
     // When user is not reluctant while pressing super, they probably don't need to see workspace numbers
     onSuperReleaseMightTriggerChanged: { 

@@ -1,36 +1,27 @@
 import "../"
+import "root:/"
 import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/common/functions/string_utils.js" as StringUtils
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Quickshell.Bluetooth
 import Quickshell.Hyprland
 
 QuickToggleButton {
-    toggled: Bluetooth.bluetoothEnabled
-    buttonIcon: Bluetooth.bluetoothConnected ? "bluetooth_connected" : Bluetooth.bluetoothEnabled ? "bluetooth" : "bluetooth_disabled"
+    visible: BluetoothStatus.available
+    toggled: BluetoothStatus.bluetoothEnabled
+    buttonIcon: BluetoothStatus.bluetoothConnected ? "bluetooth_connected" : BluetoothStatus.bluetoothEnabled ? "bluetooth" : "bluetooth_disabled"
     onClicked: {
-        toggleBluetooth.running = true
+        BluetoothStatus.toggle();
     }
     altAction: () => {
-        Quickshell.execDetached(["bash", "-c", `${Config.options.apps.bluetooth}`])
-        Hyprland.dispatch('hl.dsp.global("quickshell:sidebarRightClose")')
-    }
-    Process {
-        id: toggleBluetooth
-        command: ["bash", "-c", `bluetoothctl power ${Bluetooth.bluetoothEnabled ? "off" : "on"}`]
-        onRunningChanged: {
-            if(!running) {
-                Bluetooth.update()
-            }
-        }
+        GlobalStates.toggleRightSidebar("bluetooth");
     }
     StyledToolTip {
-        content: StringUtils.format(qsTr("{0} | Right-click to configure"), 
-            (Bluetooth.bluetoothEnabled && Bluetooth.bluetoothDeviceName.length > 0) ? 
-            Bluetooth.bluetoothDeviceName : qsTr("Bluetooth"))
-
+        content: StringUtils.format(qsTr("{0} | Right-click for devices"),
+            (BluetoothStatus.bluetoothEnabled && BluetoothStatus.bluetoothDeviceName.length > 0) ?
+            BluetoothStatus.bluetoothDeviceName : qsTr("Bluetooth"))
     }
 }

@@ -5,7 +5,6 @@ import "./calendar"
 import "./notifications"
 import "./todo"
 import "./updates"
-import "./volumeMixer"
 import "root:/modules/resourceMonitor"
 import Qt5Compat.GraphicalEffects
 import QtQuick
@@ -19,7 +18,7 @@ Rectangle {
     color: Appearance.colors.colLayer1
 
     property int selectedTab: 0
-    property var tabButtonList: [{"icon": "notifications", "name": qsTr("Notifications")}, {"icon": "package_2", "name": qsTr("Updates")}, {"icon": "memory", "name": qsTr("Resources")}, {"icon": "volume_up", "name": qsTr("Mixer")}]
+    property var tabButtonList: [{"icon": "notifications", "name": qsTr("Notifications")}, {"icon": "package_2", "name": qsTr("Updates")}, {"icon": "memory", "name": qsTr("Resources")}]
 
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
@@ -80,7 +79,6 @@ Rectangle {
             NotificationList {}
             UpdatesList {}
             ResourceControlSidebar {}
-            VolumeMixer {}
         }
     }
 }

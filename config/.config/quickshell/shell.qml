@@ -6,12 +6,16 @@
 //@ pragma Env QT_SCALE_FACTOR=1
 
 import "./modules/common/"
+import "./modules/audioPanel/"
 import "./modules/backgroundWidgets/"
 import "./modules/bar/"
+import "./modules/batteryPanel/"
+import "./modules/bluetoothPanel/"
 import "./modules/calendarMonitor/"
 import "./modules/cheatsheet/"
 import "./modules/dock/"
 import "./modules/mediaControls/"
+import "./modules/networkPanel/"
 import "./modules/notificationPopup/"
 import "./modules/onScreenDisplay/"
 import "./modules/onScreenKeyboard/"
@@ -33,6 +37,10 @@ ShellRoot {
     // Enable/disable modules here. False = not loaded at all, so rest assured
     // no unnecessary stuff will take up memory if you decide to only use, say, the overview.
     property bool enableBar: true
+    property bool enableAudioPanel: true
+    property bool enableBatteryPanel: true
+    property bool enableBluetoothPanel: true
+    property bool enableNetworkPanel: true
     property bool enableBackgroundWidgets: true
     property bool enableCalendarMonitor: true
     property bool enableCheatsheet: true
@@ -61,6 +69,10 @@ ShellRoot {
     }
 
     LazyLoader { active: enableBar; component: Bar {} }
+    LazyLoader { active: enableAudioPanel; component: AudioPanel {} }
+    LazyLoader { active: enableBatteryPanel; component: BatteryPanel {} }
+    LazyLoader { active: enableBluetoothPanel; component: BluetoothPanel {} }
+    LazyLoader { active: enableNetworkPanel; component: NetworkPanel {} }
     LazyLoader { active: enableBackgroundWidgets; component: BackgroundWidgets {} }
     LazyLoader { active: enableCalendarMonitor; component: CalendarMonitor {} }
     LazyLoader { active: enableCheatsheet; component: Cheatsheet {} }

@@ -7,12 +7,31 @@ import Quickshell.Hyprland
 import Quickshell.Services.UPower
 
 Singleton {
-    property bool available: UPower.displayDevice.isLaptopBattery
-    property var chargeState: UPower.displayDevice.state
-    property bool isCharging: chargeState == UPowerDeviceState.Charging
-    property bool isPluggedIn: isCharging || chargeState == UPowerDeviceState.PendingCharge
-    property real percentage: UPower.displayDevice.percentage
+    id: root
+
+    readonly property bool realAvailable: UPower.displayDevice.isLaptopBattery
+    readonly property bool mockEnabled: Config.options?.battery?.mock?.enable ?? false
+    readonly property bool mock: !realAvailable && mockEnabled
+    readonly property bool available: realAvailable || mockEnabled
+
+    readonly property var chargeState: {
+        if (realAvailable)
+            return UPower.displayDevice.state;
+        if (mockEnabled)
+            return Config.options.battery.mock.charging ? UPowerDeviceState.Charging : UPowerDeviceState.Discharging;
+        return UPowerDeviceState.Unknown;
+    }
+    readonly property bool isCharging: chargeState == UPowerDeviceState.Charging
+    readonly property bool isPluggedIn: isCharging || chargeState == UPowerDeviceState.PendingCharge || (mock && Config.options.battery.mock.charging)
+    readonly property real percentage: realAvailable
+        ? UPower.displayDevice.percentage
+        : (mockEnabled ? Math.max(0, Math.min(1, (Config.options.battery.mock.level ?? 0) / 100)) : 0)
     readonly property bool allowAutomaticSuspend: Config.options.battery.automaticSuspend
+    readonly property bool healthSupported: realAvailable && (UPower.displayDevice.healthSupported ?? false)
+    readonly property real healthPercentage: realAvailable ? (UPower.displayDevice.healthPercentage ?? 0) : 0
+    readonly property real timeToEmpty: realAvailable ? (UPower.displayDevice.timeToEmpty ?? 0) : 0
+    readonly property real timeToFull: realAvailable ? (UPower.displayDevice.timeToFull ?? 0) : 0
+    readonly property string model: realAvailable ? (UPower.displayDevice.model ?? "") : (mock ? "Mock battery" : "")
 
     property bool isLow: percentage <= Config.options.battery.low / 100
     property bool isCritical: percentage <= Config.options.battery.critical / 100
@@ -23,13 +42,13 @@ Singleton {
     property bool isSuspendingAndNotCharging: allowAutomaticSuspend && isSuspending && !isCharging
 
     onIsLowAndNotChargingChanged: {
-        if (available && isLowAndNotCharging) 
+        if (available && isLowAndNotCharging)
             Quickshell.execDetached(["bash", "-c", `notify-send "Low battery" "Consider plugging in your device" -u critical -a "Shell"`]);
     }
 
     onIsCriticalAndNotChargingChanged: {
-        if (available && isCriticalAndNotCharging) 
-            Quickshell.execDetached(["bash", "-c", `notify-send "Critically low battery" "🙏 I beg for pleas charg\nAutomatic suspend triggers at ${Config.options.battery.suspend}%" -u critical -a "Shell"`]);
+        if (available && isCriticalAndNotCharging)
+            Quickshell.execDetached(["bash", "-c", `notify-send "Critically low battery" "Automatic suspend triggers at ${Config.options.battery.suspend}%" -u critical -a "Shell"`]);
     }
 
     onIsSuspendingAndNotChargingChanged: {

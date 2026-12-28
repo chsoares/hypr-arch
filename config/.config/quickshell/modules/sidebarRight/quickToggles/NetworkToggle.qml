@@ -1,3 +1,4 @@
+import "root:/"
 import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
@@ -5,29 +6,17 @@ import "root:/modules/common/functions/string_utils.js" as StringUtils
 import "../"
 import QtQuick
 import Quickshell
-import Quickshell.Io
-import Quickshell.Hyprland
 
 QuickToggleButton {
-    toggled: Network.networkName.length > 0 && Network.networkName != "lo"
+    toggled: Network.connected
     buttonIcon: Network.materialSymbol
     onClicked: {
-        toggleNetwork.running = true
+        Network.toggleWifi()
     }
     altAction: () => {
-        Quickshell.execDetached(["bash", "-c", `${Network.ethernet ? Config.options.apps.networkEthernet : Config.options.apps.network}`])
-        Hyprland.dispatch('hl.dsp.global("quickshell:sidebarRightClose")')
-    }
-    Process {
-        id: toggleNetwork
-        command: ["bash", "-c", "nmcli radio wifi | grep -q enabled && nmcli radio wifi off || nmcli radio wifi on"]
-        onRunningChanged: {
-            if(!running) {
-                Network.update()
-            }
-        }
+        GlobalStates.toggleRightSidebar("network")
     }
     StyledToolTip {
-        content: StringUtils.format(qsTr("{0} | Right-click to configure"), Network.networkName)
+        content: StringUtils.format(qsTr("{0} | Right-click for details"), Network.networkName.length > 0 ? Network.networkName : qsTr("Network"))
     }
 }

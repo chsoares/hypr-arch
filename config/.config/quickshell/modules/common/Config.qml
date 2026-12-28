@@ -161,6 +161,11 @@ Singleton {
                 property int critical: 5
                 property bool automaticSuspend: true
                 property int suspend: 3
+                property JsonObject mock: JsonObject {
+                    property bool enable: false
+                    property int level: 73
+                    property bool charging: false
+                }
             }
 
             property JsonObject dock: JsonObject {
