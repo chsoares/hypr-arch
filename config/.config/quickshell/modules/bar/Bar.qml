@@ -464,6 +464,32 @@ Scope {
                                 Layout.fillHeight: true
                             }
 
+                            Revealer { // Passwordless sudo
+                                reveal: PasswordlessSudo.active
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.rightMargin: reveal ? 10 : 0
+                                RowLayout {
+                                    spacing: 4
+
+                                    MaterialSymbol {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        text: PasswordlessSudo.iconName
+                                        iconSize: Appearance.font.pixelSize.larger
+                                        color: PasswordlessSudo.rebootActive
+                                            ? Appearance.m3colors.m3error
+                                            : Appearance.m3colors.m3tertiary
+                                    }
+
+                                    StyledText {
+                                        visible: PasswordlessSudo.temporaryActive
+                                        Layout.alignment: Qt.AlignVCenter
+                                        text: PasswordlessSudo.remainingText
+                                        font.pixelSize: Appearance.font.pixelSize.normal
+                                        color: Appearance.colors.colOnLayer0
+                                    }
+                                }
+                            }
+
                             Revealer { // Microphone muted
                                 reveal: Audio.sourceMuted
                                 Layout.alignment: Qt.AlignVCenter

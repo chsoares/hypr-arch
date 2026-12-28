@@ -145,6 +145,7 @@ Scope {
                 BluetoothToggle {}
                 NightLight {}
                 GameMode {}
+                PasswordlessSudoToggle {}
                 IdleInhibitor {}
             }
 

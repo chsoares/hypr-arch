@@ -184,6 +184,21 @@ setup_services() {
     
     # Setup GRUB with timeshift integration
     setup_grub_timeshift
+
+    # Install passwordless sudo helper and reconciliation timer
+    setup_passwordless_sudo
+}
+
+# Install root-owned passwordless sudo helper and systemd timer
+setup_passwordless_sudo() {
+    print_step "Installing passwordless sudo helper..."
+
+    if [[ -x "$base/bin/install-passwordless-sudo" ]]; then
+        sudo "$base/bin/install-passwordless-sudo"
+        print_success "Passwordless sudo helper and reconciliation timer installed"
+    else
+        print_warning "Passwordless sudo installer not found - skipping"
+    fi
 }
 
 # Configure desktop environment settings
