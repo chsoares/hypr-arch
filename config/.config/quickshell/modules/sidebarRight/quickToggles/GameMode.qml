@@ -40,7 +40,4 @@ QuickToggleButton {
             root.toggled = exitCode === 0
         }
     }
-    StyledToolTip {
-        content: qsTr("Game mode")
-    }
 }

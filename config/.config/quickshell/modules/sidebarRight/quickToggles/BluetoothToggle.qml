@@ -18,9 +18,4 @@ QuickToggleButton {
     altAction: () => {
         GlobalStates.toggleRightSidebar("bluetooth");
     }
-    StyledToolTip {
-        content: StringUtils.format(qsTr("{0} | Right-click for devices"),
-            (BluetoothStatus.bluetoothEnabled && BluetoothStatus.bluetoothDeviceName.length > 0) ?
-            BluetoothStatus.bluetoothDeviceName : qsTr("Bluetooth"))
-    }
 }

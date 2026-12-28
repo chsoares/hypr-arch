@@ -24,7 +24,4 @@ QuickToggleButton {
         Hyprsunset.fetchState()
     }
     
-    StyledToolTip {
-        content: qsTr("Night Light | Right-click to toggle Auto mode")
-    }
 }

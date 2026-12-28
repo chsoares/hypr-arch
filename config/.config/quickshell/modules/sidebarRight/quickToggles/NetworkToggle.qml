@@ -16,7 +16,4 @@ QuickToggleButton {
     altAction: () => {
         GlobalStates.toggleRightSidebar("network")
     }
-    StyledToolTip {
-        content: StringUtils.format(qsTr("{0} | Right-click for details"), Network.networkName.length > 0 ? Network.networkName : qsTr("Network"))
-    }
 }
