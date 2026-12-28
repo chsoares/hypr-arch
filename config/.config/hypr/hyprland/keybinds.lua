@@ -8,7 +8,7 @@ local qsIsAlive = qsIpcCall .. " TEST_ALIVE"
 --! 
 ---! Shell
 hl.bind("SUPER + SUPER_L", hl.dsp.global("quickshell:overviewToggleRelease"),
-    { description = "Shell: Toggle overview/launcher", ignore_mods = true })
+    { description = "Shell: Toggle overview/launcher", release = true })
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
 hl.bind("CTRL + SUPER_L", hl.dsp.global("quickshell:overviewToggleReleaseInterrupt"))
 

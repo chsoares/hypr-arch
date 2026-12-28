@@ -460,6 +460,7 @@ Scope {
 
                             SysTray {
                                 bar: barRoot
+                                visible: Config.options.bar.tray.enabled && barRoot.useShortenedForm === 0
                                 Layout.fillWidth: false
                                 Layout.fillHeight: true
                             }
