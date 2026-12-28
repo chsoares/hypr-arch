@@ -53,6 +53,18 @@ Scope {
 
     readonly property bool appsCollapsed: Persistent.states.sidebar.audio.appsCollapsed
     readonly property bool mediaCollapsed: Persistent.states.sidebar.audio.mediaCollapsed
+    property bool outputListExpanded: false
+    property bool inputListExpanded: false
+    readonly property var selectedOutputDevice: {
+        const current = Pipewire.defaultAudioSink;
+        if (!current) return null;
+        return root.outputDevices.find(node => node.id === current.id) ?? current;
+    }
+    readonly property var selectedInputDevice: {
+        const current = Pipewire.defaultAudioSource;
+        if (!current) return null;
+        return root.inputDevices.find(node => node.id === current.id) ?? current;
+    }
     readonly property int playerCount: meaningfulPlayers.length
     function toggleAppsCollapsed() {
         Persistent.states.sidebar.audio.appsCollapsed = !Persistent.states.sidebar.audio.appsCollapsed;
@@ -152,6 +164,7 @@ Scope {
         if (!node)
             return;
         Pipewire.preferredDefaultAudioSink = node;
+        root.outputListExpanded = false;
     }
 
     function setInputDevice(node) {
@@ -161,6 +174,7 @@ Scope {
             Pipewire.preferredDefaultAudioSource = node;
         if (node.id !== undefined && node.id !== null)
             Quickshell.execDetached(["wpctl", "set-default", String(node.id)]);
+        root.inputListExpanded = false;
     }
 
     function deviceLabel(node): string {
@@ -357,28 +371,13 @@ Scope {
                                 }
                             }
 
-                            StyledText {
-                                visible: root.outputDevices.length === 0
-                                Layout.topMargin: 4
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                text: qsTr("No output devices")
-                            }
-
-                            ColumnLayout {
+                            DeviceSelector {
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Layout.topMargin: 2
-
-                                Repeater {
-                                    model: root.outputDevices
-                                    DeviceRow {
-                                        required property var modelData
-                                        Layout.fillWidth: true
-                                        node: modelData
-                                        isInput: false
-                                    }
-                                }
+                                devices: root.outputDevices
+                                selectedDevice: root.selectedOutputDevice
+                                isInput: false
+                                expanded: root.outputListExpanded
+                                onToggleRequested: root.outputListExpanded = !root.outputListExpanded
                             }
                         }
                     }
@@ -441,28 +440,13 @@ Scope {
                                 }
                             }
 
-                            StyledText {
-                                visible: root.inputDevices.length === 0
-                                Layout.topMargin: 4
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                text: qsTr("No input devices")
-                            }
-
-                            ColumnLayout {
+                            DeviceSelector {
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Layout.topMargin: 2
-
-                                Repeater {
-                                    model: root.inputDevices
-                                    DeviceRow {
-                                        required property var modelData
-                                        Layout.fillWidth: true
-                                        node: modelData
-                                        isInput: true
-                                    }
-                                }
+                                devices: root.inputDevices
+                                selectedDevice: root.selectedInputDevice
+                                isInput: true
+                                expanded: root.inputListExpanded
+                                onToggleRequested: root.inputListExpanded = !root.inputListExpanded
                             }
                         }
                     }
@@ -674,6 +658,142 @@ Scope {
 
                 Behavior on width {
                     NumberAnimation { duration: 60 }
+                }
+            }
+        }
+    }
+
+    component DeviceSelector: Item {
+        id: selector
+        property var devices: []
+        property var selectedDevice: null
+        property bool isInput: false
+        property bool expanded: false
+        signal toggleRequested()
+
+        readonly property var otherDevices: {
+            const currentId = selector.selectedDevice?.id;
+            return (selector.devices ?? []).filter(node => !currentId || node.id !== currentId);
+        }
+        readonly property bool canExpand: otherDevices.length > 0
+        readonly property bool isOpen: expanded && canExpand
+
+        implicitHeight: selectedRow.height + (isOpen ? 8 + listColumn.implicitHeight : 0)
+        clip: true
+
+        Behavior on implicitHeight {
+            NumberAnimation {
+                duration: Appearance.animation.elementMove.duration
+                easing.type: Appearance.animation.elementMove.type
+                easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+            }
+        }
+
+        Rectangle {
+            id: selectedRow
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: selectedRowContent.implicitHeight + 14
+            radius: Appearance.rounding.small
+            color: Appearance.colors.colSecondaryContainer
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: selector.canExpand ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    if (selector.canExpand)
+                        selector.toggleRequested();
+                }
+            }
+
+            RowLayout {
+                id: selectedRowContent
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 8
+
+                MaterialSymbol {
+                    Layout.alignment: Qt.AlignVCenter
+                    text: root.deviceIcon(selector.selectedDevice, selector.isInput)
+                    iconSize: Appearance.font.pixelSize.larger
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: Appearance.font.pixelSize.small
+                    font.weight: Font.DemiBold
+                    color: Appearance.colors.colOnSecondaryContainer
+                    text: selector.selectedDevice
+                        ? root.deviceLabel(selector.selectedDevice)
+                        : (selector.isInput ? qsTr("No input device") : qsTr("No output device"))
+                }
+
+                MaterialSymbol {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: !!selector.selectedDevice
+                    text: "check"
+                    iconSize: Appearance.font.pixelSize.normal
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+
+                RippleButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: selector.canExpand
+                    implicitWidth: 30
+                    implicitHeight: 30
+                    buttonRadius: Appearance.rounding.full
+                    colBackground: Appearance.colors.colLayer1
+                    colBackgroundHover: Appearance.colors.colLayer1Hover
+                    colRipple: Appearance.colors.colLayer1Active
+                    onClicked: selector.toggleRequested()
+
+                    contentItem: MaterialSymbol {
+                        text: selector.expanded ? "keyboard_arrow_down" : "keyboard_arrow_up"
+                        iconSize: Appearance.font.pixelSize.larger
+                        horizontalAlignment: Text.AlignHCenter
+                        color: Appearance.colors.colOnLayer1
+                    }
+                }
+            }
+        }
+
+        Item {
+            id: expandedList
+            anchors.top: selectedRow.bottom
+            anchors.topMargin: 8
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: listColumn.implicitHeight
+            opacity: selector.isOpen ? 1 : 0
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Appearance.animation.elementMove.duration / 2
+                    easing.type: Appearance.animation.elementMove.type
+                    easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+                }
+            }
+
+            ColumnLayout {
+                id: listColumn
+                width: parent.width
+                spacing: 4
+
+                Repeater {
+                    model: selector.otherDevices
+
+                    DeviceRow {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        node: modelData
+                        isInput: selector.isInput
+                    }
                 }
             }
         }
