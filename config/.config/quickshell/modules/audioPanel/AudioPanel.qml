@@ -311,9 +311,8 @@ Scope {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: root.volumeMood(root.outputVolume, root.outputMuted).toUpperCase()
+                                text: root.volumeMood(root.outputVolume, root.outputMuted)
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                font.letterSpacing: 1.0
                                 color: Appearance.colors.colSubtext
                             }
                         }
