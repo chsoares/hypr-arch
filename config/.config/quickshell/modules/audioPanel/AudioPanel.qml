@@ -698,16 +698,6 @@ Scope {
             radius: Appearance.rounding.small
             color: Appearance.colors.colSecondaryContainer
 
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: selector.canExpand ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    if (selector.canExpand)
-                        selector.toggleRequested();
-                }
-            }
-
             RowLayout {
                 id: selectedRowContent
                 anchors.fill: parent
@@ -733,32 +723,15 @@ Scope {
                         ? root.deviceLabel(selector.selectedDevice)
                         : (selector.isInput ? qsTr("No input device") : qsTr("No output device"))
                 }
+            }
 
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignVCenter
-                    visible: !!selector.selectedDevice
-                    text: "check"
-                    iconSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnSecondaryContainer
-                }
-
-                RippleButton {
-                    Layout.alignment: Qt.AlignVCenter
-                    visible: selector.canExpand
-                    implicitWidth: 30
-                    implicitHeight: 30
-                    buttonRadius: Appearance.rounding.full
-                    colBackground: Appearance.colors.colLayer1
-                    colBackgroundHover: Appearance.colors.colLayer1Hover
-                    colRipple: Appearance.colors.colLayer1Active
-                    onClicked: selector.toggleRequested()
-
-                    contentItem: MaterialSymbol {
-                        text: selector.expanded ? "keyboard_arrow_down" : "keyboard_arrow_up"
-                        iconSize: Appearance.font.pixelSize.larger
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Appearance.colors.colOnLayer1
-                    }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: selector.canExpand ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    if (selector.canExpand)
+                        selector.toggleRequested();
                 }
             }
         }
