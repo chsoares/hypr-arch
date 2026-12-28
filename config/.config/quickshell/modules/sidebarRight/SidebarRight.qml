@@ -90,6 +90,9 @@ Scope {
                             Hyprland.dispatch('reload')
                             Quickshell.reload(true)
                         }
+                        StyledToolTip {
+                            content: qsTr("Reload Hyprland & Quickshell")
+                        }
                     }
                     QuickToggleButton {
                         baseWidth: 40
@@ -99,6 +102,9 @@ Scope {
                         onClicked: {
                             Quickshell.execDetached(["kitty", "-e", "fish", "-c", "source ~/.config/quickshell/scripts/housekeeping.fish; read -P 'Press any key to continue...'"])
                             GlobalStates.closeRightSidebar()
+                        }
+                        StyledToolTip {
+                            content: qsTr("Update & Housekeeping")
                         }
                     }
                     QuickToggleButton {
@@ -110,6 +116,9 @@ Scope {
                             GlobalStates.closeRightSidebar()
                             Quickshell.execDetached(["qs", "-p", root.settingsQmlPath])
                         }
+                        StyledToolTip {
+                            content: qsTr("Settings")
+                        }
                     }
                     QuickToggleButton {
                         baseWidth: 40
@@ -118,6 +127,9 @@ Scope {
                         buttonIcon: "power_settings_new"
                         onClicked: {
                             Hyprland.dispatch('hl.dsp.global("quickshell:sessionOpen")')
+                        }
+                        StyledToolTip {
+                            content: qsTr("Session")
                         }
                     }
                 }
