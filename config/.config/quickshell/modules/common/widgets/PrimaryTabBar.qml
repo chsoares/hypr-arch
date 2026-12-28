@@ -11,7 +11,6 @@ ColumnLayout {
     required property var externalTrackedTab
     property bool enableIndicatorAnimation: false
     property color colIndicator: Appearance?.colors.colPrimary ?? "#65558F"
-    property color colBorder: Appearance?.m3colors.m3outlineVariant ?? "#C6C6D0"
     signal currentIndexChanged(int index)
 
     property bool centerTabBar: parent.width > 500
@@ -86,12 +85,5 @@ ColumnLayout {
                 animation: Appearance?.animation.elementMove.numberAnimation.createObject(this)
             }
         }
-    }
-
-    Rectangle { // Tabbar bottom border
-        id: tabBarBottomBorder
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: root.colBorder
     }
 }

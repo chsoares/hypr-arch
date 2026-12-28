@@ -33,39 +33,57 @@ Scope {
             RowLayout {
                 Layout.fillHeight: false
                 Layout.fillWidth: true
-                spacing: 10
-                Layout.topMargin: 5
+                spacing: 12
+                Layout.topMargin: 2
                 Layout.bottomMargin: 0
 
-                Item {
-                    implicitWidth: distroIcon.width
-                    implicitHeight: distroIcon.height
+                Rectangle {
+                    Layout.preferredWidth: 48
+                    Layout.preferredHeight: 48
+                    radius: Appearance.rounding.full
+                    color: Appearance.colors.colSecondaryContainer
+
                     CustomIcon {
                         id: distroIcon
-                        width: 25
-                        height: 25
+                        anchors.centerIn: parent
+                        width: 28
+                        height: 28
                         source: SystemInfo.distroIcon
                     }
                     ColorOverlay {
                         anchors.fill: distroIcon
                         source: distroIcon
-                        color: Appearance.colors.colOnLayer0
+                        color: Appearance.colors.colOnSecondaryContainer
                     }
                 }
 
-                StyledText {
-                    font.pixelSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnLayer0
-                    text: StringUtils.format(qsTr("Uptime: {0}"), DateTime.uptime)
-                    textFormat: Text.MarkdownText
-                }
-
-                Item {
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 0
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: SystemInfo.hostname
+                        font.family: Appearance.font.family.title
+                        font.pixelSize: Appearance.font.pixelSize.huge
+                        color: Appearance.colors.colOnLayer0
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: StringUtils.format(qsTr("Uptime: {0}"), DateTime.uptime)
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.colors.colSubtext
+                    }
                 }
 
                 ButtonGroup {
+                    Layout.alignment: Qt.AlignVCenter
                     QuickToggleButton {
+                        baseWidth: 40
+                        baseHeight: 40
                         toggled: false
                         buttonIcon: "restart_alt"
                         onClicked: {
@@ -77,6 +95,8 @@ Scope {
                         }
                     }
                     QuickToggleButton {
+                        baseWidth: 40
+                        baseHeight: 40
                         toggled: false
                         buttonIcon: "flare"
                         onClicked: {
@@ -88,6 +108,8 @@ Scope {
                         }
                     }
                     QuickToggleButton {
+                        baseWidth: 40
+                        baseHeight: 40
                         toggled: false
                         buttonIcon: "settings"
                         onClicked: {
@@ -99,6 +121,8 @@ Scope {
                         }
                     }
                     QuickToggleButton {
+                        baseWidth: 40
+                        baseHeight: 40
                         toggled: false
                         buttonIcon: "power_settings_new"
                         onClicked: {

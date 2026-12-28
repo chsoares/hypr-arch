@@ -14,6 +14,7 @@ Singleton {
     property string distroId: "arch"
     property string distroIcon: "arch-symbolic"
     property string username: "user"
+    property string hostname: "arch"
     property string homeUrl: ""
     property string documentationUrl: ""
     property string supportUrl: ""
@@ -28,6 +29,7 @@ Singleton {
         repeat: false
         onTriggered: {
             getUsername.running = true
+            getHostname.running = true
             fileOsRelease.reload()
             const textOsRelease = fileOsRelease.text()
 
@@ -79,6 +81,16 @@ Singleton {
         stdout: SplitParser {
             onRead: data => {
                 root.username = data.trim()
+            }
+        }
+    }
+
+    Process {
+        id: getHostname
+        command: ["hostname"]
+        stdout: SplitParser {
+            onRead: data => {
+                root.hostname = data.trim()
             }
         }
     }

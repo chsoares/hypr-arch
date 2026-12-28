@@ -16,9 +16,9 @@ RippleButton {
     implicitWidth: Math.max(contentRowLayout.implicitWidth + 10 * 2, baseSize)
     implicitHeight: baseSize
     buttonRadius: Appearance.rounding.small
-    colBackground: Appearance.colors.colPrimaryContainer
-    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
-    colRipple: Appearance.colors.colPrimaryContainerActive
+    colBackground: Appearance.colors.colSecondaryContainer
+    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+    colRipple: Appearance.colors.colSecondaryContainerActive
     contentItem: RowLayout {
         id: contentRowLayout
         property real horizontalMargins: (root.baseSize - icon.width) / 2
@@ -34,7 +34,7 @@ RippleButton {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             iconSize: 24
-            color: Appearance.colors.colOnPrimaryContainer
+            color: Appearance.colors.colOnSecondaryContainer
             text: root.iconText
         }
         Loader {
@@ -50,7 +50,7 @@ RippleButton {
                         leftMargin: root.elementSpacing
                     }
                     text: root.buttonText
-                    color: Appearance.colors.colOnPrimaryContainer
+                    color: Appearance.colors.colOnSecondaryContainer
                     font.pixelSize: 14
                     font.weight: 450
                 }

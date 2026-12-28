@@ -110,13 +110,6 @@ Item {
             }
         }
 
-        Rectangle { // Tabbar bottom border
-            id: tabBarBottomBorder
-            Layout.fillWidth: true
-            height: 1
-            color: Appearance.colors.colOutlineVariant
-        }
-
         SwipeView {
             id: swipeView
             Layout.topMargin: 10
@@ -170,7 +163,7 @@ Item {
             text: "add"
             horizontalAlignment: Text.AlignHCenter
             iconSize: Appearance.font.pixelSize.huge
-            color: Appearance.m3colors.m3onPrimaryContainer
+            color: Appearance.colors.colOnSecondaryContainer
         }
     }
 
