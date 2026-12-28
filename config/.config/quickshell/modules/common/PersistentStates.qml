@@ -8,6 +8,10 @@ Singleton {
         property QtObject bottomGroup: QtObject {
             property bool collapsed: false
         }
+        property QtObject audio: QtObject {
+            property bool appsCollapsed: false
+            property bool mediaCollapsed: false
+        }
     }
 
 }

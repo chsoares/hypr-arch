@@ -32,6 +32,10 @@ Singleton {
                 property JsonObject bottomGroup: JsonObject {
                     property bool collapsed: false
                 }
+                property JsonObject audio: JsonObject {
+                    property bool appsCollapsed: false
+                    property bool mediaCollapsed: false
+                }
             }
         }
     }

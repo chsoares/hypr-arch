@@ -51,6 +51,28 @@ Scope {
     }
     property list<real> visualizerPoints: []
 
+    readonly property bool appsCollapsed: Persistent.states.sidebar.audio.appsCollapsed
+    readonly property bool mediaCollapsed: Persistent.states.sidebar.audio.mediaCollapsed
+    readonly property int playerCount: meaningfulPlayers.length
+    function toggleAppsCollapsed() {
+        Persistent.states.sidebar.audio.appsCollapsed = !Persistent.states.sidebar.audio.appsCollapsed;
+    }
+    function toggleMediaCollapsed() {
+        Persistent.states.sidebar.audio.mediaCollapsed = !Persistent.states.sidebar.audio.mediaCollapsed;
+    }
+    readonly property real playersSpacing: 10
+    readonly property real mediaAvailableHeight: Math.max(0, flickable.height - (
+        heroRow.implicitHeight + outputCard.implicitHeight + inputCard.implicitHeight + appsCard.implicitHeight
+        + contentColumn.spacing * 4
+    ))
+    readonly property real playerHeight: {
+        if (playerCount <= 0 || mediaCollapsed)
+            return 0;
+        const chrome = 24 + 8 + mediaHeaderRow.implicitHeight + playersSpacing * (playerCount - 1);
+        const perPlayer = (mediaAvailableHeight - chrome) / playerCount;
+        return Math.max(92, Math.min(150, perPlayer));
+    }
+
     function isRealPlayer(player) {
         return (
             !(hasPlasmaIntegration && player.dbusName?.startsWith('org.mpris.MediaPlayer2.firefox')) &&
@@ -214,6 +236,10 @@ Scope {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
+
                 ColumnLayout {
                     id: contentColumn
                     width: flickable.width
@@ -221,6 +247,7 @@ Scope {
 
                     // Hero
                     RowLayout {
+                        id: heroRow
                         Layout.fillWidth: true
                         Layout.leftMargin: 4
                         Layout.rightMargin: 4
@@ -271,6 +298,7 @@ Scope {
 
                     // Output
                     SectionCard {
+                        id: outputCard
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -360,6 +388,7 @@ Scope {
 
                     // Input
                     SectionCard {
+                        id: inputCard
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -446,6 +475,7 @@ Scope {
 
                     // Per-app mixer
                     SectionCard {
+                        id: appsCard
                         fillColor: Appearance.colors.colLayer2
 
                         ColumnLayout {
@@ -467,62 +497,106 @@ Scope {
                                     color: Appearance.colors.colSubtext
                                     text: `${root.appPwNodes.length}`
                                 }
+                                CollapseButton {
+                                    collapsed: root.appsCollapsed
+                                    onClicked: root.toggleAppsCollapsed()
+                                }
                             }
 
                             ColumnLayout {
+                                visible: !root.appsCollapsed
                                 Layout.fillWidth: true
                                 spacing: 4
 
-                                Repeater {
-                                    model: root.appPwNodes
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
 
-                                    VolumeMixerEntry {
-                                        Layout.fillWidth: true
-                                        required property var modelData
-                                        node: modelData
+                                    Repeater {
+                                        model: root.appPwNodes
+
+                                        VolumeMixerEntry {
+                                            Layout.fillWidth: true
+                                            required property var modelData
+                                            node: modelData
+                                        }
                                     }
                                 }
-                            }
 
-                            ColumnLayout {
-                                visible: root.appPwNodes.length === 0
-                                Layout.fillWidth: true
-                                Layout.topMargin: 8
-                                Layout.bottomMargin: 8
-                                spacing: 5
+                                ColumnLayout {
+                                    visible: root.appPwNodes.length === 0
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: 8
+                                    Layout.bottomMargin: 8
+                                    spacing: 5
 
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    iconSize: 45
-                                    color: Appearance.colors.colSubtext
-                                    text: "brand_awareness"
-                                }
-                                StyledText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    font.pixelSize: Appearance.font.pixelSize.normal
-                                    color: Appearance.colors.colSubtext
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: qsTr("No applications playing audio")
+                                    MaterialSymbol {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        iconSize: 45
+                                        color: Appearance.colors.colSubtext
+                                        text: "brand_awareness"
+                                    }
+                                    StyledText {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        font.pixelSize: Appearance.font.pixelSize.normal
+                                        color: Appearance.colors.colSubtext
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: qsTr("No applications playing audio")
+                                    }
                                 }
                             }
                         }
                     }
 
                     // Media players
-                    ColumnLayout {
-                        visible: root.meaningfulPlayers.length > 0
-                        Layout.fillWidth: true
-                        spacing: 10
+                    SectionCard {
+                        id: mediaCard
+                        visible: root.playerCount > 0
+                        fillColor: Appearance.colors.colLayer2
 
-                        Repeater {
-                            model: root.meaningfulPlayers
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
 
-                            PlayerControl {
-                                required property MprisPlayer modelData
+                            RowLayout {
+                                id: mediaHeaderRow
                                 Layout.fillWidth: true
-                                player: modelData
-                                embedded: true
-                                visualizerPoints: root.visualizerPoints
+                                spacing: 8
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    font.pixelSize: Appearance.font.pixelSize.large
+                                    color: Appearance.colors.colOnLayer1
+                                    text: qsTr("Media")
+                                }
+                                StyledText {
+                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    color: Appearance.colors.colSubtext
+                                    text: `${root.playerCount}`
+                                }
+                                CollapseButton {
+                                    collapsed: root.mediaCollapsed
+                                    onClicked: root.toggleMediaCollapsed()
+                                }
+                            }
+
+                            ColumnLayout {
+                                visible: !root.mediaCollapsed
+                                Layout.fillWidth: true
+                                spacing: root.playersSpacing
+
+                                Repeater {
+                                    model: root.meaningfulPlayers
+
+                                    PlayerControl {
+                                        required property MprisPlayer modelData
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: root.playerHeight
+                                        player: modelData
+                                        embedded: true
+                                        visualizerPoints: root.visualizerPoints
+                                    }
+                                }
                             }
                         }
                     }
@@ -572,6 +646,27 @@ Scope {
                     NumberAnimation { duration: 60 }
                 }
             }
+        }
+    }
+
+    component CollapseButton: RippleButton {
+        id: cb
+        property bool collapsed: false
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: 26
+        implicitHeight: 26
+        buttonRadius: Appearance.rounding.full
+        colBackground: Appearance.colors.colLayer1
+        colBackgroundHover: Appearance.colors.colLayer1Hover
+        colRipple: Appearance.colors.colLayer1Active
+        contentItem: MaterialSymbol {
+            anchors.centerIn: parent
+            text: cb.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"
+            iconSize: Appearance.font.pixelSize.large
+            color: Appearance.colors.colOnLayer1
+        }
+        StyledToolTip {
+            content: cb.collapsed ? qsTr("Expand") : qsTr("Collapse")
         }
     }
 
