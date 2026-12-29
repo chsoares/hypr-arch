@@ -99,7 +99,8 @@ gnome-keyring
 polkit-gnome
 networkmanager
 nm-connection-editor
-bluetooth-utils
+bluez
+bluez-utils
 openrgb
 
 # === LOGIN MANAGER ===
