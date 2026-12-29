@@ -70,7 +70,6 @@ Scope {
             }
             readonly property bool simplified: Config.options.bar.multiMonitorMode && !isPrimaryMonitor
             readonly property bool showMedia: Config.options.bar.media.enable && MprisController.isPlaying
-            readonly property bool showResources: (Config.options.bar.resources.enable ?? true) && !showMedia
             readonly property bool hasUtilButtons: {
                 const buttons = Config.options.bar.utilButtons;
                 return !!buttons && (buttons.showScreenSnip || buttons.showColorPicker
@@ -212,22 +211,94 @@ Scope {
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             }
 
-                            Loader {
-                                id: mediaLoader
-                                active: !barRoot.simplified && barRoot.showMedia
-                                visible: active
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                                Layout.preferredWidth: active && item ? item.implicitWidth : 0
-                                Layout.rightMargin: Appearance.rounding.screenRounding
-                                sourceComponent: Media {
-                                    maxWidth: Math.max(80, barLeftSideMouseArea.width * 2 / 3 - barClockWidget.implicitWidth - Appearance.rounding.screenRounding - 10)
-                                }
-                            }
+                            Item { // Left widget slot | Media overlays Resources
+                                id: leftWidgetSlot
+                                readonly property bool mediaShown: !barRoot.simplified && barRoot.showMedia
+                                readonly property bool resourcesShown: !barRoot.simplified
+                                    && (Config.options?.bar?.resources?.enable ?? true)
+                                    && !barRoot.showMedia
+                                    && resourcesWidget.anyConfigured
+                                readonly property real mediaWidth: mediaLoader.item ? mediaLoader.item.implicitWidth : 0
+                                readonly property real resourcesWidth: resourcesWidget.implicitWidth
 
-                            Resources {
-                                visible: !barRoot.simplified && barRoot.showResources
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 Layout.rightMargin: Appearance.rounding.screenRounding
+                                Layout.preferredWidth: implicitWidth
+                                implicitWidth: mediaShown ? mediaWidth : (resourcesShown ? resourcesWidth : 0)
+                                implicitHeight: Appearance.sizes.barHeight
+
+                                Behavior on implicitWidth {
+                                    NumberAnimation {
+                                        duration: Appearance.animation.elementMove.duration
+                                        easing.type: Appearance.animation.elementMove.type
+                                        easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+                                    }
+                                }
+
+                                Resources {
+                                    id: resourcesWidget
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    opacity: leftWidgetSlot.resourcesShown ? 1 : 0
+                                    visible: opacity > 0
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: leftWidgetSlot.resourcesShown
+                                                ? Appearance.animation.elementMoveEnter.duration
+                                                : Appearance.animation.elementMoveExit.duration
+                                            easing.type: leftWidgetSlot.resourcesShown
+                                                ? Appearance.animation.elementMoveEnter.type
+                                                : Appearance.animation.elementMoveExit.type
+                                            easing.bezierCurve: leftWidgetSlot.resourcesShown
+                                                ? Appearance.animation.elementMoveEnter.bezierCurve
+                                                : Appearance.animation.elementMoveExit.bezierCurve
+                                        }
+                                    }
+                                }
+
+                                Loader {
+                                    id: mediaLoader
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    active: !barRoot.simplified && Config.options.bar.media.enable
+                                    opacity: leftWidgetSlot.mediaShown ? 1 : 0
+                                    visible: opacity > 0
+                                    sourceComponent: Media {
+                                        maxWidth: Math.max(80, barLeftSideMouseArea.width * 2 / 3 - barClockWidget.implicitWidth - Appearance.rounding.screenRounding - 10)
+                                    }
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: leftWidgetSlot.mediaShown
+                                                ? Appearance.animation.elementMoveEnter.duration
+                                                : Appearance.animation.elementMoveExit.duration
+                                            easing.type: leftWidgetSlot.mediaShown
+                                                ? Appearance.animation.elementMoveEnter.type
+                                                : Appearance.animation.elementMoveExit.type
+                                            easing.bezierCurve: leftWidgetSlot.mediaShown
+                                                ? Appearance.animation.elementMoveEnter.bezierCurve
+                                                : Appearance.animation.elementMoveExit.bezierCurve
+                                        }
+                                    }
+
+                                    transform: Translate {
+                                        x: leftWidgetSlot.mediaShown ? 0 : -10
+                                        Behavior on x {
+                                            NumberAnimation {
+                                                duration: leftWidgetSlot.mediaShown
+                                                    ? Appearance.animation.elementMoveEnter.duration
+                                                    : Appearance.animation.elementMoveExit.duration
+                                                easing.type: leftWidgetSlot.mediaShown
+                                                    ? Appearance.animation.elementMoveEnter.type
+                                                    : Appearance.animation.elementMoveExit.type
+                                                easing.bezierCurve: leftWidgetSlot.mediaShown
+                                                    ? Appearance.animation.elementMoveEnter.bezierCurve
+                                                    : Appearance.animation.elementMoveExit.bezierCurve
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                             Item {
