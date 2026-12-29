@@ -49,6 +49,9 @@ Scope {
             required property ShellScreen modelData
             screen: modelData
 
+            Component.onCompleted: GlobalStates.registerBarWindow(barRoot)
+            Component.onDestruction: GlobalStates.unregisterBarWindow(barRoot)
+
             property var brightnessMonitor: Brightness.getMonitorForScreen(modelData)
             property real useShortenedForm: (Appearance.sizes.barHellaShortenScreenWidthThreshold >= screen.width) ? 2 :
                 (Appearance.sizes.barShortenScreenWidthThreshold >= screen.width) ? 1 : 0
@@ -159,6 +162,10 @@ Scope {
                     onExited: (event) => {
                         barLeftSideMouseArea.hovered = false
                         barLeftSideMouseArea.trackingScroll = false
+                    }
+                    onPressed: (event) => {
+                        if (GlobalStates.sidebarRightOpen)
+                            GlobalStates.closeRightSidebar();
                     }
                     // Scroll to change brightness
                     WheelHandler {
@@ -358,6 +365,8 @@ Scope {
                     onPressed: (event) => {
                         if (event.button === Qt.RightButton) {
                             MprisController.activePlayer.next()
+                        } else if (GlobalStates.sidebarRightOpen) {
+                            GlobalStates.closeRightSidebar();
                         }
                     }
                     // Scroll to change volume

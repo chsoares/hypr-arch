@@ -17,11 +17,65 @@ PanelWindow {
     property int panelWidth: Appearance.sizes.sidebarWidth
     property int sidebarPadding: 15
     readonly property bool open: GlobalStates.activeRightSidebar === panelId
+    property double lastWheelSwitch: 0
     default property alias content: contentArea.data
 
     function close() {
         if (open)
             GlobalStates.closeRightSidebar();
+    }
+
+    function findFlickable(item) {
+        if (!item)
+            return null;
+        if (typeof item.contentY === "number"
+            && typeof item.contentHeight === "number"
+            && typeof item.originY === "number"
+            && typeof item.height === "number")
+            return item;
+        const children = item.children ?? [];
+        for (let i = 0; i < children.length; ++i) {
+            const found = root.findFlickable(children[i]);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    function canScroll(flickable, direction: int): bool {
+        if (!flickable)
+            return false;
+        const maxY = Math.max(0, flickable.contentHeight - flickable.height);
+        if (maxY <= 0.5)
+            return false;
+        if (direction > 0)
+            return flickable.contentY < maxY - 1;
+        return flickable.contentY > 1;
+    }
+
+    function handleWheel(event) {
+        const dy = event.angleDelta.y;
+        if (dy === 0)
+            return;
+        const direction = dy < 0 ? 1 : -1;
+        const flickable = root.findFlickable(contentArea);
+        if (flickable && root.canScroll(flickable, direction)) {
+            event.accepted = false;
+            return;
+        }
+        const now = Date.now();
+        if (now - root.lastWheelSwitch < 250) {
+            event.accepted = true;
+            return;
+        }
+        root.lastWheelSwitch = now;
+        GlobalStates.stepRightSidebar(direction);
+        event.accepted = true;
+    }
+
+    onOpenChanged: {
+        if (open)
+            Qt.callLater(() => contentArea.forceActiveFocus());
     }
 
     visible: open
@@ -39,7 +93,7 @@ PanelWindow {
 
     HyprlandFocusGrab {
         id: grab
-        windows: [ root ]
+        windows: [ root ].concat(GlobalStates.barWindows)
         active: root.open
         onCleared: () => {
             if (root.open)
@@ -80,7 +134,19 @@ PanelWindow {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
+                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                        GlobalStates.stepRightSidebar(-1);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                        GlobalStates.stepRightSidebar(1);
+                        event.accepted = true;
                     }
+                }
+
+                WheelHandler {
+                    id: panelWheelNavigation
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: (event) => root.handleWheel(event)
                 }
             }
         }
