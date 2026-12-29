@@ -45,102 +45,83 @@ Scope {
         panelId: "clock"
         side: "left"
 
-        Item {
+        ColumnLayout {
+            id: contentColumn
             anchors.fill: parent
+            spacing: 12
 
-            Flickable {
-                id: flickable
-                anchors.fill: parent
-                contentWidth: width
-                contentHeight: contentColumn.implicitHeight
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
+            // Hero
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                Layout.topMargin: 2
+                spacing: 12
 
-                ScrollBar.vertical: ScrollBar {
-                    policy: ScrollBar.AsNeeded
+                Rectangle {
+                    Layout.preferredWidth: 48
+                    Layout.preferredHeight: 48
+                    radius: Appearance.rounding.full
+                    color: Appearance.colors.colSecondaryContainer
+
+                    MaterialSymbol {
+                        anchors.centerIn: parent
+                        text: "schedule"
+                        iconSize: 28
+                        color: Appearance.m3colors.m3onSecondaryContainer
+                    }
                 }
 
                 ColumnLayout {
-                    id: contentColumn
-                    width: flickable.width
-                    spacing: 12
+                    Layout.fillWidth: true
+                    spacing: 0
 
-                    // Hero
-                    RowLayout {
+                    StyledText {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        Layout.rightMargin: 12
-                        Layout.topMargin: 2
-                        spacing: 12
-
-                        Rectangle {
-                            Layout.preferredWidth: 48
-                            Layout.preferredHeight: 48
-                            radius: Appearance.rounding.full
-                            color: Appearance.colors.colSecondaryContainer
-
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "schedule"
-                                iconSize: 28
-                                color: Appearance.m3colors.m3onSecondaryContainer
-                            }
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: root.currentTime
-                                font.family: Appearance.font.family.title
-                                font.pixelSize: Appearance.font.pixelSize.huge * 1.5
-                                color: Appearance.colors.colOnLayer0
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                text: root.currentDate
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                            }
-                        }
+                        elide: Text.ElideRight
+                        text: root.currentTime
+                        font.family: Appearance.font.family.title
+                        font.pixelSize: Appearance.font.pixelSize.huge * 1.5
+                        color: Appearance.colors.colOnLayer0
                     }
 
-                    // Weather
-                    SidebarCard {
-                        WeatherPanel {}
+                    StyledText {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        text: root.currentDate
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.colors.colSubtext
                     }
+                }
+            }
 
-                    // Calendar
-                    SidebarCard {
-                        CalendarPanel {}
-                    }
+            // Weather
+            SidebarCard {
+                WeatherPanel {}
+            }
 
-                    // To Do
-                    SidebarCard {
-                        title: qsTr("To Do")
-                        iconName: "checklist"
-                        trailingText: {
-                            const remaining = Todo.list.filter(task => !task.done).length;
-                            return remaining === 0 ? qsTr("All done") : `${remaining} ${qsTr("open")}`;
-                        }
+            // Calendar
+            SidebarCard {
+                CalendarPanel {}
+            }
 
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 240
+            // To Do: takes the remaining vertical space
+            SidebarCard {
+                Layout.fillHeight: true
+                title: qsTr("To Do")
+                iconName: "checklist"
+                trailingText: {
+                    const remaining = Todo.list.filter(task => !task.done).length;
+                    return remaining === 0 ? qsTr("All done") : `${remaining} ${qsTr("open")}`;
+                }
 
-                            TodoWidget {
-                                anchors.fill: parent
-                            }
-                        }
-                    }
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredHeight: 180
 
-                    Item {
-                        Layout.preferredHeight: 4
+                    TodoWidget {
+                        anchors.fill: parent
                     }
                 }
             }

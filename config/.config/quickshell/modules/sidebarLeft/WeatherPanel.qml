@@ -7,7 +7,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: root
     Layout.fillWidth: true
-    spacing: 8
+    spacing: 10
 
     component WeatherMetric: RowLayout {
         property string iconName: ""
@@ -49,7 +49,7 @@ ColumnLayout {
     Rectangle {
         id: cityRow
         Layout.fillWidth: true
-        implicitHeight: cityRowContent.implicitHeight + 16
+        implicitHeight: cityRowContent.implicitHeight + 18
         radius: Appearance.rounding.small
         color: Appearance.colors.colSecondaryContainer
 
@@ -107,7 +107,7 @@ ColumnLayout {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 6
+            spacing: 7
 
             RowLayout {
                 Layout.fillWidth: true
@@ -171,7 +171,7 @@ ColumnLayout {
                 required property int index
 
                 Layout.fillWidth: true
-                spacing: 3
+                spacing: 4
 
                 StyledText {
                     Layout.fillWidth: true

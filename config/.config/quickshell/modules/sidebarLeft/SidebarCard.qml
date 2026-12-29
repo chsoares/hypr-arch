@@ -61,6 +61,7 @@ Rectangle {
         ColumnLayout {
             id: bodyColumn
             Layout.fillWidth: true
+            Layout.fillHeight: true
             spacing: card.contentSpacing
         }
     }

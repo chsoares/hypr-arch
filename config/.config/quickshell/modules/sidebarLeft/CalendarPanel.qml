@@ -1,7 +1,9 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/modules/sidebarRight/calendar"
 import "root:/modules/sidebarRight/calendar/calendar_layout.js" as CalendarLayout
+import "root:/services"
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,26 +12,56 @@ ColumnLayout {
     id: root
 
     Layout.fillWidth: true
-    spacing: 5
+    spacing: 4
 
     property int monthShift: 0
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
-    readonly property real cellSpacing: 5
-    readonly property real cellWidth: Math.max(0, (width - cellSpacing * 6) / 7)
+    readonly property int weekColumnWidth: 34
+    readonly property int gutterWidth: 16
+    readonly property int cellSpacing: 4
+    readonly property int cellHeight: 42
+    readonly property real cellWidth: Math.max(0, (width - weekColumnWidth - gutterWidth - cellSpacing * 6) / 7)
+    readonly property var firstOfMonth: new Date(viewingDate.getFullYear(), viewingDate.getMonth(), 1, 12)
+    readonly property var gridStart: new Date(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), 1 - firstOfMonth.getDay(), 12)
+    readonly property real yearProgress: {
+        const now = DateTime.clock.date;
+        const start = new Date(now.getFullYear(), 0, 1);
+        const end = new Date(now.getFullYear() + 1, 0, 1);
+        return Math.max(0, Math.min(1, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
+    }
+    readonly property int yearProgressPercent: Math.round(root.yearProgress * 100)
 
-    MouseArea {
-        anchors.fill: parent
+    function isoWeekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function weekNumberForRow(row) {
+        const thursday = new Date(
+            root.gridStart.getFullYear(),
+            root.gridStart.getMonth(),
+            root.gridStart.getDate() + row * 7 + 4,
+            12
+        );
+        return root.isoWeekNumber(thursday);
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: (event) => {
             if (event.angleDelta.y > 0)
                 root.monthShift--;
             else if (event.angleDelta.y < 0)
                 root.monthShift++;
+            event.accepted = true;
         }
     }
 
-    // Header: month pill on the left, navigation chevrons on the right,
-    // spanning the same width as the full-width grid below.
+    // Header: month pill on the left, navigation chevrons on the right.
     RowLayout {
         Layout.fillWidth: true
         spacing: 5
@@ -71,28 +103,95 @@ ColumnLayout {
         }
     }
 
-    // Weekday row: old day-button look, width distributed equally.
+    // Year progress.
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        StyledText {
+            Layout.alignment: Qt.AlignVCenter
+            text: `${DateTime.clock.date.getFullYear()}`
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            color: Appearance.colors.colSubtext
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            implicitHeight: 6
+            radius: height / 2
+            color: ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.65)
+
+            Rectangle {
+                width: parent.width * root.yearProgress
+                height: parent.height
+                radius: parent.radius
+                color: Appearance.colors.colPrimary
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Appearance.animation.elementMoveFast.duration
+                        easing.type: Appearance.animation.elementMoveFast.type
+                        easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+                    }
+                }
+            }
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignVCenter
+            text: `${root.yearProgressPercent}%`
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            color: Appearance.colors.colOnLayer1
+        }
+    }
+
+    // Weekday header with the week-number gutter.
     Row {
         Layout.alignment: Qt.AlignHCenter
-        spacing: root.cellSpacing
+        spacing: 0
 
-        Repeater {
-            model: CalendarLayout.weekDays
+        Item {
+            width: root.weekColumnWidth
+            height: 18
 
-            CalendarDayButton {
-                required property var modelData
+            StyledText {
+                anchors.centerIn: parent
+                text: "W"
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                font.weight: Font.DemiBold
+                color: Appearance.colors.colSubtext
+            }
+        }
 
-                width: root.cellWidth
-                height: 38
-                day: modelData.day
-                isToday: 0
-                bold: true
-                enabled: false
+        Item {
+            width: root.gutterWidth
+            height: 18
+        }
+
+        Row {
+            spacing: root.cellSpacing
+
+            Repeater {
+                model: CalendarLayout.weekDays
+
+                StyledText {
+                    required property var modelData
+
+                    width: root.cellWidth
+                    height: 18
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData.day
+                    font.pixelSize: Appearance.font.pixelSize.small
+                    font.weight: Font.DemiBold
+                    color: Appearance.colors.colOnLayer1
+                }
             }
         }
     }
 
-    // Six week rows: equal-width cells spanning the card width.
+    // Six week rows: week number gutter + near-square day cells.
     Repeater {
         model: 6
 
@@ -101,18 +200,37 @@ ColumnLayout {
             required property int index
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: root.cellSpacing
+            spacing: 0
 
-            Repeater {
-                model: 7
+            StyledText {
+                width: root.weekColumnWidth
+                height: root.cellHeight
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: root.weekNumberForRow(weekRow.index)
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                color: Appearance.colors.colSubtext
+            }
 
-                CalendarDayButton {
-                    readonly property var dayData: root.calendarLayout[weekRow.index][index]
+            Item {
+                width: root.gutterWidth
+                height: root.cellHeight
+            }
 
-                    width: root.cellWidth
-                    height: 38
-                    day: dayData.day
-                    isToday: dayData.today
+            Row {
+                spacing: root.cellSpacing
+
+                Repeater {
+                    model: 7
+
+                    CalendarDayButton {
+                        readonly property var dayData: root.calendarLayout[weekRow.index][index]
+
+                        width: root.cellWidth
+                        height: root.cellHeight
+                        day: dayData.day
+                        isToday: dayData.today
+                    }
                 }
             }
         }
