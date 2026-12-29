@@ -358,14 +358,26 @@ ContentPage {
             ]
         }
 
-        StyledSpinBox {
+        RowLayout {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             visible: row.currentMode === "threshold"
-            from: row.from
-            to: row.to
-            stepSize: 1
-            value: row.threshold
-            onValueChanged: row.thresholdEdited(value)
+            spacing: 5
+
+            StyledSpinBox {
+                Layout.alignment: Qt.AlignVCenter
+                from: row.from
+                to: row.to
+                stepSize: 1
+                value: row.threshold
+                onValueChanged: row.thresholdEdited(value)
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                text: row.unit
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: Appearance.colors.colOnSecondaryContainer
+            }
         }
     }
 }
