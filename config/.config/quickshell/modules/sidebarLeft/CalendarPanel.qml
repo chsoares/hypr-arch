@@ -54,6 +54,10 @@ ColumnLayout {
         root.monthShift += direction;
     }
 
+    function resetMonth() {
+        root.monthShift = 0;
+    }
+
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: (event) => {
@@ -89,8 +93,8 @@ ColumnLayout {
 
         CalendarHeaderButton {
             forceCircle: true
-            colBackground: "transparent"
-            colBackgroundHover: Appearance.colors.colLayer3Hover
+            colBackground: Appearance.colors.colLayer3Hover
+            colBackgroundHover: Appearance.colors.colLayer3Active
             colRipple: Appearance.colors.colLayer3Active
             onClicked: root.stepMonth(-1)
             contentItem: MaterialSymbol {
@@ -103,8 +107,8 @@ ColumnLayout {
 
         CalendarHeaderButton {
             forceCircle: true
-            colBackground: "transparent"
-            colBackgroundHover: Appearance.colors.colLayer3Hover
+            colBackground: Appearance.colors.colLayer3Hover
+            colBackgroundHover: Appearance.colors.colLayer3Active
             colRipple: Appearance.colors.colLayer3Active
             onClicked: root.stepMonth(1)
             contentItem: MaterialSymbol {

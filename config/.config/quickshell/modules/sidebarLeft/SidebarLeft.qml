@@ -44,7 +44,12 @@ Scope {
     SidebarPanel {
         panelId: "clock"
         side: "left"
-        onNavigate: (direction) => calendarPanel.stepMonth(direction)
+        onNavigate: (direction) => {
+            if (direction === 0)
+                calendarPanel.resetMonth();
+            else
+                calendarPanel.stepMonth(direction);
+        }
 
         ColumnLayout {
             id: contentColumn

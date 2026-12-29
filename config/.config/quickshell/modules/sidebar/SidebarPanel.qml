@@ -157,6 +157,9 @@ PanelWindow {
                         else
                             GlobalStates.stepRightSidebar(1);
                         event.accepted = true;
+                    } else if (root.isLeft && event.key === Qt.Key_Space) {
+                        root.navigate(0);
+                        event.accepted = true;
                     }
                 }
 

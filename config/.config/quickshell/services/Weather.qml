@@ -7,24 +7,32 @@ import QtQuick
 /**
  * Weather service.
  *
- * Open-Meteo is the primary provider (current conditions + 4-day forecast).
- * wttr.in is the fallback when geocoding or Open-Meteo fails.
+ * Location defaults to automatic IP geolocation (geo.omarchy.org). A custom
+ * city can be configured through bar.weather.city; it is geocoded with
+ * Open-Meteo and takes precedence while non-empty.
+ *
+ * Open-Meteo is the primary weather provider (current conditions + 4-day
+ * forecast); wttr.in is the fallback when location lookup or Open-Meteo fails.
  */
 Singleton {
     id: root
 
     readonly property int fetchInterval: (Config.options?.bar?.weather?.fetchInterval || 10) * 60 * 1000
-    readonly property string city: ((Config.options?.bar?.weather?.city ?? "").trim().length > 0)
-        ? Config.options.bar.weather.city.trim()
-        : "Brasilia"
+    readonly property string configuredCity: (Config.options?.bar?.weather?.city ?? "").trim()
+    readonly property bool usesAutoLocation: configuredCity.length === 0
     readonly property bool useUSCS: Config.options?.bar?.weather?.useUSCS || false
 
     property string provider: ""
     property string lastError: ""
     property bool loading: false
     property bool hasData: false
+    property bool started: false
+    property int requestId: 0
     property var geocoded: ({ name: "", latitude: null, longitude: null, country: "" })
     property string geocodedQuery: ""
+
+    property var suggestions: []
+    property string suggestionsQuery: ""
 
     property var data: ({
         temp: "--",
@@ -36,7 +44,6 @@ Singleton {
         sunset: "--",
         city: "Loading...",
         description: "",
-        feelsLike: "--",
         high: "--",
         low: "--"
     })
@@ -128,6 +135,15 @@ Singleton {
         99: "Thunderstorm with heavy hail"
     })
 
+    onConfiguredCityChanged: {
+        root.suggestions = [];
+        root.suggestionsQuery = "";
+        root.geocoded = ({ name: "", latitude: null, longitude: null, country: "" });
+        root.geocodedQuery = "";
+        if (root.started)
+            root.refreshWeather(true);
+    }
+
     function toNumber(value) {
         const n = Number(value);
         return Number.isFinite(n) ? n : null;
@@ -168,7 +184,6 @@ Singleton {
     function formatTimeString(timeStr) {
         if (!timeStr || timeStr === "--")
             return "--";
-        // Already a formatted clock string from wttr.in ("06:15 AM").
         const match = String(timeStr).match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
         if (match) {
             let hours = parseInt(match[1]);
@@ -180,7 +195,6 @@ Singleton {
             date.setHours(hours, parseInt(minutes), 0, 0);
             return Qt.locale().toString(date, Config.options?.time?.format ?? "hh:mm");
         }
-        // ISO local time from Open-Meteo ("2026-12-29T05:42").
         const iso = new Date(timeStr);
         if (!isNaN(iso.getTime()))
             return Qt.locale().toString(iso, Config.options?.time?.format ?? "hh:mm");
@@ -252,9 +266,8 @@ Singleton {
             precipitation: root.formatPrecipitation(current.precipitation),
             sunrise: root.formatTimeString(daily?.sunrise?.[0]),
             sunset: root.formatTimeString(daily?.sunset?.[0]),
-            city: geo?.name || root.city,
+            city: geo?.name || root.configuredCity || root.data.city,
             description: root.descriptionForWmo(wmo),
-            feelsLike: root.formatTemperature(current.apparent_temperature),
             high: forecastDays[0]?.max ?? "--",
             low: forecastDays[0]?.min ?? "--"
         };
@@ -286,9 +299,8 @@ Singleton {
             precipitation: root.formatPrecipitation(current.precipMM),
             sunrise: root.formatTimeString(astronomy?.sunrise),
             sunset: root.formatTimeString(astronomy?.sunset),
-            city: area?.areaName?.[0]?.value || root.city,
+            city: area?.areaName?.[0]?.value || root.configuredCity || root.data.city,
             description: current.weatherDesc?.[0]?.value || "",
-            feelsLike: root.formatTemperature(current.FeelsLikeC),
             high: forecastDays[0]?.max ?? "--",
             low: forecastDays[0]?.min ?? "--"
         };
@@ -299,17 +311,34 @@ Singleton {
         return true;
     }
 
-    function refreshWeather() {
-        if (root.loading)
+    function cancelRequests() {
+        geocodeProc.running = false;
+        geoIpProc.running = false;
+        openMeteoProc.running = false;
+        wttrProc.running = false;
+        root.requestId++;
+    }
+
+    function refreshWeather(force) {
+        if (root.loading && !force)
             return;
+        if (force) {
+            root.cancelRequests();
+            root.loading = false;
+        }
+        const id = ++root.requestId;
         root.loading = true;
         root.lastError = "";
-
-        if (root.geocodedQuery === root.city && root.geocoded.latitude !== null && root.geocoded.longitude !== null) {
-            root.requestOpenMeteo();
-            return;
+        if (root.configuredCity.length > 0) {
+            if (root.geocodedQuery === root.configuredCity
+                && root.geocoded.latitude !== null && root.geocoded.longitude !== null) {
+                root.requestOpenMeteo(id, root.geocoded);
+            } else {
+                root.requestGeocode(id, root.configuredCity);
+            }
+        } else {
+            root.requestIpLocation(id);
         }
-        root.requestGeocode();
     }
 
     // Kept for compatibility with existing startup calls.
@@ -317,21 +346,29 @@ Singleton {
         root.refreshWeather();
     }
 
-    function requestGeocode() {
+    function requestIpLocation(id) {
+        geoIpProc.requestId = id;
+        geoIpProc.command = ["curl", "-fsS", "--max-time", "8", "https://geo.omarchy.org/"];
+        geoIpProc.running = false;
+        geoIpProc.running = true;
+    }
+
+    function requestGeocode(id, query) {
+        geocodeProc.requestId = id;
         geocodeProc.command = [
             "curl", "-fsS", "--max-time", "8",
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(root.city)}&count=1&language=en&format=json`
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`
         ];
         geocodeProc.running = false;
         geocodeProc.running = true;
     }
 
-    function requestOpenMeteo() {
-        const lat = root.geocoded.latitude;
-        const lon = root.geocoded.longitude;
+    function requestOpenMeteo(id, location) {
+        openMeteoProc.requestId = id;
+        openMeteoProc.location = location;
         openMeteoProc.command = [
             "curl", "-fsS", "--max-time", "10",
-            `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+            `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}`
                 + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day"
                 + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
                 + "&forecast_days=4&timezone=auto"
@@ -340,11 +377,12 @@ Singleton {
         openMeteoProc.running = true;
     }
 
-    function fallbackToWttr(reason) {
-        root.lastError = reason || "";
+    function fallbackToWttr(id, query) {
+        wttrProc.requestId = id;
+        const segment = (query ?? "").trim().length > 0 ? encodeURIComponent(query.trim()) : "";
         wttrProc.command = [
             "curl", "-fsS", "--max-time", "10",
-            `https://wttr.in/${encodeURIComponent(root.city)}?format=j1`
+            `https://wttr.in/${segment}?format=j1`
         ];
         wttrProc.running = false;
         wttrProc.running = true;
@@ -355,57 +393,149 @@ Singleton {
         root.lastError = message || qsTr("Weather unavailable");
     }
 
+    function setCustomCity(cityName) {
+        const value = String(cityName ?? "").trim();
+        if (value.length === 0) {
+            root.resetToAutoLocation();
+            return;
+        }
+        root.suggestions = [];
+        root.suggestionsQuery = "";
+        const previous = root.configuredCity;
+        Config.options.bar.weather.city = value;
+        Config.options.bar.weather.enableGPS = false;
+        if (previous === value && root.started)
+            root.refreshWeather(true);
+    }
+
+    function resetToAutoLocation() {
+        root.suggestions = [];
+        root.suggestionsQuery = "";
+        const previous = root.configuredCity;
+        Config.options.bar.weather.city = "";
+        Config.options.bar.weather.enableGPS = true;
+        if (previous.length === 0 && root.started)
+            root.refreshWeather(true);
+    }
+
+    function requestCitySuggestions(query) {
+        const q = String(query ?? "").trim();
+        if (q.length < 2) {
+            root.clearSuggestions();
+            return;
+        }
+        root.suggestionsQuery = q;
+        root.suggestions = [];
+        suggestionProc.query = q;
+        suggestionProc.command = [
+            "curl", "-fsS", "--max-time", "8",
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`
+        ];
+        suggestionProc.running = false;
+        suggestionProc.running = true;
+    }
+
+    function clearSuggestions() {
+        root.suggestions = [];
+        root.suggestionsQuery = "";
+        suggestionProc.running = false;
+    }
+
+    Process {
+        id: geoIpProc
+        property int requestId: 0
+        stdout: StdioCollector { id: geoIpStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (requestId !== root.requestId)
+                return;
+            if (exitCode !== 0) {
+                root.fallbackToWttr(requestId, "");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(geoIpStdout.text);
+                const lat = root.toNumber(parsed?.latitude);
+                const lon = root.toNumber(parsed?.longitude);
+                if (!parsed?.name || lat === null || lon === null) {
+                    root.fallbackToWttr(requestId, "");
+                    return;
+                }
+                const location = {
+                    name: parsed.name,
+                    latitude: lat,
+                    longitude: lon,
+                    country: parsed.country || ""
+                };
+                root.requestOpenMeteo(requestId, location);
+            } catch (e) {
+                root.fallbackToWttr(requestId, "");
+            }
+        }
+    }
+
     Process {
         id: geocodeProc
+        property int requestId: 0
         stdout: StdioCollector { id: geocodeStdout }
         onExited: (exitCode, exitStatus) => {
+            if (requestId !== root.requestId)
+                return;
             if (exitCode !== 0) {
-                root.fallbackToWttr("Geocoding failed");
+                root.fallbackToWttr(requestId, root.configuredCity);
                 return;
             }
             try {
                 const parsed = JSON.parse(geocodeStdout.text);
                 const result = parsed?.results?.[0];
-                if (!result || result.latitude === undefined || result.longitude === undefined) {
-                    root.fallbackToWttr("Location not found");
+                const lat = root.toNumber(result?.latitude);
+                const lon = root.toNumber(result?.longitude);
+                if (!result || lat === null || lon === null) {
+                    root.fallbackToWttr(requestId, root.configuredCity);
                     return;
                 }
                 root.geocoded = {
-                    name: result.name || root.city,
-                    latitude: result.latitude,
-                    longitude: result.longitude,
+                    name: result.name || root.configuredCity,
+                    latitude: lat,
+                    longitude: lon,
                     country: result.country || ""
                 };
-                root.geocodedQuery = root.city;
-                root.requestOpenMeteo();
+                root.geocodedQuery = root.configuredCity;
+                root.requestOpenMeteo(requestId, root.geocoded);
             } catch (e) {
-                root.fallbackToWttr("Geocoding parse error");
+                root.fallbackToWttr(requestId, root.configuredCity);
             }
         }
     }
 
     Process {
         id: openMeteoProc
+        property int requestId: 0
+        property var location: ({})
         stdout: StdioCollector { id: openMeteoStdout }
         onExited: (exitCode, exitStatus) => {
+            if (requestId !== root.requestId)
+                return;
             if (exitCode !== 0) {
-                root.fallbackToWttr("Open-Meteo failed");
+                root.fallbackToWttr(requestId, root.configuredCity);
                 return;
             }
             try {
                 const parsed = JSON.parse(openMeteoStdout.text);
-                if (!root.applyOpenMeteo(root.geocoded, parsed))
-                    root.fallbackToWttr("Open-Meteo empty response");
+                if (!root.applyOpenMeteo(openMeteoProc.location, parsed))
+                    root.fallbackToWttr(requestId, root.configuredCity);
             } catch (e) {
-                root.fallbackToWttr("Open-Meteo parse error");
+                root.fallbackToWttr(requestId, root.configuredCity);
             }
         }
     }
 
     Process {
         id: wttrProc
+        property int requestId: 0
         stdout: StdioCollector { id: wttrStdout }
         onExited: (exitCode, exitStatus) => {
+            if (requestId !== root.requestId)
+                return;
             if (exitCode !== 0) {
                 root.finishWithError(root.lastError || "wttr.in failed");
                 return;
@@ -416,6 +546,33 @@ Singleton {
                     root.finishWithError("wttr.in empty response");
             } catch (e) {
                 root.finishWithError("wttr.in parse error");
+            }
+        }
+    }
+
+    Process {
+        id: suggestionProc
+        property string query: ""
+        stdout: StdioCollector { id: suggestionStdout }
+        onExited: (exitCode, exitStatus) => {
+            if (suggestionProc.query !== root.suggestionsQuery)
+                return;
+            if (exitCode !== 0) {
+                root.suggestions = [];
+                return;
+            }
+            try {
+                const parsed = JSON.parse(suggestionStdout.text);
+                const results = Array.isArray(parsed?.results) ? parsed.results : [];
+                root.suggestions = results.slice(0, 5).map(item => ({
+                    name: String(item.name ?? ""),
+                    admin1: String(item.admin1 ?? ""),
+                    country: String(item.country ?? ""),
+                    latitude: item.latitude,
+                    longitude: item.longitude
+                })).filter(item => item.name.length > 0);
+            } catch (e) {
+                root.suggestions = [];
             }
         }
     }
@@ -478,6 +635,9 @@ Singleton {
         repeat: true
         interval: root.fetchInterval
         triggeredOnStart: true
-        onTriggered: root.refreshWeather()
+        onTriggered: {
+            root.started = true;
+            root.refreshWeather();
+        }
     }
 }

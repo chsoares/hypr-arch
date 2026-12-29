@@ -1,13 +1,101 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/services"
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 ColumnLayout {
     id: root
     Layout.fillWidth: true
     spacing: 10
+
+    property bool editingCity: false
+    property int suggestionIndex: 0
+    readonly property string configuredCity: Weather.configuredCity
+
+    function beginEditCity() {
+        root.editingCity = true;
+        root.suggestionIndex = 0;
+        suggestionsTimer.stop();
+        Weather.clearSuggestions();
+        Qt.callLater(() => {
+            cityInput.text = Weather.configuredCity;
+            cityInput.selectAll();
+            cityInput.forceActiveFocus();
+        });
+    }
+
+    function finishEditCity() {
+        root.editingCity = false;
+        suggestionsTimer.stop();
+        Weather.clearSuggestions();
+    }
+
+    function cancelEditCity() {
+        if (!root.editingCity)
+            return;
+        root.finishEditCity();
+    }
+
+    function chooseSuggestion(suggestion) {
+        if (!suggestion)
+            return;
+        const name = String(suggestion.name ?? "").trim();
+        root.finishEditCity();
+        if (name.length > 0)
+            Weather.setCustomCity(name);
+    }
+
+    function commitCityInput() {
+        if (!root.editingCity)
+            return;
+        const query = cityInput.text.trim();
+        if (Weather.suggestions.length > 0
+            && root.suggestionIndex >= 0
+            && root.suggestionIndex < Weather.suggestions.length) {
+            root.chooseSuggestion(Weather.suggestions[root.suggestionIndex]);
+            return;
+        }
+        root.finishEditCity();
+        if (query.length === 0)
+            Weather.resetToAutoLocation();
+        else
+            Weather.setCustomCity(query);
+    }
+
+    function cityInputEdited(text) {
+        root.suggestionIndex = 0;
+        suggestionsTimer.restart();
+    }
+
+    function handleCityKey(event) {
+        if (event.key === Qt.Key_Down) {
+            if (Weather.suggestions.length > 0) {
+                root.suggestionIndex = (root.suggestionIndex + 1) % Weather.suggestions.length;
+                event.accepted = true;
+            }
+        } else if (event.key === Qt.Key_Up) {
+            if (Weather.suggestions.length > 0) {
+                root.suggestionIndex = (root.suggestionIndex - 1 + Weather.suggestions.length) % Weather.suggestions.length;
+                event.accepted = true;
+            }
+        } else if (event.key === Qt.Key_Escape) {
+            root.cancelEditCity();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            root.commitCityInput();
+            event.accepted = true;
+        }
+    }
+
+    Timer {
+        id: suggestionsTimer
+        interval: 300
+        repeat: false
+        onTriggered: Weather.requestCitySuggestions(cityInput.text)
+    }
 
     component WeatherMetric: RowLayout {
         property string iconName: ""
@@ -44,37 +132,195 @@ ColumnLayout {
         return index === 0 ? qsTr("Today") : `D${index + 1}`;
     }
 
-    // Location field, styled like the panel selector rows and ready to
-    // become an editable city input.
-    Rectangle {
-        id: cityRow
+    // Location field: click to edit, with suggestions and a reset button
+    // back to automatic IP geolocation.
+    Item {
+        id: cityArea
         Layout.fillWidth: true
-        implicitHeight: cityRowContent.implicitHeight + 18
-        radius: Appearance.rounding.small
-        color: Appearance.colors.colSecondaryContainer
+        implicitHeight: cityBox.height
+        z: 10
 
-        RowLayout {
-            id: cityRowContent
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 8
+        Rectangle {
+            id: cityBox
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 38
+            radius: Appearance.rounding.small
+            color: Appearance.colors.colSecondaryContainer
 
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                text: "location_on"
-                iconSize: Appearance.font.pixelSize.larger
-                color: Appearance.colors.colOnSecondaryContainer
+            MouseArea {
+                anchors.fill: parent
+                enabled: !root.editingCity
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.beginEditCity()
             }
 
-            StyledText {
-                id: cityText
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                elide: Text.ElideRight
-                text: Weather.data.city
-                font.pixelSize: Appearance.font.pixelSize.normal
-                color: Appearance.colors.colOnSecondaryContainer
+            RowLayout {
+                id: cityRowContent
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 8
+
+                MaterialSymbol {
+                    Layout.alignment: Qt.AlignVCenter
+                    text: "location_on"
+                    iconSize: Appearance.font.pixelSize.larger
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+
+                StyledText {
+                    id: cityText
+                    visible: !root.editingCity
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    elide: Text.ElideRight
+                    text: Weather.data.city
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: Appearance.colors.colOnSecondaryContainer
+                }
+
+                TextField {
+                    id: cityInput
+                    visible: root.editingCity
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    placeholderText: qsTr("Search city...")
+                    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                    color: Appearance.colors.colOnSecondaryContainer
+                    selectionColor: Appearance.colors.colSecondaryContainerActive
+                    selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    font.family: Appearance.font.family.main
+                    background: null
+                    padding: 0
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: 0
+                    bottomPadding: 0
+                    selectByMouse: true
+                    onTextEdited: root.cityInputEdited(text)
+                    Keys.onPressed: (event) => root.handleCityKey(event)
+                    onActiveFocusChanged: {
+                        if (!activeFocus && root.editingCity)
+                            root.cancelEditCity();
+                    }
+                }
+
+                RippleButton {
+                    id: resetCityButton
+                    visible: root.configuredCity.length > 0
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    buttonRadius: Appearance.rounding.full
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                    colRipple: Appearance.colors.colSecondaryContainerActive
+                    onClicked: {
+                        root.finishEditCity();
+                        Weather.resetToAutoLocation();
+                    }
+
+                    contentItem: MaterialSymbol {
+                        anchors.centerIn: parent
+                        text: "close"
+                        iconSize: Appearance.font.pixelSize.normal
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
+
+                    StyledToolTip {
+                        content: qsTr("Use automatic IP location")
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            id: suggestionPopup
+            visible: root.editingCity && Weather.suggestions.length > 0
+            anchors.top: cityBox.bottom
+            anchors.topMargin: 4
+            anchors.left: cityBox.left
+            anchors.right: cityBox.right
+            implicitHeight: suggestionColumn.implicitHeight + 8
+            radius: Appearance.rounding.small
+            color: Appearance.colors.colLayer3
+            clip: true
+            z: 20
+
+            Column {
+                id: suggestionColumn
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 4
+                spacing: 0
+
+                Repeater {
+                    model: Weather.suggestions
+
+                    Rectangle {
+                        id: suggestionRow
+                        required property var modelData
+                        required property int index
+
+                        width: parent.width
+                        height: 38
+                        radius: Appearance.rounding.verysmall
+                        color: index === root.suggestionIndex
+                            ? Appearance.colors.colLayer3Hover
+                            : "transparent"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 8
+                            spacing: 8
+
+                            MaterialSymbol {
+                                Layout.alignment: Qt.AlignVCenter
+                                text: "location_on"
+                                iconSize: Appearance.font.pixelSize.normal
+                                color: Appearance.colors.colSubtext
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                                spacing: 0
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: suggestionRow.modelData.name
+                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    color: Appearance.colors.colOnLayer1
+                                }
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: [suggestionRow.modelData.admin1, suggestionRow.modelData.country]
+                                        .filter(part => part.length > 0)
+                                        .join(", ")
+                                    font.pixelSize: Appearance.font.pixelSize.smaller
+                                    color: Appearance.colors.colSubtext
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onEntered: root.suggestionIndex = suggestionRow.index
+                            onClicked: root.chooseSuggestion(suggestionRow.modelData)
+                        }
+                    }
+                }
             }
         }
     }

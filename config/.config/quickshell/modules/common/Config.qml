@@ -164,8 +164,8 @@ Singleton {
                 }
                 property JsonObject weather: JsonObject {
                     property bool enable: false
-                    property bool enableGPS: true // gps based location
-                    property string city: "" // When 'enableGPS' is false
+                    property bool enableGPS: true // Kept in sync: true for automatic IP location
+                    property string city: "" // Empty = automatic IP location; non-empty overrides it
                     property bool useUSCS: false // Instead of metric (SI) units
                     property int fetchInterval: 10 // minutes
                 }

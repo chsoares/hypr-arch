@@ -69,10 +69,11 @@ ContentPage {
 
         MaterialTextField {
             Layout.fillWidth: true
-            placeholderText: "Enter city name (e.g. São Paulo, London, Tokyo)"
+            placeholderText: "City (empty for automatic IP location)"
             text: Config.options.bar.weather.city
             onTextChanged: {
                 Config.options.bar.weather.city = text;
+                Config.options.bar.weather.enableGPS = text.trim().length === 0;
             }
             enabled: Config.options.bar.weather.enable
         }
