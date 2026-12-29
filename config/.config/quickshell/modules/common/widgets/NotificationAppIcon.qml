@@ -104,7 +104,7 @@ Rectangle { // App icon
     implicitWidth: size
     implicitHeight: size
     radius: size / 3
-    color: Appearance.colors.colSecondaryContainer
+    color: "transparent"
     Loader {
         id: materialSymbolLoader
         active: !root.hasImage && !root.hasAppIcon
@@ -118,8 +118,8 @@ Rectangle { // App icon
             }
             anchors.fill: parent
             color: (root.urgency == NotificationUrgency.Critical) ?
-                ColorUtils.mix(Appearance.m3colors.m3onSecondary, Appearance.m3colors.m3onSecondaryContainer, 0.1) :
-                Appearance.m3colors.m3onSecondaryContainer
+                Appearance.m3colors.m3error :
+                Appearance.colors.colOnLayer2
             iconSize: root.materialIconSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
