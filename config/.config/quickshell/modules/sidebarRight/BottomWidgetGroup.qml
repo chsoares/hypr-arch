@@ -169,52 +169,55 @@ Rectangle {
             }
         }
 
-        // Content area
-        StackLayout {
+        // Content area: vertical slide between tabs, matching the center
+        // widget group's horizontal SwipeView motion.
+        Item {
             id: tabStack
-            currentIndex: 1
+            property real contentHeight: 0
             Layout.fillWidth: true
-            height: tabStack.children[0]?.tabLoader?.implicitHeight // TODO: make this less stupid
             Layout.alignment: Qt.AlignVCenter
-            property int realIndex: 1
-            property int animationDuration: Appearance.animation.elementMoveFast.duration * 1.5
-
-            // Switch the tab on halfway of the anim duration
-            Connections {
-                target: root
-                function onSelectedTabChanged() {
-                    delayedStackSwitch.start()
-                    tabStack.realIndex = root.selectedTab
-                }
-            }
-            Timer {
-                id: delayedStackSwitch
-                interval: tabStack.animationDuration / 2
-                repeat: false
-                onTriggered: {
-                    tabStack.currentIndex = root.selectedTab
-                }
-            }
+            height: contentHeight
+            clip: true
 
             Repeater {
+                id: tabRepeater
                 model: tabs
-                Item { // TODO: make behavior on y also act for the item that's switched to
+
+                Item {
                     id: tabItem
                     property int tabIndex: index
-                    property string tabType: modelData.type
-                    property int animDistance: 5
                     property var tabLoader: tabLoader
-                    // Opacity: show up only when being animated to
-                    opacity: (tabStack.currentIndex === tabItem.tabIndex && tabStack.realIndex === tabItem.tabIndex) ? 1 : 0
-                    // Y: starts animating when user selects a different tab
-                    y: (tabStack.realIndex === tabItem.tabIndex) ? 0 : (tabStack.realIndex < tabItem.tabIndex) ? animDistance : -animDistance
-                    Behavior on opacity { NumberAnimation { duration: tabStack.animationDuration / 2; easing.type: Easing.OutCubic } }
-                    Behavior on y { NumberAnimation { duration: tabStack.animationDuration; easing.type: Easing.OutExpo } }
+
+                    width: tabStack.width
+                    height: tabStack.height
+                    opacity: root.selectedTab === tabIndex ? 1 : 0
+                    y: root.selectedTab === tabIndex ? 0 : (tabIndex < root.selectedTab ? -tabStack.height : tabStack.height)
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 250
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 250
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
                     Loader {
                         id: tabLoader
                         anchors.fill: parent
                         sourceComponent: modelData.widget
                         focus: root.selectedTab === tabItem.tabIndex
+                    }
+
+                    Binding {
+                        target: tabStack
+                        property: "contentHeight"
+                        value: tabLoader.implicitHeight
+                        when: tabItem.tabIndex === 0
                     }
                 }
             }
