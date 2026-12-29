@@ -61,6 +61,7 @@ Scope {
         return root.inputDevices.find(node => node.id === current.id) ?? current;
     }
     readonly property int playerCount: meaningfulPlayers.length
+    readonly property real mainVolumeSliderScale: 0.7
     function toggleAppsCollapsed() {
         Persistent.states.sidebar.audio.appsCollapsed = !Persistent.states.sidebar.audio.appsCollapsed;
     }
@@ -328,7 +329,7 @@ Scope {
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.outputMuted ? "volume_off" : "volume_up"
-                                        iconSize: Appearance.font.pixelSize.normal
+                                        iconSize: Appearance.font.pixelSize.larger
                                         color: root.outputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -337,7 +338,7 @@ Scope {
 
                                 StyledSlider {
                                     Layout.fillWidth: true
-                                    scale: 0.85
+                                    scale: root.mainVolumeSliderScale
                                     value: root.outputVolume
                                     enabled: root.outputHasAudio && !root.outputMuted
                                     opacity: root.outputMuted ? 0.5 : 1.0
@@ -407,7 +408,7 @@ Scope {
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.inputMuted ? "mic_off" : "mic"
-                                        iconSize: Appearance.font.pixelSize.normal
+                                        iconSize: Appearance.font.pixelSize.larger
                                         color: root.inputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -416,7 +417,7 @@ Scope {
 
                                 StyledSlider {
                                     Layout.fillWidth: true
-                                    scale: 0.85
+                                    scale: root.mainVolumeSliderScale
                                     value: root.inputVolume
                                     enabled: root.inputHasAudio && !root.inputMuted
                                     opacity: root.inputMuted ? 0.5 : 1.0

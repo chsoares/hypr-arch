@@ -218,7 +218,7 @@ Item { // Player instance
                 StyledText {
                     id: trackTitle
                     Layout.fillWidth: true
-                    font.pixelSize: Appearance.font.pixelSize.large
+                    font.pixelSize: Appearance.font.pixelSize.normal
                     color: blendedColors.colOnLayer0
                     elide: Text.ElideRight
                     text: StringUtils.cleanMusicTitle(playerController.player?.trackTitle) || "Untitled"
@@ -226,7 +226,7 @@ Item { // Player instance
                 StyledText {
                     id: trackArtist
                     Layout.fillWidth: true
-                    font.pixelSize: Appearance.font.pixelSize.smaller
+                    font.pixelSize: Appearance.font.pixelSize.small
                     color: blendedColors.colSubtext
                     elide: Text.ElideRight
                     text: playerController.player?.trackArtist

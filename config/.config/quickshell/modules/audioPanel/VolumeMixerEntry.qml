@@ -58,7 +58,7 @@ Item {
             StyledText {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                font.pixelSize: Appearance.font.pixelSize.normal
+                font.pixelSize: Appearance.font.pixelSize.small
                 color: root.muted ? Appearance.colors.colOnLayer2Disabled : Appearance.colors.colOnLayer2
                 text: root.appName
             }
