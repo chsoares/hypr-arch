@@ -251,6 +251,20 @@ ContentPage {
         }
 
         ContentSubsection {
+            title: "Tray"
+            ConfigSwitch {
+                text: "Show tray icons"
+                checked: Config.options.bar.tray.enabled
+                onCheckedChanged: {
+                    Config.options.bar.tray.enabled = checked;
+                }
+                StyledToolTip {
+                    content: "Show the system tray drawer on the bar"
+                }
+            }
+        }
+
+        ContentSubsection {
             title: "Workspaces"
             tooltip: "Tip: Hide icons and always show numbers for\nthe classic illogical-impulse experience"
 
