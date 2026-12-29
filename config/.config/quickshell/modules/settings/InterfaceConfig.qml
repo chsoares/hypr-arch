@@ -6,7 +6,9 @@ import "root:/modules/common/"
 import "root:/modules/common/widgets/"
 
 ContentPage {
+    id: root
     forceWidth: true
+    property bool resourcesAdvanced: false
 
     ContentSection {
         title: "Bar"
@@ -95,168 +97,141 @@ ContentPage {
                 checked: Config.options.bar.resources.enable
                 onCheckedChanged: {
                     Config.options.bar.resources.enable = checked;
+                    if (!checked)
+                        root.resourcesAdvanced = false;
+                }
+            }
+            RippleButton {
+                visible: Config.options.bar.resources.enable
+                Layout.fillWidth: true
+                implicitHeight: 35
+                buttonRadius: Appearance.rounding.small
+                colBackground: "transparent"
+                colBackgroundHover: Appearance.colors.colLayer2Hover
+                colRipple: Appearance.colors.colLayer2Active
+                onClicked: root.resourcesAdvanced = !root.resourcesAdvanced
+
+                contentItem: RowLayout {
+                    spacing: 10
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Advanced"
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
+                    MaterialSymbol {
+                        text: root.resourcesAdvanced ? "keyboard_arrow_up" : "keyboard_arrow_down"
+                        iconSize: Appearance.font.pixelSize.larger
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "CPU"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.cpu
-                configOptionName: "bar.resources.cpu"
-                onSelected: (newValue) => {
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.cpu
+                threshold: Config.options.bar.resources.cpuThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
                     Config.options.bar.resources.cpu = newValue;
                 }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (%)"
-                value: Config.options.bar.resources.cpuThreshold
-                from: 1
-                to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.cpu === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.cpuThreshold = value;
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.cpuThreshold = newValue;
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Memory"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.memory
-                configOptionName: "bar.resources.memory"
-                onSelected: (newValue) => {
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.memory
+                threshold: Config.options.bar.resources.memoryThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
                     Config.options.bar.resources.memory = newValue;
                 }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (%)"
-                value: Config.options.bar.resources.memoryThreshold
-                from: 1
-                to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.memory === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.memoryThreshold = value;
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.memoryThreshold = newValue;
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Disk"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.disk
-                configOptionName: "bar.resources.disk"
-                onSelected: (newValue) => {
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.disk
+                threshold: Config.options.bar.resources.diskThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
                     Config.options.bar.resources.disk = newValue;
                 }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (%)"
-                value: Config.options.bar.resources.diskThreshold
-                from: 1
-                to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.disk === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.diskThreshold = value;
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.diskThreshold = newValue;
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Temperature"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.temperature
-                configOptionName: "bar.resources.temperature"
-                onSelected: (newValue) => {
-                    Config.options.bar.resources.temperature = newValue;
-                }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (°C)"
-                value: Config.options.bar.resources.temperatureThreshold
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.temperature
+                threshold: Config.options.bar.resources.temperatureThreshold
                 from: 30
                 to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.temperature === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.temperatureThreshold = value;
+                unit: "°C"
+                onModeSelected: (newValue) => {
+                    Config.options.bar.resources.temperature = newValue;
+                }
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.temperatureThreshold = newValue;
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Download"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.download
-                configOptionName: "bar.resources.download"
-                onSelected: (newValue) => {
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.download
+                threshold: Config.options.bar.resources.downloadThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
                     Config.options.bar.resources.download = newValue;
                 }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (%)"
-                value: Config.options.bar.resources.downloadThreshold
-                from: 1
-                to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.download === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.downloadThreshold = value;
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.downloadThreshold = newValue;
                 }
             }
         }
 
         ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Upload"
-            ConfigSelectionArray {
-                currentValue: Config.options.bar.resources.upload
-                configOptionName: "bar.resources.upload"
-                onSelected: (newValue) => {
-                    Config.options.bar.resources.upload = newValue;
-                }
-                options: [
-                    {"value": "always", "displayName": "Always"},
-                    {"value": "threshold", "displayName": "Threshold"},
-                    {"value": "off", "displayName": "Off"}
-                ]
-            }
-            ConfigSpinBox {
-                text: "Threshold (%)"
-                value: Config.options.bar.resources.uploadThreshold
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.upload
+                threshold: Config.options.bar.resources.uploadThreshold
                 from: 1
                 to: 100
-                stepSize: 1
-                enabled: Config.options.bar.resources.upload === "threshold"
-                onValueChanged: {
-                    Config.options.bar.resources.uploadThreshold = value;
+                unit: "%"
+                onModeSelected: (newValue) => {
+                    Config.options.bar.resources.upload = newValue;
+                }
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.uploadThreshold = newValue;
                 }
             }
         }
@@ -356,5 +331,41 @@ ContentPage {
             }
         }
         
+    }
+
+    component ResourceModeRow: RowLayout {
+        id: row
+        property string currentMode: "always"
+        property int threshold: 80
+        property int from: 1
+        property int to: 100
+        property string unit: "%"
+
+        signal modeSelected(string newValue)
+        signal thresholdEdited(int newValue)
+
+        Layout.fillWidth: true
+        spacing: 8
+
+        ConfigSelectionArray {
+            Layout.fillWidth: true
+            currentValue: row.currentMode
+            onSelected: (newValue) => row.modeSelected(newValue)
+            options: [
+                {"value": "always", "displayName": "Always"},
+                {"value": "threshold", "displayName": "Threshold"},
+                {"value": "off", "displayName": "Off"}
+            ]
+        }
+
+        StyledSpinBox {
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            visible: row.currentMode === "threshold"
+            from: row.from
+            to: row.to
+            stepSize: 1
+            value: row.threshold
+            onValueChanged: row.thresholdEdited(value)
+        }
     }
 }

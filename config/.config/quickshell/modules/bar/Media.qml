@@ -63,7 +63,7 @@ Item {
             MaterialSymbol {
                 anchors.centerIn: parent
                 fill: 1
-                text: activePlayer?.isPlaying ? "pause" : "music_note"
+                text: "music_note"
                 iconSize: Appearance.font.pixelSize.normal
                 color: Appearance.m3colors.m3onSecondaryContainer
             }
@@ -77,44 +77,47 @@ Item {
 
             readonly property real overflow: Math.max(0, titleText.implicitWidth - width)
 
-            StyledText {
-                id: titleText
+            Row {
+                id: marqueeRow
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.displayText
-                wrapMode: Text.NoWrap
-                elide: Text.ElideNone
-                color: Appearance.colors.colOnLayer1
+                spacing: 32
+
+                StyledText {
+                    id: titleText
+                    text: root.displayText
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideNone
+                    color: Appearance.colors.colOnLayer1
+                }
+
+                StyledText {
+                    visible: marquee.overflow > 0
+                    text: root.displayText
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideNone
+                    color: Appearance.colors.colOnLayer1
+                }
             }
 
             SequentialAnimation {
                 id: marqueeAnimation
                 running: marquee.overflow > 0
                 loops: Animation.Infinite
-                alwaysRunToEnd: true
 
-                PauseAnimation { duration: 1500 }
                 NumberAnimation {
-                    target: titleText
+                    target: marqueeRow
                     property: "x"
                     from: 0
-                    to: -marquee.overflow
-                    duration: Math.max(2000, marquee.overflow * 30)
-                    easing.type: Easing.InOutSine
-                }
-                PauseAnimation { duration: 1200 }
-                NumberAnimation {
-                    target: titleText
-                    property: "x"
-                    to: 0
-                    duration: Math.max(1500, marquee.overflow * 25)
-                    easing.type: Easing.InOutSine
+                    to: -(titleText.implicitWidth + marqueeRow.spacing)
+                    duration: Math.max(3000, (titleText.implicitWidth + marqueeRow.spacing) * 30)
+                    easing.type: Easing.Linear
                 }
             }
 
             Connections {
                 target: titleText
                 function onTextChanged() {
-                    titleText.x = 0;
+                    marqueeRow.x = 0;
                     marqueeAnimation.restart();
                 }
             }
@@ -123,7 +126,7 @@ Item {
                 target: marquee
                 function onOverflowChanged() {
                     if (marquee.overflow <= 0) {
-                        titleText.x = 0;
+                        marqueeRow.x = 0;
                     } else {
                         marqueeAnimation.restart();
                     }
