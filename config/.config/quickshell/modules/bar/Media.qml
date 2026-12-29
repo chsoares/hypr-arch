@@ -20,8 +20,9 @@ Item {
     }
     readonly property real iconSize: 26
     readonly property real contentSpacing: 4
+    readonly property real leftPadding: 8
 
-    implicitWidth: Math.min(root.maxWidth, Math.ceil(root.iconSize + root.contentSpacing * 3 + titleText.implicitWidth))
+    implicitWidth: Math.min(root.maxWidth, Math.ceil(root.leftPadding + root.iconSize + root.contentSpacing + titleText.implicitWidth))
     implicitHeight: Appearance.sizes.barHeight
 
     Timer {
@@ -50,6 +51,7 @@ Item {
     RowLayout {
         id: rowLayout
         anchors.fill: parent
+        anchors.leftMargin: root.leftPadding
         spacing: root.contentSpacing
 
         CircularProgress {
