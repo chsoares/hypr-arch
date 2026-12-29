@@ -44,6 +44,7 @@ Scope {
     SidebarPanel {
         panelId: "clock"
         side: "left"
+        onNavigate: (direction) => calendarPanel.stepMonth(direction)
 
         ColumnLayout {
             id: contentColumn
@@ -102,7 +103,9 @@ Scope {
 
             // Calendar
             SidebarCard {
-                CalendarPanel {}
+                CalendarPanel {
+                    id: calendarPanel
+                }
             }
 
             // To Do: takes the remaining vertical space

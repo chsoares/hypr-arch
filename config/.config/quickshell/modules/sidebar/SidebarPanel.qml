@@ -23,6 +23,7 @@ PanelWindow {
         ? GlobalStates.activeLeftSidebar === panelId
         : GlobalStates.activeRightSidebar === panelId
     property double lastWheelSwitch: 0
+    signal navigate(int direction)
     default property alias content: contentArea.data
 
     function close() {
@@ -144,11 +145,17 @@ PanelWindow {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
-                    } else if (!root.isLeft && (event.key === Qt.Key_Left || event.key === Qt.Key_Up)) {
-                        GlobalStates.stepRightSidebar(-1);
+                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                        if (root.isLeft)
+                            root.navigate(-1);
+                        else
+                            GlobalStates.stepRightSidebar(-1);
                         event.accepted = true;
-                    } else if (!root.isLeft && (event.key === Qt.Key_Right || event.key === Qt.Key_Down)) {
-                        GlobalStates.stepRightSidebar(1);
+                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                        if (root.isLeft)
+                            root.navigate(1);
+                        else
+                            GlobalStates.stepRightSidebar(1);
                         event.accepted = true;
                     }
                 }

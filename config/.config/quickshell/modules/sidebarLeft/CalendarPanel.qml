@@ -50,13 +50,17 @@ ColumnLayout {
         return root.isoWeekNumber(thursday);
     }
 
+    function stepMonth(direction) {
+        root.monthShift += direction;
+    }
+
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: (event) => {
             if (event.angleDelta.y > 0)
-                root.monthShift--;
+                root.stepMonth(-1);
             else if (event.angleDelta.y < 0)
-                root.monthShift++;
+                root.stepMonth(1);
             event.accepted = true;
         }
     }
@@ -70,6 +74,9 @@ ColumnLayout {
             clip: true
             buttonText: `${root.monthShift != 0 ? "• " : ""}${root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")}`
             tooltipText: (root.monthShift === 0) ? "" : qsTr("Jump to current month")
+            colBackground: "transparent"
+            colBackgroundHover: root.monthShift !== 0 ? Appearance.colors.colLayer3Hover : "transparent"
+            colRipple: root.monthShift !== 0 ? Appearance.colors.colLayer3Active : "transparent"
             onClicked: {
                 root.monthShift = 0;
             }
@@ -82,7 +89,10 @@ ColumnLayout {
 
         CalendarHeaderButton {
             forceCircle: true
-            onClicked: root.monthShift--
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colLayer3Hover
+            colRipple: Appearance.colors.colLayer3Active
+            onClicked: root.stepMonth(-1)
             contentItem: MaterialSymbol {
                 text: "chevron_left"
                 iconSize: Appearance.font.pixelSize.larger
@@ -93,7 +103,10 @@ ColumnLayout {
 
         CalendarHeaderButton {
             forceCircle: true
-            onClicked: root.monthShift++
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colLayer3Hover
+            colRipple: Appearance.colors.colLayer3Active
+            onClicked: root.stepMonth(1)
             contentItem: MaterialSymbol {
                 text: "chevron_right"
                 iconSize: Appearance.font.pixelSize.larger
@@ -106,6 +119,8 @@ ColumnLayout {
     // Year progress.
     RowLayout {
         Layout.fillWidth: true
+        Layout.topMargin: 5
+        Layout.bottomMargin: 5
         spacing: 8
 
         StyledText {
