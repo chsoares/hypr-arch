@@ -2,6 +2,10 @@
 
 Arch Linux dotfiles for a Hyprland + QuickShell (end-4 based) desktop environment.
 
+## UI style
+
+- Follow [`STYLE_GUIDELINES.md`](STYLE_GUIDELINES.md) for every UI, icon, color, spacing, typography, motion, and component decision. Consistency with those rules is mandatory; do not invent new one-off sizes, colors, or shapes.
+
 ## Repository workflow
 
 - Canonical configs live under `config/.config/`; VM tooling and helper scripts live in `bin/`; boot/login themes live in `grub/` and `sddm/`.
