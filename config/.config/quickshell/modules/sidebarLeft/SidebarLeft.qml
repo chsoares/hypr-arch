@@ -15,6 +15,32 @@ Scope {
     id: root
 
     readonly property bool open: GlobalStates.activeLeftSidebar === "clock"
+    property string currentTime: root.formatTime(new Date())
+    property string currentDate: Qt.locale().toString(DateTime.clock.date, "dddd, d MMMM yyyy")
+
+    function formatTime(now) {
+        const format = Config.options?.time?.format ?? "hh:mm";
+        let withSeconds;
+        if (format.includes(" AP")) {
+            withSeconds = format.replace(" AP", ":ss AP");
+        } else if (format.includes(" ap")) {
+            withSeconds = format.replace(" ap", ":ss ap");
+        } else {
+            withSeconds = format + ":ss";
+        }
+        return Qt.locale().toString(now, withSeconds);
+    }
+
+    Timer {
+        interval: 100
+        running: true
+        repeat: true
+        onTriggered: {
+            const now = new Date();
+            root.currentTime = root.formatTime(now);
+            root.currentDate = Qt.locale().toString(now, "dddd, d MMMM yyyy");
+        }
+    }
 
     SidebarPanel {
         panelId: "clock"
@@ -69,43 +95,29 @@ Scope {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: qsTr("Clock")
+                                text: root.currentTime
                                 font.family: Appearance.font.family.title
-                                font.pixelSize: Appearance.font.pixelSize.huge
+                                font.pixelSize: Appearance.font.pixelSize.huge * 1.5
                                 color: Appearance.colors.colOnLayer0
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: Qt.locale().toString(DateTime.clock.date, "dddd, d MMMM yyyy")
+                                text: root.currentDate
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
                             }
                         }
                     }
 
-                    // Clock
-                    SidebarCard {
-                        title: qsTr("Clock")
-                        iconName: "schedule"
-
-                        ClockPanel {}
-                    }
-
                     // Weather
                     SidebarCard {
-                        title: qsTr("Weather")
-                        iconName: "partly_cloudy_day"
-
                         WeatherPanel {}
                     }
 
                     // Calendar
                     SidebarCard {
-                        title: qsTr("Calendar")
-                        iconName: "calendar_month"
-
                         Item {
                             Layout.fillWidth: true
                             Layout.preferredHeight: calendarWidget.implicitHeight

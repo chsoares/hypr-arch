@@ -74,6 +74,7 @@ hl.layer_rule({ match = { namespace = "quickshell:overview" },      animation = 
 hl.layer_rule({ match = { namespace = "quickshell:bar" },           animation = "slide" })
 hl.layer_rule({ match = { namespace = "quickshell:screenCorners" }, animation = "fade" })
 hl.layer_rule({ match = { namespace = "quickshell:sidebarRight" },  animation = "slide right" })
+hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" },   animation = "slide left" })
 hl.layer_rule({ match = { namespace = "quickshell:osk" },           animation = "slide bottom" })
 hl.layer_rule({ match = { namespace = "quickshell:dock" },          animation = "slide bottom" })
 hl.layer_rule({ match = { namespace = "quickshell:notificationPopup" }, animation = "fade" })

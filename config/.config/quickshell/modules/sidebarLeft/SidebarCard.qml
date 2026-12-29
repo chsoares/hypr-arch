@@ -31,6 +31,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
+            visible: card.title.length > 0 || card.iconName.length > 0 || card.trailingText.length > 0
 
             MaterialSymbol {
                 Layout.alignment: Qt.AlignVCenter

@@ -206,11 +206,29 @@ Scope {
                             anchors.fill: parent
                             spacing: 10
 
-                            ClockWidget {
-                                id: barClockWidget
-                                showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
+                            RippleButton { // Clickable ClockWidget with toggled highlight
                                 Layout.leftMargin: Appearance.rounding.screenRounding
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                                implicitWidth: barClockWidget.implicitWidth + leftPadding + rightPadding
+                                implicitHeight: Math.max(30, barClockWidget.implicitHeight)
+                                leftPadding: 8
+                                rightPadding: 8
+                                topPadding: 0
+                                bottomPadding: 0
+                                buttonRadius: Math.min(implicitWidth, implicitHeight) / 3
+                                toggled: GlobalStates.activeLeftSidebar === "clock"
+                                colBackground: ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
+                                colBackgroundHover: Appearance.colors.colLayer1Hover
+                                colRipple: Appearance.colors.colLayer1Active
+                                colBackgroundToggled: Appearance.colors.colSecondaryContainer
+                                colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
+                                colRippleToggled: Appearance.colors.colSecondaryContainerActive
+                                onClicked: GlobalStates.toggleLeftSidebar("clock")
+
+                                contentItem: ClockWidget {
+                                    id: barClockWidget
+                                    showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
+                                }
                             }
 
                             Item { // Left widget slot | Media overlays Resources
