@@ -103,7 +103,9 @@ Item {
                     return uniqueApps
                 }
                 property int calculatedWidth: Math.max(workspaceMinWidth,
-                    workspaceApps.length > 0 ? workspaceApps.length * (workspaceIconSize + iconSpacing) - iconSpacing + 6 : workspaceMinWidth)
+                    (Config.options?.bar.workspaces.showAppIcons && workspaceApps.length > 0)
+                        ? workspaceApps.length * (workspaceIconSize + iconSpacing) - iconSpacing + 6
+                        : workspaceMinWidth)
                 
                 implicitWidth: calculatedWidth
                 implicitHeight: workspaceButtonWidth
@@ -238,7 +240,9 @@ Item {
                     return uniqueApps
                 }
                 property int calculatedWidth: Math.max(workspaceMinWidth,
-                    workspaceApps.length > 0 ? workspaceApps.length * (workspaceIconSize + iconSpacing) - iconSpacing + 6 : workspaceMinWidth)
+                    (Config.options?.bar.workspaces.showAppIcons && workspaceApps.length > 0)
+                        ? workspaceApps.length * (workspaceIconSize + iconSpacing) - iconSpacing + 6
+                        : workspaceMinWidth)
                 
                 Layout.fillHeight: true
                 onPressed: Hyprland.dispatch(`hl.dsp.focus({workspace=\"${workspaceValue}\"})`)
