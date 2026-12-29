@@ -298,6 +298,7 @@ Singleton {
         property real barHellaShortenScreenWidthThreshold: 1000 // Shorten even more...
         property real sidebarWidth: 460
         property real sidebarWidthExtended: 750
+        property real sidebarHeroIconSize: 32
         property real osdWidth: 200
         property real mediaControlsWidth: 440
         property real mediaControlsHeight: 160

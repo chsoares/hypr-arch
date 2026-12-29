@@ -46,8 +46,8 @@ Scope {
                     CustomIcon {
                         id: distroIcon
                         anchors.centerIn: parent
-                        width: 32
-                        height: 32
+                        width: Appearance.sizes.sidebarHeroIconSize
+                        height: Appearance.sizes.sidebarHeroIconSize
                         source: SystemInfo.distroIcon
                     }
                     ColorOverlay {

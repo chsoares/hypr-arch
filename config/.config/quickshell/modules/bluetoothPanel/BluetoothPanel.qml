@@ -256,7 +256,7 @@ Scope {
                                         return "bluetooth_searching";
                                     return "bluetooth";
                                 }
-                                iconSize: 32
+                                iconSize: Appearance.sizes.sidebarHeroIconSize
                                 color: Appearance.m3colors.m3onSecondaryContainer
                             }
                         }

@@ -253,7 +253,7 @@ Scope {
                             MaterialSymbol {
                                 anchors.centerIn: parent
                                 text: root.outputMuted ? "volume_off" : "volume_up"
-                                iconSize: 32
+                                iconSize: Appearance.sizes.sidebarHeroIconSize
                                 color: Appearance.colors.colOnSecondaryContainer
                             }
                         }
