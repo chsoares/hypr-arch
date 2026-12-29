@@ -322,13 +322,13 @@ Scope {
                                 RippleButton {
                                     Layout.preferredWidth: 28
                                     Layout.preferredHeight: 28
-                                    buttonRadius: 14
+                                    buttonRadius: Appearance.rounding.full
                                     onClicked: root.toggleOutputMute()
 
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.outputMuted ? "volume_off" : "volume_up"
-                                        iconSize: Appearance.font.pixelSize.large
+                                        iconSize: Appearance.font.pixelSize.normal
                                         color: root.outputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -401,13 +401,13 @@ Scope {
                                 RippleButton {
                                     Layout.preferredWidth: 28
                                     Layout.preferredHeight: 28
-                                    buttonRadius: 14
+                                    buttonRadius: Appearance.rounding.full
                                     onClicked: root.toggleInputMute()
 
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.inputMuted ? "mic_off" : "mic"
-                                        iconSize: Appearance.font.pixelSize.large
+                                        iconSize: Appearance.font.pixelSize.normal
                                         color: root.inputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -472,7 +472,7 @@ Scope {
 
                                 MaterialSymbol {
                                     Layout.alignment: Qt.AlignHCenter
-                                    iconSize: 45
+                                    iconSize: Appearance.font.pixelSize.huge * 2
                                     color: Appearance.colors.colSubtext
                                     text: "brand_awareness"
                                 }
@@ -516,105 +516,6 @@ Scope {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    component CollapsibleSectionCard: Rectangle {
-        id: card
-        property string title: ""
-        property string iconName: ""
-        property bool collapsed: false
-        property real contentSpacing: 4
-        readonly property real headerHeight: headerRow.implicitHeight
-        readonly property real contentHeight: contentColumn.implicitHeight
-        signal toggleRequested()
-        default property alias content: contentColumn.data
-
-        Layout.fillWidth: true
-        color: Appearance.colors.colLayer2
-        radius: Appearance.rounding.normal
-        clip: true
-        implicitHeight: 24 + headerHeight + (collapsed ? 0 : 8 + contentHeight)
-
-        Behavior on implicitHeight {
-            NumberAnimation {
-                duration: Appearance.animation.elementMove.duration
-                easing.type: Appearance.animation.elementMove.type
-                easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
-            }
-        }
-
-        RowLayout {
-            id: headerRow
-            anchors {
-                top: parent.top
-                left: parent.left
-                right: parent.right
-                topMargin: 12
-                leftMargin: 12
-                rightMargin: 12
-            }
-            spacing: 8
-
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                visible: card.iconName.length > 0
-                text: card.iconName
-                iconSize: Appearance.font.pixelSize.larger
-                color: Appearance.colors.colOnLayer1
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                font.pixelSize: Appearance.font.pixelSize.large
-                color: Appearance.colors.colOnLayer1
-                text: card.title
-            }
-
-            RippleButton {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 30
-                implicitHeight: 30
-                buttonRadius: Appearance.rounding.full
-                colBackground: Appearance.colors.colLayer3Hover
-                colBackgroundHover: Appearance.colors.colLayer3Active
-                colRipple: Appearance.colors.colLayer3Active
-                onClicked: card.toggleRequested()
-
-                contentItem: MaterialSymbol {
-                    text: card.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"
-                    iconSize: Appearance.font.pixelSize.larger
-                    horizontalAlignment: Text.AlignHCenter
-                    color: Appearance.colors.colOnLayer1
-                }
-            }
-        }
-
-        Item {
-            id: contentArea
-            anchors {
-                top: headerRow.bottom
-                topMargin: 8
-                left: parent.left
-                right: parent.right
-                leftMargin: 12
-                rightMargin: 12
-            }
-            height: contentColumn.implicitHeight
-            opacity: card.collapsed ? 0 : 1
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Appearance.animation.elementMove.duration / 2
-                    easing.type: Appearance.animation.elementMove.type
-                    easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
-                }
-            }
-
-            ColumnLayout {
-                id: contentColumn
-                width: parent.width
-                spacing: card.contentSpacing
             }
         }
     }
@@ -700,9 +601,16 @@ Scope {
             anchors.right: parent.right
             height: selectedRowContent.implicitHeight + 14
             radius: Appearance.rounding.small
-            color: Appearance.colors.colSecondaryContainer
+            color: (selectedRowMouse.containsMouse && selector.canExpand && !selector.autoExpanded)
+                ? Appearance.colors.colSecondaryContainerHover
+                : Appearance.colors.colSecondaryContainer
+
+            Behavior on color {
+                animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+            }
 
             MouseArea {
+                id: selectedRowMouse
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: (selector.canExpand && !selector.autoExpanded) ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -730,7 +638,7 @@ Scope {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignVCenter
                     elide: Text.ElideRight
-                    font.pixelSize: Appearance.font.pixelSize.small
+                    font.pixelSize: Appearance.font.pixelSize.normal
                     color: Appearance.colors.colOnSecondaryContainer
                     text: selector.selectedDevice
                         ? root.deviceLabel(selector.selectedDevice)
@@ -740,8 +648,8 @@ Scope {
                 RippleButton {
                     Layout.alignment: Qt.AlignVCenter
                     visible: selector.showPlus
-                    implicitWidth: 30
-                    implicitHeight: 30
+                    implicitWidth: 28
+                    implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
                     colBackground: Appearance.colors.colLayer1
                     colBackgroundHover: Appearance.colors.colLayer1Hover
@@ -750,7 +658,7 @@ Scope {
 
                     contentItem: MaterialSymbol {
                         text: "add"
-                        iconSize: Appearance.font.pixelSize.larger
+                        iconSize: Appearance.font.pixelSize.normal
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         color: Appearance.colors.colOnLayer1
@@ -835,7 +743,7 @@ Scope {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 elide: Text.ElideRight
-                font.pixelSize: Appearance.font.pixelSize.small
+                font.pixelSize: Appearance.font.pixelSize.normal
                 color: row.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
                 text: root.deviceLabel(row.node)
             }
@@ -844,7 +752,7 @@ Scope {
                 Layout.alignment: Qt.AlignVCenter
                 visible: row.active
                 text: "check"
-                iconSize: Appearance.font.pixelSize.normal
+                iconSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnSecondaryContainer
             }
         }

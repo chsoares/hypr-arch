@@ -302,14 +302,14 @@ Scope {
                             MaterialSymbol {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "battery_unknown"
-                                iconSize: 40
+                                iconSize: Appearance.font.pixelSize.huge * 2
                                 color: Appearance.colors.colSubtext
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
-                                font.pixelSize: Appearance.font.pixelSize.small
+                                font.pixelSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
                                 text: qsTr("No battery detected. Enable battery.mock in config.json to test this panel.")
                             }
@@ -336,7 +336,7 @@ Scope {
                                     {"id": "performance", "label": qsTr("Performance"), "icon": "speed"}
                                 ]
 
-                                delegate: PillButton {
+                                delegate: PanelPillButton {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     iconName: modelData.icon
@@ -379,8 +379,8 @@ Scope {
         MaterialSymbol {
             Layout.alignment: Qt.AlignVCenter
             text: stat.iconName
-            iconSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
+            iconSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
         }
 
         StyledText {
@@ -409,40 +409,9 @@ Scope {
         StyledText {
             Layout.fillWidth: true
             elide: Text.ElideRight
-            font.pixelSize: Appearance.font.pixelSize.small
+            font.pixelSize: Appearance.font.pixelSize.normal
             color: Appearance.colors.colOnLayer2
             text: row.value
-        }
-    }
-
-    component PillButton: RippleButton {
-        id: button
-        property string iconName: ""
-        property string label: ""
-        property bool active: false
-
-        implicitHeight: 34
-        implicitWidth: row.implicitWidth + 20
-        buttonRadius: Appearance.rounding.full
-        opacity: enabled ? 1 : 0.55
-        colBackground: active ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer1
-        colBackgroundHover: active ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer1Hover
-        colRipple: active ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer1Active
-
-        contentItem: RowLayout {
-            id: row
-            spacing: 5
-            MaterialSymbol {
-                visible: button.iconName.length > 0
-                text: button.iconName
-                iconSize: Appearance.font.pixelSize.normal
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-            }
-            StyledText {
-                text: button.label
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-            }
         }
     }
 }

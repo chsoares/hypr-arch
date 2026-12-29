@@ -9,7 +9,7 @@ import Quickshell.Io
 GroupButton {
     id: button
     property string buttonIcon
-    property real iconSize: Appearance?.font.pixelSize.huge
+    property real iconSize: Appearance?.font.pixelSize.larger
     baseWidth: 50
     baseHeight: 50
     clickedWidth: baseWidth + 20

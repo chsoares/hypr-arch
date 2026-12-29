@@ -39,7 +39,7 @@ Item {
             RippleButton {
                 Layout.preferredWidth: 28
                 Layout.preferredHeight: 28
-                buttonRadius: 14
+                buttonRadius: Appearance.rounding.full
                 onClicked: {
                     if (root.node?.audio)
                         root.node.audio.muted = !root.node.audio.muted;
@@ -48,7 +48,7 @@ Item {
                 contentItem: MaterialSymbol {
                     anchors.centerIn: parent
                     text: root.muted ? "volume_off" : "volume_up"
-                    iconSize: Appearance.font.pixelSize.large
+                    iconSize: Appearance.font.pixelSize.normal
                     color: root.muted ? Appearance.colors.colOnLayer2Disabled : Appearance.colors.colOnLayer2
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

@@ -415,7 +415,7 @@ Scope {
                         MaterialSymbol {
                             Layout.alignment: Qt.AlignVCenter
                             text: "warning"
-                            iconSize: Appearance.font.pixelSize.larger
+                            iconSize: Appearance.font.pixelSize.normal
                             color: Appearance.m3colors.m3error
                         }
 
@@ -534,7 +534,7 @@ Scope {
                             visible: !Network.connected && Network.ethernetAvailable && Network.networkingEnabled
                             spacing: 8
 
-                            PillButton {
+                            PanelPillButton {
                                 iconName: "link"
                                 label: Network.connectingWired ? qsTr("Connecting...") : qsTr("Connect")
                                 active: Network.connectingWired
@@ -668,7 +668,7 @@ Scope {
                                 text: Network.wifiScanning ? qsTr("Scanning...") : (Network.wifiEnabled ? qsTr("Available networks") : "")
                             }
 
-                            PillButton {
+                            PanelPillButton {
                                 iconName: "refresh"
                                 label: Network.wifiScanning ? qsTr("Scanning...") : qsTr("Scan")
                                 active: Network.wifiEnabled
@@ -740,7 +740,7 @@ Scope {
                                     : Appearance.colors.colSubtext
                             }
 
-                            PillButton {
+                            PanelPillButton {
                                 iconName: root.speedtestRunning
                                     ? "hourglass_top"
                                     : (root.speedtestPhase === "done" || root.speedtestPhase === "error" ? "replay" : "play_arrow")
@@ -830,8 +830,8 @@ Scope {
         MaterialSymbol {
             Layout.alignment: Qt.AlignVCenter
             text: stat.iconName
-            iconSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
+            iconSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
         }
 
         StyledText {
@@ -845,8 +845,8 @@ Scope {
         RippleButton {
             Layout.alignment: Qt.AlignVCenter
             visible: stat.copyable && stat.value.length > 0
-            implicitWidth: 26
-            implicitHeight: 26
+            implicitWidth: 28
+            implicitHeight: 28
             buttonRadius: Appearance.rounding.full
             onClicked: root.copyText(stat.value)
 
@@ -876,7 +876,7 @@ Scope {
             MaterialSymbol {
                 Layout.alignment: Qt.AlignVCenter
                 text: result.iconName
-                iconSize: Appearance.font.pixelSize.normal
+                iconSize: Appearance.font.pixelSize.small
                 color: result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
             }
 
@@ -897,36 +897,6 @@ Scope {
             color: result.value.length > 0
                 ? Appearance.colors.colOnLayer2
                 : (result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext)
-        }
-    }
-
-    component PillButton: RippleButton {
-        id: button
-        property string iconName: ""
-        property string label: ""
-        property bool active: false
-        implicitHeight: 32
-        implicitWidth: row.implicitWidth + 24
-        buttonRadius: Appearance.rounding.full
-        opacity: enabled ? 1 : 0.55
-        colBackground: active ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer1
-        colBackgroundHover: active ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer1Hover
-        colRipple: active ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer1Active
-
-        contentItem: RowLayout {
-            id: row
-            spacing: 6
-            MaterialSymbol {
-                visible: button.iconName.length > 0
-                text: button.iconName
-                iconSize: Appearance.font.pixelSize.normal
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-            }
-            StyledText {
-                text: button.label
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-            }
         }
     }
 
@@ -1057,14 +1027,14 @@ Scope {
                 MaterialSymbol {
                     visible: !wifiRow.active && (wifiRow.network.security ?? "").length > 0
                     text: "lock"
-                    iconSize: Appearance.font.pixelSize.normal
+                    iconSize: Appearance.font.pixelSize.small
                     color: Appearance.colors.colSubtext
                 }
 
                 MaterialSymbol {
                     visible: wifiRow.active
                     text: "check_circle"
-                    iconSize: Appearance.font.pixelSize.normal
+                    iconSize: Appearance.font.pixelSize.small
                     color: Appearance.colors.colOnSecondaryContainer
                 }
 

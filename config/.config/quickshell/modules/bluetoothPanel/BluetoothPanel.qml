@@ -292,7 +292,7 @@ Scope {
                                 implicitHeight: 34
                                 buttonRadius: Appearance.rounding.full
                                 enabled: BluetoothStatus.bluetoothEnabled
-                                opacity: enabled ? 1 : 0.45
+                                opacity: enabled ? 1 : 0.55
                                 onClicked: {
                                     BluetoothStatus.stopScan();
                                     BluetoothStatus.startScan();
@@ -450,14 +450,14 @@ Scope {
                             MaterialSymbol {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "bluetooth_disabled"
-                                iconSize: 40
+                                iconSize: Appearance.font.pixelSize.huge * 2
                                 color: Appearance.colors.colSubtext
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
-                                font.pixelSize: Appearance.font.pixelSize.small
+                                font.pixelSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
                                 text: qsTr("Bluetooth is off. Turn it on to scan for devices.")
                             }
@@ -477,14 +477,14 @@ Scope {
                             MaterialSymbol {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: "bluetooth_disabled"
-                                iconSize: 40
+                                iconSize: Appearance.font.pixelSize.huge * 2
                                 color: Appearance.colors.colSubtext
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 wrapMode: Text.Wrap
-                                font.pixelSize: Appearance.font.pixelSize.small
+                                font.pixelSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
                                 text: qsTr("No Bluetooth adapter found. Enable bluetooth.mock in config.json to test this panel.")
                             }
@@ -546,17 +546,11 @@ Scope {
             }
         }
 
-        RippleButton {
+        PanelPillButton {
             id: connectedActionButton
             Layout.alignment: Qt.AlignVCenter
-            implicitHeight: 30
-            implicitWidth: connectedActionText.implicitWidth + 20
-            buttonRadius: Appearance.rounding.full
             enabled: !row.busy || row.pairing
-            opacity: enabled ? 1 : 0.6
-            colBackground: "transparent"
-            colBackgroundHover: Appearance.colors.colLayer1Hover
-            colRipple: Appearance.colors.colLayer1Active
+            label: root.actionLabel(row.device)
             onClicked: {
                 if (row.pairing)
                     root.cancelPair(row.device);
@@ -566,15 +560,6 @@ Scope {
                     root.runAction(row.device, "connect");
                 else
                     root.runAction(row.device, "pair");
-            }
-
-            contentItem: StyledText {
-                id: connectedActionText
-                text: root.actionLabel(row.device)
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colPrimary
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
             }
         }
     }
@@ -656,17 +641,12 @@ Scope {
                 }
             }
 
-            RippleButton {
+            PanelPillButton {
                 id: actionButton
                 Layout.alignment: Qt.AlignVCenter
-                implicitHeight: 30
-                implicitWidth: actionText.implicitWidth + 20
-                buttonRadius: Appearance.rounding.full
                 enabled: !row.busy || row.pairing
-                opacity: enabled ? 1 : 0.6
-                colBackground: "transparent"
-                colBackgroundHover: row.connected ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer2Hover
-                colRipple: row.connected ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer2Active
+                label: root.actionLabel(row.device)
+                active: row.connected
                 onClicked: {
                     if (row.pairing)
                         root.cancelPair(row.device);
@@ -676,15 +656,6 @@ Scope {
                         root.runAction(row.device, "connect");
                     else
                         root.runAction(row.device, "pair");
-                }
-
-                contentItem: StyledText {
-                    id: actionText
-                    text: root.actionLabel(row.device)
-                    font.pixelSize: Appearance.font.pixelSize.small
-                    color: row.connected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
                 }
             }
         }

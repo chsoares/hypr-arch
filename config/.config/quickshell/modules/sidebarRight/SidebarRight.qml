@@ -84,7 +84,6 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
-                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "restart_alt"
                         onClicked: {
@@ -98,7 +97,6 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
-                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "flare"
                         onClicked: {
@@ -112,7 +110,6 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
-                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "settings"
                         onClicked: {
@@ -126,7 +123,6 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
-                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "power_settings_new"
                         onClicked: {
