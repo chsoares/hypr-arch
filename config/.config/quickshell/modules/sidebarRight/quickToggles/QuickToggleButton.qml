@@ -9,6 +9,7 @@ import Quickshell.Io
 GroupButton {
     id: button
     property string buttonIcon
+    property real iconSize: Appearance?.font.pixelSize.huge
     baseWidth: 50
     baseHeight: 50
     clickedWidth: baseWidth + 20
@@ -18,7 +19,7 @@ GroupButton {
 
     contentItem: MaterialSymbol {
         anchors.centerIn: parent
-        iconSize: Appearance.font.pixelSize.larger
+        iconSize: button.iconSize
         fill: toggled ? 1 : 0
         color: toggled ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer1
         horizontalAlignment: Text.AlignHCenter

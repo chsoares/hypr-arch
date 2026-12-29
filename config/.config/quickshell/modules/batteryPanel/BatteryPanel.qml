@@ -169,7 +169,7 @@ Scope {
                             MaterialSymbol {
                                 anchors.centerIn: parent
                                 text: root.batteryIcon()
-                                iconSize: 28
+                                iconSize: 32
                                 color: Appearance.m3colors.m3onSecondaryContainer
                             }
                         }

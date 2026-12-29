@@ -46,8 +46,8 @@ Scope {
                     CustomIcon {
                         id: distroIcon
                         anchors.centerIn: parent
-                        width: 28
-                        height: 28
+                        width: 32
+                        height: 32
                         source: SystemInfo.distroIcon
                     }
                     ColorOverlay {
@@ -84,6 +84,7 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
+                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "restart_alt"
                         onClicked: {
@@ -97,6 +98,7 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
+                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "flare"
                         onClicked: {
@@ -110,6 +112,7 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
+                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "settings"
                         onClicked: {
@@ -123,6 +126,7 @@ Scope {
                     QuickToggleButton {
                         baseWidth: 40
                         baseHeight: 40
+                        iconSize: Appearance.font.pixelSize.larger
                         toggled: false
                         buttonIcon: "power_settings_new"
                         onClicked: {

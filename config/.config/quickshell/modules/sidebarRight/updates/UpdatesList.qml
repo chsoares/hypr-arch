@@ -1,5 +1,6 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/services"
 import QtQuick
 import QtQuick.Controls
@@ -157,7 +158,7 @@ Rectangle {
             implicitWidth: statusText.implicitWidth + 16
             implicitHeight: 30
             radius: 15
-            color: Appearance.colors.colLayer2
+            color: Appearance.m3colors.m3surfaceContainerHigh
             
             opacity: root.packagesList.length > 0 ? 1 : 0
             visible: opacity > 0
@@ -180,21 +181,22 @@ Rectangle {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
 
-            implicitWidth: 100
+            implicitWidth: refreshContent.implicitWidth + 20
             implicitHeight: 30
             buttonRadius: 15
 
-            colBackground: Appearance.colors.colLayer2
-            colBackgroundHover: Appearance.colors.colLayer2Hover
-            colRipple: Appearance.colors.colLayer2Active
+            colBackground: Appearance.m3colors.m3surfaceContainerHigh
+            colBackgroundHover: ColorUtils.mix(Appearance.m3colors.m3surfaceContainerHigh, Appearance.m3colors.m3onSurface, 0.90)
+            colRipple: ColorUtils.mix(Appearance.m3colors.m3surfaceContainerHigh, Appearance.m3colors.m3onSurface, 0.80)
 
             contentItem: RowLayout {
+                id: refreshContent
                 anchors.centerIn: parent
                 spacing: 5
 
                 MaterialSymbol {
                     text: "refresh"
-                    iconSize: Appearance.font.pixelSize.normal
+                    iconSize: Appearance.font.pixelSize.large
                     color: Appearance.colors.colOnLayer1
                     RotationAnimator on rotation {
                         running: root.isLoading

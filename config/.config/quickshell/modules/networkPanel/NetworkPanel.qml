@@ -326,7 +326,7 @@ Scope {
                             MaterialSymbol {
                                 anchors.centerIn: parent
                                 text: Network.materialSymbol
-                                iconSize: 28
+                                iconSize: 32
                                 color: Appearance.m3colors.m3onSecondaryContainer
                             }
                         }

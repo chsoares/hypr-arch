@@ -1,5 +1,6 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,9 +15,12 @@ GroupButton {
 
     buttonRadius: baseHeight / 2
     buttonRadiusPressed: Appearance.rounding.small
-    colBackground: Appearance.colors.colLayer2
-    colBackgroundHover: Appearance.colors.colLayer2Hover
-    colBackgroundActive: Appearance.colors.colLayer2Active
+    colBackground: Appearance.m3colors.m3surfaceContainerHigh
+    colBackgroundHover: ColorUtils.mix(Appearance.m3colors.m3surfaceContainerHigh, Appearance.m3colors.m3onSurface, 0.90)
+    colBackgroundActive: ColorUtils.mix(Appearance.m3colors.m3surfaceContainerHigh, Appearance.m3colors.m3onSurface, 0.80)
+    colBackgroundToggled: Appearance.m3colors.m3primary
+    colBackgroundToggledHover: ColorUtils.mix(Appearance.m3colors.m3primary, Appearance.m3colors.m3onSurface, 0.92)
+    colBackgroundToggledActive: ColorUtils.mix(Appearance.m3colors.m3primary, Appearance.m3colors.m3onSurface, 0.85)
     property color colText: toggled ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer1
 
     contentItem: Item {
