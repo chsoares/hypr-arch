@@ -33,10 +33,10 @@ Scope {
         color: Appearance.colors.colOutlineVariant
     }
 
-    component BarCrossSeparator: MaterialSymbol {
-        text: "close"
-        iconSize: Appearance.font.pixelSize.normal
-        fill: 0
+    component BarDotSeparator: Rectangle {
+        implicitWidth: Math.round(Appearance.sizes.baseBarHeight * 0.12)
+        implicitHeight: implicitWidth
+        radius: width / 2
         color: Appearance.colors.colOnLayer1Inactive
         Layout.alignment: Qt.AlignVCenter
     }
@@ -219,7 +219,7 @@ Scope {
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             }
 
-                            BarCrossSeparator {
+                            BarDotSeparator {
                                 visible: leftWidgetSlot.mediaShown || leftWidgetSlot.resourcesShown
                             }
 
@@ -495,7 +495,7 @@ Scope {
                                 Layout.fillHeight: true
                             }
 
-                            BarCrossSeparator {
+                            BarDotSeparator {
                                 visible: !barRoot.simplified && (
                                     PasswordlessSudo.active
                                     || Audio.sourceMuted
