@@ -33,6 +33,14 @@ Scope {
         color: Appearance.colors.colOutlineVariant
     }
 
+    component BarCrossSeparator: MaterialSymbol {
+        text: "close"
+        iconSize: Appearance.font.pixelSize.normal
+        fill: 0
+        color: Appearance.colors.colOnLayer1Inactive
+        Layout.alignment: Qt.AlignVCenter
+    }
+
     Variants { // For each monitor
         model: {
             const screens = Quickshell.screens;
@@ -209,6 +217,10 @@ Scope {
                                 showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
                                 Layout.leftMargin: Appearance.rounding.screenRounding
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            }
+
+                            BarCrossSeparator {
+                                visible: leftWidgetSlot.mediaShown || leftWidgetSlot.resourcesShown
                             }
 
                             Item { // Left widget slot | Media overlays Resources
@@ -481,6 +493,16 @@ Scope {
                                 visible: Config.options.bar.tray.enabled && barRoot.useShortenedForm === 0
                                 Layout.fillWidth: false
                                 Layout.fillHeight: true
+                            }
+
+                            BarCrossSeparator {
+                                visible: !barRoot.simplified && (
+                                    PasswordlessSudo.active
+                                    || Audio.sourceMuted
+                                    || Audio.sinkMuted
+                                    || Updates.hasUpdates
+                                    || VpnIp.tun0IsUp
+                                )
                             }
 
                             Revealer { // Passwordless sudo
