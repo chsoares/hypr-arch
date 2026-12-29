@@ -5,76 +5,22 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 
 Rectangle {
     id: root
     radius: Appearance.rounding.small
     color: "transparent"
 
-    property var packagesList: []
-    property bool isLoading: false
-
-    // YayUpdates apenas para o contador da aba
-    YayUpdates {
-        id: yayUpdates
-    }
-
-    Process {
-        id: packageListProcess
-        command: ["checkupdates"]
-        running: false
-        
-        property string accumulatedOutput: ""
-        
-        stdout: SplitParser {
-            onRead: data => {
-                packageListProcess.accumulatedOutput += data + "\n";
-            }
-        }
-        
-        onExited: (exitCode, exitStatus) => {
-            console.log(`UpdatesList: Process exited with code ${exitCode}`)
-            console.log(`UpdatesList: Raw output: "${packageListProcess.accumulatedOutput}"`)
-            root.isLoading = false
-            if (exitCode === 0) {
-                const output = packageListProcess.accumulatedOutput.trim();
-                console.log(`UpdatesList: Trimmed output: "${output}"`)
-                if (output) {
-                    const lines = output.split('\n').filter(line => line.trim() !== '');
-                    console.log(`UpdatesList: Found ${lines.length} lines:`, lines)
-                    root.packagesList = lines.map(line => {
-                        const parts = line.trim().split(' ');
-                        console.log(`UpdatesList: Parsing line "${line}" -> parts:`, parts)
-                        return {
-                            name: parts[0],
-                            currentVersion: "",
-                            newVersion: parts[1] || ""
-                        };
-                    });
-                    console.log(`UpdatesList: Final packagesList:`, root.packagesList)
-                } else {
-                    console.log("UpdatesList: Empty output, no packages")
-                    root.packagesList = [];
-                }
-            } else {
-                console.log(`UpdatesList: Process failed with code ${exitCode}`)
-                root.packagesList = [];
-            }
-            packageListProcess.accumulatedOutput = "";
-        }
-        
-        onStarted: {
-            root.isLoading = true
-        }
-    }
+    readonly property var packagesList: Updates.packagesList
+    readonly property bool isLoading: Updates.isLoading
 
     function loadPackages() {
-        console.log(`UpdatesList: loadPackages called, process running: ${packageListProcess.running}`)
-        if (!packageListProcess.running) {
-            console.log("UpdatesList: Starting process")
-            packageListProcess.running = true;
-        }
+        Updates.checkUpdates();
+    }
+
+    Component.onCompleted: {
+        if (!Updates.hasChecked && !Updates.isLoading)
+            Updates.checkUpdates();
     }
 
     StyledListView {
@@ -268,11 +214,5 @@ Rectangle {
 
             onClicked: loadPackages()
         }
-    }
-
-    Component.onCompleted: {
-        console.log("UpdatesList: Component completed")
-        // Carrega os pacotes sempre que o componente é criado, independente da aba
-        loadPackages()
     }
 }

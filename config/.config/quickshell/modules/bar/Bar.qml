@@ -3,8 +3,6 @@ import "root:/services"
 import "root:/modules/common/"
 import "root:/modules/common/widgets"
 import "root:/modules/common/functions/color_utils.js" as ColorUtils
-import "root:/modules/common/IpFetcher.qml"
-import "root:/modules/common/YayUpdates.qml"
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -83,14 +81,6 @@ Scope {
             }
             color: "transparent"
 
-            IpFetcher {
-                id: ipFetcher
-            }
-            
-            YayUpdates {
-                id: yayUpdates
-            }
-            
             anchors {
                 top: !Config.options.bar.bottom
                 bottom: Config.options.bar.bottom
@@ -523,7 +513,7 @@ Scope {
                             }
 
                             Revealer { // Package updates
-                                reveal: yayUpdates.hasUpdates
+                                reveal: Updates.hasUpdates
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 RowLayout {
@@ -538,7 +528,7 @@ Scope {
 
                                     StyledText {
                                         Layout.alignment: Qt.AlignVCenter
-                                        text: yayUpdates.updateCount
+                                        text: Updates.updateCount
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         color: Appearance.colors.colOnLayer0
                                     }
@@ -546,7 +536,7 @@ Scope {
                             }
 
                             Revealer { // VPN IP
-                                reveal: ipFetcher.tun0IsUp
+                                reveal: VpnIp.tun0IsUp
                                 Layout.alignment: Qt.AlignVCenter
                                 RowLayout {
                                     spacing: 4
@@ -560,7 +550,7 @@ Scope {
 
                                     StyledText {
                                         Layout.alignment: Qt.AlignVCenter
-                                        text: ipFetcher.ipAddress
+                                        text: VpnIp.ipAddress
                                         font.pixelSize: Appearance.font.pixelSize.normal
                                         color: Appearance.colors.colOnLayer0
                                     }
