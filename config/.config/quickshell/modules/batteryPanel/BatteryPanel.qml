@@ -18,7 +18,6 @@ Scope {
     property bool hasPowerProfiles: false
     property string currentProfile: ""
     property string kernelVersion: ""
-    property bool infoCollapsed: false
     property bool profileCollapsed: false
     property bool systemCollapsed: false
 
@@ -61,6 +60,14 @@ Scope {
         if (Battery.timeToEmpty > 0)
             return `${qsTr("Discharging")} • ${root.formatDuration(Battery.timeToEmpty)} ${qsTr("left")}`;
         return qsTr("Discharging");
+    }
+
+    function batteryTitle(): string {
+        return `${Math.round(Battery.percentage * 100)}%`;
+    }
+
+    function batterySubtitle(): string {
+        return Battery.model.length > 0 ? Battery.model : qsTr("Battery");
     }
 
     function profileLabel(profile: string): string {
@@ -186,102 +193,97 @@ Scope {
                                 color: Appearance.colors.colSubtext
                             }
                         }
-
-                        StyledText {
-                            visible: Battery.available
-                            Layout.alignment: Qt.AlignVCenter
-                            text: `${Math.round(Battery.percentage * 100)}%`
-                            font.family: Appearance.font.family.title
-                            font.pixelSize: Appearance.font.pixelSize.huge
-                            color: (Battery.isLowAndNotCharging && Battery.available)
-                                ? Appearance.m3colors.m3error
-                                : Appearance.colors.colOnLayer0
-                        }
                     }
 
-                    // Battery overview
+                    StyledText {
+                        Layout.fillWidth: true
+                        visible: Battery.mock
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.colors.colSubtext
+                        text: qsTr("Using mock battery data from battery.mock in config.json")
+                    }
+
+                    // Principal battery info
                     PanelCard {
                         visible: Battery.available
+                        fillColor: Appearance.colors.colLayer1
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 12
+                            spacing: 0
 
-                            Rectangle {
+                            StyledText {
                                 Layout.fillWidth: true
-                                implicitHeight: 8
-                                radius: height / 2
-                                color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
-
-                                Rectangle {
-                                    height: parent.height
-                                    width: Math.max(height, parent.width * Math.max(0, Math.min(1, Battery.percentage)))
-                                    radius: height / 2
-                                    color: Appearance.colors.colPrimary
-
-                                    Behavior on width {
-                                        NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
-                                    }
-
-                                    SequentialAnimation on opacity {
-                                        running: Battery.isCharging && root.open
-                                        loops: Animation.Infinite
-                                        alwaysRunToEnd: true
-                                        NumberAnimation { from: 1.0; to: 0.55; duration: 950; easing.type: Easing.InOutSine }
-                                        NumberAnimation { from: 0.55; to: 1.0; duration: 950; easing.type: Easing.InOutSine }
-                                    }
-                                }
-                            }
-
-                            GridLayout {
-                                Layout.fillWidth: true
-                                columns: 2
-                                columnSpacing: 12
-                                rowSpacing: 10
-
-                                StatPair {
-                                    label: Battery.isCharging ? qsTr("Time to full") : qsTr("Time left")
-                                    value: Battery.isCharging
-                                        ? (Battery.timeToFull > 0 ? root.formatDuration(Battery.timeToFull) : "—")
-                                        : (Battery.timeToEmpty > 0 ? root.formatDuration(Battery.timeToEmpty) : "—")
-                                }
-                                StatPair {
-                                    label: qsTr("Charge rate")
-                                    value: Battery.chargeRate > 0 ? `${Battery.chargeRate.toFixed(1)} W` : "—"
-                                }
-                                StatPair {
-                                    visible: Battery.healthSupported
-                                    label: qsTr("Battery health")
-                                    value: `${Math.round(Battery.healthPercentage * 100)}%`
-                                }
-                                StatPair {
-                                    visible: Battery.energyCapacity > 0
-                                    label: qsTr("Energy")
-                                    value: Battery.energyCapacity > 0
-                                        ? `${Battery.energy.toFixed(1)} / ${Battery.energyCapacity.toFixed(1)} Wh`
-                                        : "—"
-                                }
-                                StatPair {
-                                    visible: Battery.model.length > 0
-                                    Layout.columnSpan: 2
-                                    label: qsTr("Model")
-                                    value: Battery.model
-                                }
-                                StatPair {
-                                    visible: root.currentProfile.length > 0
-                                    Layout.columnSpan: 2
-                                    label: qsTr("Power profile")
-                                    value: root.profileLabel(root.currentProfile)
-                                }
+                                text: root.batteryTitle()
+                                font.pixelSize: Appearance.font.pixelSize.larger
+                                color: Battery.isLowAndNotCharging
+                                    ? Appearance.m3colors.m3error
+                                    : Appearance.colors.colOnLayer1
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
-                                visible: Battery.mock
-                                wrapMode: Text.Wrap
+                                elide: Text.ElideRight
+                                text: root.batterySubtitle()
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
-                                text: qsTr("Using mock battery data from battery.mock in config.json")
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 6
+                            radius: height / 2
+                            color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
+
+                            Rectangle {
+                                height: parent.height
+                                width: Math.max(height, parent.width * Math.max(0, Math.min(1, Battery.percentage)))
+                                radius: height / 2
+                                color: Appearance.colors.colPrimary
+
+                                Behavior on width {
+                                    NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+                                }
+
+                                SequentialAnimation on opacity {
+                                    running: Battery.isCharging && root.open
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                    NumberAnimation { from: 1.0; to: 0.55; duration: 950; easing.type: Easing.InOutSine }
+                                    NumberAnimation { from: 0.55; to: 1.0; duration: 950; easing.type: Easing.InOutSine }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            StatRow {
+                                iconName: "timer"
+                                value: Battery.isCharging
+                                    ? (Battery.timeToFull > 0 ? root.formatDuration(Battery.timeToFull) : "—")
+                                    : (Battery.timeToEmpty > 0 ? root.formatDuration(Battery.timeToEmpty) : "—")
+                            }
+                            StatRow {
+                                iconName: "bolt"
+                                value: Battery.chargeRate > 0 ? `${Battery.chargeRate.toFixed(1)} W` : "—"
+                            }
+                            StatRow {
+                                visible: Battery.healthSupported
+                                iconName: "favorite"
+                                value: `${Math.round(Battery.healthPercentage * 100)}%`
+                            }
+                            StatRow {
+                                visible: Battery.energyCapacity > 0
+                                iconName: "battery_charging_full"
+                                value: Battery.energyCapacity > 0
+                                    ? `${Battery.energy.toFixed(1)} / ${Battery.energyCapacity.toFixed(1)} Wh`
+                                    : "—"
                             }
                         }
                     }
@@ -289,6 +291,7 @@ Scope {
                     // Battery unavailable
                     PanelCard {
                         visible: !Battery.available
+                        fillColor: Appearance.colors.colLayer1
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -364,26 +367,28 @@ Scope {
         }
     }
 
-    component StatPair: ColumnLayout {
-        id: pair
-        property string label: ""
+    component StatRow: RowLayout {
+        id: stat
+        property string iconName: ""
         property string value: ""
+        property color valueColor: Appearance.colors.colOnLayer1
 
         Layout.fillWidth: true
-        spacing: 2
+        spacing: 8
 
-        StyledText {
-            Layout.fillWidth: true
-            text: pair.label
-            font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colSubtext
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            text: stat.iconName
+            iconSize: Appearance.font.pixelSize.large
+            color: Appearance.colors.colOnLayer1
         }
+
         StyledText {
             Layout.fillWidth: true
             elide: Text.ElideRight
-            text: pair.value
+            text: stat.value.length > 0 ? stat.value : "—"
             font.pixelSize: Appearance.font.pixelSize.normal
-            color: Appearance.colors.colOnLayer2
+            color: stat.valueColor
         }
     }
 

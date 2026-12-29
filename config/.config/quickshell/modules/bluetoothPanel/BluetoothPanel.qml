@@ -12,7 +12,6 @@ Scope {
     id: root
 
     readonly property bool open: GlobalStates.activeRightSidebar === "bluetooth"
-    property bool connectedCollapsed: false
     property bool pairedCollapsed: false
     property bool availableCollapsed: false
     property var pendingActions: ({})
@@ -51,6 +50,32 @@ Scope {
 
     function isPaired(device): bool {
         return !!(device && (device.paired || device.bonded || device.trusted));
+    }
+
+    function deviceTypeLabel(device): string {
+        const symbol = root.deviceIcon(device?.icon ?? "", root.deviceLabel(device));
+        if (symbol === "headphones") return qsTr("Headphones");
+        if (symbol === "speaker") return qsTr("Speaker");
+        if (symbol === "smartphone") return qsTr("Phone");
+        if (symbol === "mouse") return qsTr("Mouse");
+        if (symbol === "keyboard") return qsTr("Keyboard");
+        if (symbol === "sports_esports") return qsTr("Controller");
+        if (symbol === "computer") return qsTr("Computer");
+        if (symbol === "print") return qsTr("Printer");
+        if (symbol === "watch") return qsTr("Watch");
+        return qsTr("Bluetooth device");
+    }
+
+    function connectedSubtitle(device): string {
+        if (!device)
+            return "";
+        const pending = root.pendingFor(device);
+        if (pending.length > 0)
+            return root.deviceStatus(device);
+        let text = root.deviceTypeLabel(device);
+        if (device.batteryAvailable)
+            text += ` • ${Math.round(device.battery * 100)}%`;
+        return text;
     }
 
     function pendingFor(device): string {
@@ -141,14 +166,10 @@ Scope {
             return qsTr("No adapter found");
         if (!BluetoothStatus.bluetoothEnabled)
             return qsTr("Bluetooth is off");
-        if (BluetoothStatus.activeDeviceCount > 0) {
-            const name = BluetoothStatus.bluetoothDeviceName || qsTr("Connected device");
-            return BluetoothStatus.activeDeviceCount > 1
-                ? `${qsTr("Connected to")} ${name} +${BluetoothStatus.activeDeviceCount - 1}`
-                : `${qsTr("Connected to")} ${name}`;
-        }
+        if (BluetoothStatus.activeDeviceCount > 0)
+            return qsTr("Connected");
         if (BluetoothStatus.discovering)
-            return qsTr("Scanning for devices...");
+            return qsTr("Scanning...");
         return qsTr("Ready to pair");
     }
 
@@ -260,11 +281,58 @@ Scope {
                             }
                         }
 
-                        StyledSwitch {
+                        RowLayout {
                             visible: BluetoothStatus.available
                             Layout.alignment: Qt.AlignVCenter
-                            checked: BluetoothStatus.bluetoothEnabled
-                            onClicked: BluetoothStatus.toggle()
+                            spacing: 6
+
+                            RippleButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: 34
+                                implicitHeight: 34
+                                buttonRadius: Appearance.rounding.full
+                                enabled: BluetoothStatus.bluetoothEnabled
+                                opacity: enabled ? 1 : 0.45
+                                onClicked: {
+                                    BluetoothStatus.stopScan();
+                                    BluetoothStatus.startScan();
+                                }
+
+                                contentItem: MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    text: "refresh"
+                                    iconSize: Appearance.font.pixelSize.larger
+                                    color: Appearance.colors.colOnLayer0
+                                }
+
+                                StyledToolTip {
+                                    content: qsTr("Scan for devices")
+                                }
+                            }
+
+                            Item {
+                                Layout.alignment: Qt.AlignVCenter
+                                implicitWidth: bluetoothSwitch.implicitWidth
+                                implicitHeight: bluetoothSwitch.implicitHeight
+
+                                HoverHandler {
+                                    id: bluetoothHover
+                                }
+
+                                StyledSwitch {
+                                    id: bluetoothSwitch
+                                    anchors.centerIn: parent
+                                    checked: BluetoothStatus.bluetoothEnabled
+                                    onClicked: BluetoothStatus.toggle()
+                                }
+
+                                StyledToolTip {
+                                    content: BluetoothStatus.bluetoothEnabled
+                                        ? qsTr("Turn Bluetooth off")
+                                        : qsTr("Turn Bluetooth on")
+                                    extraVisibleCondition: bluetoothHover.hovered
+                                }
+                            }
                         }
                     }
 
@@ -279,19 +347,36 @@ Scope {
                         text: qsTr("Using mock Bluetooth data from bluetooth.mock in config.json")
                     }
 
-                    // Connected devices
-                    CollapsibleSectionCard {
-                        visible: BluetoothStatus.bluetoothEnabled && BluetoothStatus.connectedDevices.length > 0
-                        title: `${qsTr("Connected")} (${BluetoothStatus.connectedDevices.length})`
-                        iconName: "link"
-                        collapsed: root.connectedCollapsed
-                        contentSpacing: 2
-                        onToggleRequested: root.connectedCollapsed = !root.connectedCollapsed
+                    // Principal connected device info
+                    PanelCard {
+                        visible: BluetoothStatus.bluetoothEnabled
+                        fillColor: Appearance.colors.colLayer1
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            visible: BluetoothStatus.connectedDevices.length === 0
+                            spacing: 0
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: qsTr("No device connected")
+                                font.pixelSize: Appearance.font.pixelSize.larger
+                                color: Appearance.colors.colOnLayer1
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: qsTr("Connect a paired device or scan for nearby devices")
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.colors.colSubtext
+                            }
+                        }
 
                         Repeater {
                             model: BluetoothStatus.connectedDevices
 
-                            DeviceRow {
+                            ConnectedDevice {
                                 required property var modelData
                                 device: modelData
                                 Layout.fillWidth: true
@@ -330,40 +415,14 @@ Scope {
                         contentSpacing: 2
                         onToggleRequested: root.availableCollapsed = !root.availableCollapsed
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Layout.bottomMargin: 4
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                text: BluetoothStatus.discovering
-                                    ? qsTr("Scanning for devices...")
-                                    : (BluetoothStatus.discoveredDevices.length > 0 ? qsTr("Nearby devices") : qsTr("Scan to find nearby devices"))
-                            }
-
-                            PillButton {
-                                iconName: "refresh"
-                                label: BluetoothStatus.discovering ? qsTr("Scanning...") : qsTr("Scan")
-                                active: BluetoothStatus.discovering
-                                enabled: !BluetoothStatus.discovering
-                                onClicked: {
-                                    BluetoothStatus.stopScan();
-                                    BluetoothStatus.startScan();
-                                }
-                            }
-                        }
-
                         StyledText {
                             Layout.fillWidth: true
-                            visible: BluetoothStatus.discoveredDevices.length === 0 && !BluetoothStatus.discovering
-                            Layout.topMargin: 4
-                            Layout.bottomMargin: 4
+                            visible: BluetoothStatus.discovering || BluetoothStatus.discoveredDevices.length === 0
+                            Layout.topMargin: 2
+                            Layout.bottomMargin: 2
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: Appearance.colors.colSubtext
-                            text: qsTr("No devices found.")
+                            text: BluetoothStatus.discovering ? qsTr("Scanning...") : qsTr("No devices found.")
                         }
 
                         Repeater {
@@ -380,6 +439,7 @@ Scope {
                     // Empty states
                     PanelCard {
                         visible: !BluetoothStatus.bluetoothEnabled && BluetoothStatus.available
+                        fillColor: Appearance.colors.colLayer1
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -406,6 +466,7 @@ Scope {
 
                     PanelCard {
                         visible: !BluetoothStatus.available
+                        fillColor: Appearance.colors.colLayer1
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -434,33 +495,86 @@ Scope {
         }
     }
 
-    component PillButton: RippleButton {
-        id: button
-        property string iconName: ""
-        property string label: ""
-        property bool active: false
+    component ConnectedDevice: RowLayout {
+        id: row
+        required property var device
+        readonly property string pending: root.pendingFor(device)
+        readonly property bool busy: pending.length > 0 || !!device?.pairing
+        readonly property bool hovered: rowHover.hovered
 
-        implicitHeight: 32
-        implicitWidth: row.implicitWidth + 24
-        buttonRadius: Appearance.rounding.full
-        opacity: enabled ? 1 : 0.55
-        colBackground: active ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer1
-        colBackgroundHover: active ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colLayer1Hover
-        colRipple: active ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colLayer1Active
+        Layout.fillWidth: true
+        spacing: 8
 
-        contentItem: RowLayout {
-            id: row
-            spacing: 6
-            MaterialSymbol {
-                visible: button.iconName.length > 0
-                text: button.iconName
-                iconSize: Appearance.font.pixelSize.normal
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-            }
+        HoverHandler {
+            id: rowHover
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+
             StyledText {
-                text: button.label
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                text: root.deviceLabel(row.device)
+                font.pixelSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colOnLayer1
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                text: root.connectedSubtitle(row.device)
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: button.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
+                color: Appearance.colors.colSubtext
+            }
+        }
+
+        RippleButton {
+            Layout.alignment: Qt.AlignVCenter
+            visible: row.hovered && !row.busy
+            implicitWidth: 28
+            implicitHeight: 28
+            buttonRadius: Appearance.rounding.full
+            onClicked: root.runAction(row.device, "forget")
+
+            contentItem: MaterialSymbol {
+                anchors.centerIn: parent
+                text: "delete_outline"
+                iconSize: Appearance.font.pixelSize.normal
+                color: Appearance.colors.colSubtext
+            }
+        }
+
+        RippleButton {
+            id: connectedActionButton
+            Layout.alignment: Qt.AlignVCenter
+            implicitHeight: 30
+            implicitWidth: connectedActionText.implicitWidth + 20
+            buttonRadius: Appearance.rounding.full
+            enabled: !row.busy || row.pairing
+            opacity: enabled ? 1 : 0.6
+            colBackground: "transparent"
+            colBackgroundHover: Appearance.colors.colLayer1Hover
+            colRipple: Appearance.colors.colLayer1Active
+            onClicked: {
+                if (row.pairing)
+                    root.cancelPair(row.device);
+                else if (row.device?.connected)
+                    root.runAction(row.device, "disconnect");
+                else if (root.isPaired(row.device))
+                    root.runAction(row.device, "connect");
+                else
+                    root.runAction(row.device, "pair");
+            }
+
+            contentItem: StyledText {
+                id: connectedActionText
+                text: root.actionLabel(row.device)
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: Appearance.colors.colPrimary
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
         }
     }
