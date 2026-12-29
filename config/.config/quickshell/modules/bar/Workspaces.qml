@@ -14,6 +14,7 @@ import Quickshell.Widgets
 import Qt5Compat.GraphicalEffects
 
 Item {
+    id: root
     required property var bar
     property bool borderless: Config.options.bar.borderless
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(bar.screen)
@@ -23,6 +24,7 @@ Item {
     property list<bool> workspaceOccupied: []
     property int widgetPadding: 4
     property int workspaceButtonWidth: 26
+    property real workspaceRadius: workspaceButtonWidth / 3
     property int workspaceMinWidth: 26
     property int workspaceMaxWidth: 80
     property real workspaceIconSize: workspaceButtonWidth * 0.69
@@ -109,11 +111,11 @@ Item {
                 
                 implicitWidth: calculatedWidth
                 implicitHeight: workspaceButtonWidth
-                radius: Appearance.rounding.full
+                radius: root.workspaceRadius
                 property var leftOccupied: (workspaceOccupied[index-1] && !(!activeWindow?.activated && monitor.activeWorkspace?.id === index))
                 property var rightOccupied: (workspaceOccupied[index+1] && !(!activeWindow?.activated && monitor.activeWorkspace?.id === index+2))
-                property var radiusLeft: leftOccupied ? 0 : Appearance.rounding.full
-                property var radiusRight: rightOccupied ? 0 : Appearance.rounding.full
+                property var radiusLeft: leftOccupied ? 0 : root.workspaceRadius
+                property var radiusRight: rightOccupied ? 0 : root.workspaceRadius
                 
                 Behavior on calculatedWidth {
                     animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -150,7 +152,7 @@ Item {
         // Make active ws indicator, which has a brighter color, smaller to look like it is of the same size as ws occupied highlight
         property real activeWorkspaceMargin: 2
         implicitHeight: workspaceButtonWidth - activeWorkspaceMargin * 2
-        radius: Appearance.rounding.full
+        radius: Math.min(implicitWidth, implicitHeight) / 3
         color: Appearance.colors.colPrimary
         anchors.verticalCenter: parent.verticalCenter
 

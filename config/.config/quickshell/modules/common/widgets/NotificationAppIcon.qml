@@ -103,7 +103,7 @@ Rectangle { // App icon
 
     implicitWidth: size
     implicitHeight: size
-    radius: Appearance.rounding.full
+    radius: size / 3
     color: Appearance.colors.colSecondaryContainer
     Loader {
         id: materialSymbolLoader
@@ -167,7 +167,7 @@ Rectangle { // App icon
                     maskSource: Rectangle {
                         width: notifImage.size
                         height: notifImage.size
-                        radius: Appearance.rounding.full
+                        radius: notifImage.size / 3
                     }
                 }
             }

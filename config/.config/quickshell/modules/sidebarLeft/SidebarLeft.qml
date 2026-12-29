@@ -67,7 +67,7 @@ Scope {
                 Rectangle {
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
-                    radius: Appearance.rounding.full
+                    radius: 16
                     color: Appearance.colors.colSecondaryContainer
 
                     MaterialSymbol {
