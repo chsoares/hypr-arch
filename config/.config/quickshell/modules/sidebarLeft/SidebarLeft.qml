@@ -3,7 +3,6 @@ import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/sidebar"
-import "root:/modules/sidebarRight/calendar"
 import "root:/modules/sidebarRight/todo"
 import QtQuick
 import QtQuick.Controls
@@ -118,16 +117,7 @@ Scope {
 
                     // Calendar
                     SidebarCard {
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: calendarWidget.implicitHeight
-
-                            CalendarWidget {
-                                id: calendarWidget
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                height: implicitHeight
-                            }
-                        }
+                        CalendarPanel {}
                     }
 
                     // To Do
