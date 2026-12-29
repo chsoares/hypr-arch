@@ -61,8 +61,7 @@
             "alwaysShowCpu": false,
             "alwaysShowSwap": true
         },
-        "screenList": [
-        ],
+        "screenList": [],
         "showBackground": true,
         "topLeftIcon": "spark",
         "tray": {
@@ -107,8 +106,7 @@
         "height": 60,
         "hoverRegionHeight": 3,
         "hoverToReveal": false,
-        "ignoredAppRegexes": [
-        ],
+        "ignoredAppRegexes": [],
         "monochromeIcons": true,
         "pinnedApps": [
             "org.kde.dolphin",
@@ -162,7 +160,7 @@
         "webcamDisabled": true
     },
     "resources": {
-        "updateInterval": 100
+        "updateInterval": 3
     },
     "screenshotTool": {
         "showContentRegions": true
