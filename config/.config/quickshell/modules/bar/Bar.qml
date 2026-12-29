@@ -207,7 +207,7 @@ Scope {
                             spacing: 10
 
                             RippleButton { // Clickable ClockWidget with toggled highlight
-                                Layout.leftMargin: Appearance.rounding.screenRounding
+                                Layout.leftMargin: Appearance.rounding.screenRounding - 2
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 implicitWidth: barClockWidget.implicitWidth + leftPadding + rightPadding
                                 implicitHeight: Math.max(30, barClockWidget.implicitHeight)
@@ -450,7 +450,7 @@ Scope {
                             layoutDirection: Qt.RightToLeft
                     
                             BarPanelButton { // Main sidebar
-                                Layout.rightMargin: Appearance.rounding.screenRounding
+                                Layout.rightMargin: Appearance.rounding.screenRounding + 2
                                 iconSource: SystemInfo.distroIcon
                                 toggled: GlobalStates.activeRightSidebar === "main"
                                 onClicked: {
