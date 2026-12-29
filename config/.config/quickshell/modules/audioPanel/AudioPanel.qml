@@ -321,15 +321,16 @@ Scope {
                                 spacing: 8
 
                                 RippleButton {
-                                    Layout.preferredWidth: 28
-                                    Layout.preferredHeight: 28
+                                    Layout.preferredWidth: 32
+                                    Layout.preferredHeight: 32
+                                    Layout.alignment: Qt.AlignVCenter
                                     buttonRadius: Appearance.rounding.full
                                     onClicked: root.toggleOutputMute()
 
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.outputMuted ? "volume_off" : "volume_up"
-                                        iconSize: Appearance.font.pixelSize.larger
+                                        iconSize: Appearance.font.pixelSize.huge
                                         color: root.outputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
@@ -400,15 +401,16 @@ Scope {
                                 spacing: 8
 
                                 RippleButton {
-                                    Layout.preferredWidth: 28
-                                    Layout.preferredHeight: 28
+                                    Layout.preferredWidth: 32
+                                    Layout.preferredHeight: 32
+                                    Layout.alignment: Qt.AlignVCenter
                                     buttonRadius: Appearance.rounding.full
                                     onClicked: root.toggleInputMute()
 
                                     contentItem: MaterialSymbol {
                                         anchors.centerIn: parent
                                         text: root.inputMuted ? "mic_off" : "mic"
-                                        iconSize: Appearance.font.pixelSize.larger
+                                        iconSize: Appearance.font.pixelSize.huge
                                         color: root.inputMuted ? Appearance.colors.colOnLayer1Inactive : Appearance.colors.colOnLayer1
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
