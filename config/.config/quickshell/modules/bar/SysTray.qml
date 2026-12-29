@@ -6,7 +6,10 @@ import Quickshell
 import Quickshell.Services.SystemTray
 
 /**
- * System tray drawer: a chevron that reveals the tray icons on hover.
+ * System tray drawer, modeled after Omarchy's tray: a chevron at the outer
+ * edge that slides along with the drawer on hover, revealing the tray icons
+ * between itself and the rest of the bar. The drawer stays open while one of
+ * its context menus is visible.
  */
 Item {
     id: root
@@ -15,57 +18,81 @@ Item {
 
     readonly property int itemCount: SystemTray.items?.values?.length ?? 0
     readonly property real chevronWidth: 18
-    readonly property real itemsWidth: trayRow.implicitWidth > 0 ? trayRow.implicitWidth + 10 : 0
-    property bool expanded: false
-    property real revealProgress: expanded ? 1 : 0
+    readonly property real contentGap: 8
+    readonly property real itemsWidth: trayRow.implicitWidth
+    readonly property bool menuOpen: activeMenuItem !== null
+
+    property var activeMenuItem: null
+    property bool hovered: false
+    property real revealProgress: (hovered || menuOpen) ? 1 : 0
+
+    function reportMenu(item, open) {
+        if (open) {
+            root.activeMenuItem = item;
+        } else if (root.activeMenuItem === item) {
+            root.activeMenuItem = null;
+        }
+    }
 
     visible: itemCount > 0
     Layout.fillHeight: true
     Layout.fillWidth: false
-    implicitWidth: chevronWidth + itemsWidth * revealProgress
+    implicitWidth: chevronWidth + (contentGap + itemsWidth) * revealProgress
     implicitHeight: Appearance.sizes.baseBarHeight
     clip: true
 
     Behavior on revealProgress {
         NumberAnimation {
-            duration: Appearance.animation.elementMoveFast.duration
-            easing.type: Appearance.animation.elementMoveFast.type
-            easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
+            duration: (root.hovered || root.menuOpen) ? 200 : 135
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: (root.hovered || root.menuOpen)
+                ? Appearance.animationCurves.emphasizedDecel
+                : Appearance.animationCurves.emphasizedAccel
         }
     }
 
     HoverHandler {
         id: hoverHandler
-        onHoveredChanged: root.expanded = hovered
+        onHoveredChanged: root.hovered = hovered
     }
 
     RowLayout {
-        id: trayRow
-        anchors.right: chevron.left
-        anchors.rightMargin: 8
+        id: contentRow
+        anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        height: parent.height
-        spacing: 12
+        height: root.height
+        spacing: 0
 
-        Repeater {
-            model: SystemTray.items
+        Item {
+            Layout.preferredWidth: root.chevronWidth
+            Layout.fillHeight: true
 
-            SysTrayItem {
-                required property SystemTrayItem modelData
-                item: modelData
-                bar: root.bar
-                Layout.fillHeight: true
-                Layout.alignment: Qt.AlignVCenter
+            MaterialSymbol {
+                anchors.centerIn: parent
+                text: "chevron_left"
+                iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colOnLayer0
             }
         }
-    }
 
-    MaterialSymbol {
-        id: chevron
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        text: "chevron_left"
-        iconSize: Appearance.font.pixelSize.larger
-        color: Appearance.colors.colOnLayer0
+        RowLayout {
+            id: trayRow
+            Layout.leftMargin: root.contentGap
+            Layout.fillHeight: true
+            spacing: 12
+
+            Repeater {
+                model: SystemTray.items
+
+                SysTrayItem {
+                    required property SystemTrayItem modelData
+                    item: modelData
+                    bar: root.bar
+                    tray: root
+                    Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignVCenter
+                }
+            }
+        }
     }
 }

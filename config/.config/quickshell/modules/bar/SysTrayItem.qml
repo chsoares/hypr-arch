@@ -11,20 +11,37 @@ MouseArea {
     id: root
 
     required property var bar
+    required property var tray
     required property SystemTrayItem item
-    property bool targetMenuOpen: false
     property int trayItemWidth: Appearance.font.pixelSize.larger
 
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     Layout.fillHeight: true
     implicitWidth: trayItemWidth
+
+    function openMenu() {
+        if (!item || !item.hasMenu)
+            return;
+        menu.open();
+    }
+
+    onPressed: (event) => {
+        if (event.button === Qt.RightButton) {
+            openMenu();
+            event.accepted = true;
+        }
+    }
+
     onClicked: (event) => {
         switch (event.button) {
         case Qt.LeftButton:
-            item.activate();
+            if (item.onlyMenu)
+                openMenu();
+            else
+                item.activate();
             break;
-        case Qt.RightButton:
-            if (item.hasMenu) menu.open();
+        case Qt.MiddleButton:
+            item.secondaryActivate();
             break;
         }
         event.accepted = true;
@@ -34,11 +51,9 @@ MouseArea {
         id: menu
 
         menu: root.item.menu
-        anchor.window: bar
-        anchor.rect.x: root.x + bar.width
-        anchor.rect.y: root.y
-        anchor.rect.height: root.height
+        anchor.item: root
         anchor.edges: Edges.Bottom
+        onVisibleChanged: root.tray.reportMenu(root, visible)
     }
 
     IconImage {
