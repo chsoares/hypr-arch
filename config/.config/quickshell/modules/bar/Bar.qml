@@ -369,7 +369,6 @@ Scope {
                             BarPanelButton { // Audio
                                 iconName: "volume_mute"
                                 iconSize: 25
-                                iconFill: 1
                                 toggled: GlobalStates.activeRightSidebar === "audio"
                                 onClicked: GlobalStates.toggleRightSidebar("audio")
                                 altAction: () => Audio.toggleAllMuted()
@@ -424,6 +423,7 @@ Scope {
                                         Layout.alignment: Qt.AlignVCenter
                                         text: PasswordlessSudo.iconName
                                         iconSize: Appearance.font.pixelSize.larger
+                                        fill: 0
                                         color: PasswordlessSudo.rebootActive
                                             ? Appearance.m3colors.m3error
                                             : Appearance.m3colors.m3tertiary
@@ -444,8 +444,10 @@ Scope {
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
+                                    Layout.alignment: Qt.AlignVCenter
                                     text: "mic_off"
                                     iconSize: Appearance.font.pixelSize.larger
+                                    fill: 0
                                     color: Appearance.colors.colOnLayer0
                                 }
                             }
@@ -455,8 +457,10 @@ Scope {
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
+                                    Layout.alignment: Qt.AlignVCenter
                                     text: "volume_off"
                                     iconSize: Appearance.font.pixelSize.larger
+                                    fill: 0
                                     color: Appearance.colors.colOnLayer0
                                 }
                             }
@@ -472,6 +476,7 @@ Scope {
                                         Layout.alignment: Qt.AlignVCenter
                                         text: "package_2"
                                         iconSize: Appearance.font.pixelSize.larger
+                                        fill: 0
                                         color: Appearance.colors.colOnLayer0
                                     }
 
@@ -494,6 +499,7 @@ Scope {
                                         Layout.alignment: Qt.AlignVCenter
                                         text: "vpn_lock"
                                         iconSize: Appearance.font.pixelSize.larger
+                                        fill: 0
                                         color: Appearance.colors.colOnLayer0
                                     }
 

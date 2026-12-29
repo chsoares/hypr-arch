@@ -11,7 +11,7 @@ RippleButton {
     property string iconName: ""
     property string iconSource: ""
     property real iconSize: Appearance.font.pixelSize.larger
-    property real iconFill: 0
+    property real iconFill: 1
 
     Layout.alignment: Qt.AlignVCenter
     Layout.fillWidth: false
@@ -43,8 +43,8 @@ RippleButton {
             id: customIcon
             anchors.centerIn: parent
             visible: root.iconSource.length > 0
-            width: 19
-            height: 19
+            width: root.iconSize
+            height: root.iconSize
             source: root.iconSource
         }
 

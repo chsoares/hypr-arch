@@ -62,7 +62,7 @@ Item {
 
             MaterialSymbol {
                 anchors.centerIn: parent
-                fill: 1
+                fill: 0
                 text: "music_note"
                 iconSize: Appearance.font.pixelSize.normal
                 color: Appearance.m3colors.m3onSecondaryContainer
@@ -87,6 +87,7 @@ Item {
                     text: root.displayText
                     wrapMode: Text.NoWrap
                     elide: Text.ElideNone
+                    font.pixelSize: Appearance.font.pixelSize.normal
                     color: Appearance.colors.colOnLayer1
                 }
 
@@ -95,6 +96,7 @@ Item {
                     text: root.displayText
                     wrapMode: Text.NoWrap
                     elide: Text.ElideNone
+                    font.pixelSize: Appearance.font.pixelSize.normal
                     color: Appearance.colors.colOnLayer1
                 }
             }
