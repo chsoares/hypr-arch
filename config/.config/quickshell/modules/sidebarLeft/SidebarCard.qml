@@ -13,7 +13,7 @@ Rectangle {
     property string iconName: ""
     property string trailingText: ""
     property real padding: 12
-    property real contentSpacing: 10
+    property real contentSpacing: 8
     default property alias content: bodyColumn.data
 
     Layout.fillWidth: true

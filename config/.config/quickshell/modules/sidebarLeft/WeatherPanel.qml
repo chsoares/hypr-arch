@@ -6,170 +6,141 @@ import QtQuick.Layouts
 
 ColumnLayout {
     id: root
-
     Layout.fillWidth: true
-    spacing: 10
+    spacing: 8
 
-    component StatLabel: StyledText {
-        Layout.fillWidth: true
-        elide: Text.ElideRight
-        font.pixelSize: Appearance.font.pixelSize.smaller
-        font.letterSpacing: 1
-        color: Appearance.colors.colSubtext
-    }
-
-    component StatValue: StyledText {
-        Layout.fillWidth: true
-        elide: Text.ElideRight
-        font.pixelSize: Appearance.font.pixelSize.normal
-        color: Appearance.colors.colOnLayer1
-    }
-
-    component StatCell: ColumnLayout {
-        property string label: ""
-        property string value: ""
-
-        Layout.fillWidth: true
-        spacing: 2
-
-        StatLabel {
-            text: label.toUpperCase()
-        }
-        StatValue {
-            text: value
-        }
-    }
-
-    component FooterStat: ColumnLayout {
+    component WeatherMetric: RowLayout {
         property string iconName: ""
-        property string label: ""
         property string value: ""
 
-        Layout.fillWidth: true
-        spacing: 2
+        spacing: 4
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 4
-
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                text: iconName
-                iconSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colSubtext
-            }
-            StatLabel {
-                Layout.alignment: Qt.AlignVCenter
-                text: label.toUpperCase()
-            }
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            text: iconName
+            iconSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
         }
-        StatValue {
+
+        StyledText {
+            Layout.alignment: Qt.AlignVCenter
             text: value
+            font.pixelSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colOnLayer1
         }
     }
 
     function dayLabel(dateString, index) {
         const date = new Date(`${dateString}T12:00:00`);
-        if (isNaN(date.getTime()))
-            return index === 0 ? qsTr("Today") : `D${index + 1}`;
-        const today = new Date();
-        const isToday = date.getFullYear() === today.getFullYear()
-            && date.getMonth() === today.getMonth()
-            && date.getDate() === today.getDate();
-        if (isToday)
-            return qsTr("Today");
-        return Qt.locale().dayName(date.getDay(), Locale.ShortFormat).toUpperCase();
+        if (!isNaN(date.getTime())) {
+            const today = new Date();
+            const isToday = date.getFullYear() === today.getFullYear()
+                && date.getMonth() === today.getMonth()
+                && date.getDate() === today.getDate();
+            if (isToday)
+                return qsTr("Today");
+            return Qt.locale().dayName(date.getDay(), Locale.ShortFormat);
+        }
+        return index === 0 ? qsTr("Today") : `D${index + 1}`;
     }
 
-    // Current conditions: large icon + temperature on the left, location and
-    // stacked stats on the right.
     RowLayout {
-        id: heroRow
-        Layout.fillWidth: true
-        spacing: 16
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 6
 
-        RowLayout {
+        MaterialSymbol {
             Layout.alignment: Qt.AlignVCenter
-            spacing: 8
-
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                text: Weather.getWeatherIcon(Weather.data.condition)
-                iconSize: Appearance.font.pixelSize.huge * 2
-                color: Appearance.colors.colPrimary
-            }
-
-            StyledText {
-                Layout.alignment: Qt.AlignVCenter
-                text: Weather.data.temp
-                font.pixelSize: Appearance.font.pixelSize.huge * 2
-                color: Appearance.colors.colOnLayer1
-            }
+            text: "location_on"
+            iconSize: Appearance.font.pixelSize.normal
+            color: Appearance.colors.colSubtext
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
+        StyledText {
             Layout.alignment: Qt.AlignVCenter
-            spacing: 4
+            text: Weather.data.city
+            font.pixelSize: Appearance.font.pixelSize.normal
+            color: Appearance.colors.colSubtext
+        }
+    }
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 4
+    RowLayout {
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 15
 
-                MaterialSymbol {
-                    Layout.alignment: Qt.AlignVCenter
-                    text: "location_on"
-                    iconSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colSubtext
-                }
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            text: Weather.getWeatherIcon(Weather.data.condition)
+            iconSize: Appearance.font.pixelSize.huge * 2
+            color: Appearance.colors.colPrimary
+        }
 
-                StyledText {
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    text: Weather.data.city.toUpperCase()
-                    font.pixelSize: Appearance.font.pixelSize.smaller
-                    font.letterSpacing: 1
-                    color: Appearance.colors.colSubtext
-                }
-            }
+        StyledText {
+            Layout.alignment: Qt.AlignVCenter
+            text: Weather.data.temp
+            font.pixelSize: Appearance.font.pixelSize.huge * 2
+            color: Appearance.colors.colOnLayer1
+        }
+    }
 
-            StyledText {
-                Layout.fillWidth: true
-                visible: text.length > 0
-                elide: Text.ElideRight
-                text: Weather.data.description
-                font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colSubtext
-            }
+    RowLayout {
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 15
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12
+        WeatherMetric {
+            iconName: "humidity_low"
+            value: Weather.data.humidity
+        }
+        WeatherMetric {
+            iconName: "air"
+            value: Weather.data.windSpeed
+        }
+        WeatherMetric {
+            iconName: "rainy"
+            value: Weather.data.precipitation
+        }
+    }
 
-                StatCell {
-                    label: qsTr("Feels")
-                    value: Weather.data.feelsLike
-                }
-                StatCell {
-                    label: qsTr("Wind")
-                    value: Weather.data.windSpeed
-                }
-                StatCell {
-                    label: qsTr("Humidity")
-                    value: Weather.data.humidity
-                }
-            }
+    RowLayout {
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 25
+
+        WeatherMetric {
+            iconName: "wb_twilight"
+            value: Weather.data.sunrise
+        }
+        WeatherMetric {
+            iconName: "bedtime"
+            value: Weather.data.sunset
+        }
+    }
+
+    RowLayout {
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 6
+
+        MaterialSymbol {
+            Layout.alignment: Qt.AlignVCenter
+            text: Weather.getMoonPhase().icon
+            iconSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
+        }
+
+        StyledText {
+            Layout.alignment: Qt.AlignVCenter
+            text: Weather.getMoonPhase().name
+            font.pixelSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colOnLayer1
         }
     }
 
     Rectangle {
         Layout.fillWidth: true
+        visible: Weather.forecast.length > 0
         implicitHeight: 1
         color: Appearance.colors.colOutlineVariant
-        opacity: 0.55
+        opacity: 0.4
     }
 
-    // Daily forecast strip.
     RowLayout {
         Layout.fillWidth: true
         spacing: 0
@@ -184,15 +155,14 @@ ColumnLayout {
                 required property int index
 
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 3
 
                 StyledText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: root.dayLabel(forecastDay.modelData.date, forecastDay.index).toUpperCase()
-                    font.pixelSize: Appearance.font.pixelSize.smaller
-                    font.letterSpacing: 1
+                    text: root.dayLabel(forecastDay.modelData.date, forecastDay.index)
+                    font.pixelSize: Appearance.font.pixelSize.small
                     color: Appearance.colors.colSubtext
                 }
 
@@ -200,7 +170,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: Weather.getWeatherIcon(forecastDay.modelData.code, false)
                     iconSize: Appearance.font.pixelSize.huge
-                    color: Appearance.colors.colOnLayer1
+                    color: Appearance.colors.colPrimary
                 }
 
                 RowLayout {
@@ -209,43 +179,16 @@ ColumnLayout {
 
                     StyledText {
                         text: forecastDay.modelData.max
-                        font.pixelSize: Appearance.font.pixelSize.normal
+                        font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colOnLayer1
                     }
                     StyledText {
                         text: forecastDay.modelData.min
-                        font.pixelSize: Appearance.font.pixelSize.normal
+                        font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colSubtext
                     }
                 }
             }
-        }
-    }
-
-    // Extra conditions footer.
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 8
-
-        FooterStat {
-            iconName: "wb_twilight"
-            label: qsTr("Sunrise")
-            value: Weather.data.sunrise
-        }
-        FooterStat {
-            iconName: "bedtime"
-            label: qsTr("Sunset")
-            value: Weather.data.sunset
-        }
-        FooterStat {
-            iconName: Weather.getMoonPhase().icon
-            label: qsTr("Moon")
-            value: Weather.getMoonPhase().name
-        }
-        FooterStat {
-            iconName: "rainy"
-            label: qsTr("Rain")
-            value: Weather.data.precipitation
         }
     }
 }

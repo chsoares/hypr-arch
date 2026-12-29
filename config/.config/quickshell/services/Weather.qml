@@ -237,7 +237,12 @@ Singleton {
             return false;
         const wmo = Number(current.weather_code);
         const condition = root.wmoToWttr[wmo] ?? "113";
-        const forecastDays = root.buildOpenMeteoForecast(daily);
+        const currentDate = String(current.time ?? "").slice(0, 10);
+        const forecastDays = root.buildOpenMeteoForecast(daily).map(day => {
+            if (currentDate && day.date === currentDate)
+                return Object.assign({}, day, { code: condition });
+            return day;
+        });
         root.forecast = forecastDays;
         root.data = {
             temp: root.formatTemperature(current.temperature_2m),
@@ -266,11 +271,16 @@ Singleton {
             return false;
         const area = report?.nearest_area?.[0];
         const astronomy = report?.weather?.[0]?.astronomy?.[0];
-        const forecastDays = root.buildWttrForecast(report);
+        const condition = String(current.weatherCode || "113");
+        const forecastDays = root.buildWttrForecast(report).map((day, index) => {
+            if (index === 0)
+                return Object.assign({}, day, { code: condition });
+            return day;
+        });
         root.forecast = forecastDays;
         root.data = {
             temp: root.formatTemperature(current.temp_C),
-            condition: String(current.weatherCode || "113"),
+            condition: condition,
             humidity: root.formatHumidity(current.humidity),
             windSpeed: root.formatWind(current.windspeedKmph),
             precipitation: root.formatPrecipitation(current.precipMM),
