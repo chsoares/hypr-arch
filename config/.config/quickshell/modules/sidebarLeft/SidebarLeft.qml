@@ -72,7 +72,7 @@ Scope {
 
                     MaterialSymbol {
                         anchors.centerIn: parent
-                        text: "schedule"
+                        text: "today"
                         iconSize: 28
                         color: Appearance.m3colors.m3onSecondaryContainer
                     }
