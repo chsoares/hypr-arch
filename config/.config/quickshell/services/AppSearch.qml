@@ -96,6 +96,11 @@ Singleton {
         // If it gets detected normally, no need to guess
         if (iconExists(str)) return str;
 
+        // Match desktop entry by id or StartupWMClass (e.g. ai.opencode.desktop)
+        const desktopEntry = DesktopEntries.heuristicLookup(str);
+        if (desktopEntry && desktopEntry.icon && iconExists(desktopEntry.icon))
+            return desktopEntry.icon;
+
         let guessStr = str;
         // Guess: Take only app name of reverse domain name notation
         guessStr = str.split('.').slice(-1)[0].toLowerCase();
