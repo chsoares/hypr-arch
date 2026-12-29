@@ -21,6 +21,7 @@ import "./modules/onScreenKeyboard/"
 import "./modules/overview/"
 import "./modules/screenCorners/"
 import "./modules/session/"
+import "./modules/sidebarLeft/"
 import "./modules/sidebarRight/"
 import QtQuick
 import QtQuick.Controls
@@ -49,6 +50,7 @@ ShellRoot {
     property bool enableReloadPopup: true
     property bool enableScreenCorners: true
     property bool enableSession: true
+    property bool enableSidebarLeft: true
     property bool enableSidebarRight: true
 
     // Force initialization of some singletons
@@ -77,6 +79,7 @@ ShellRoot {
     LazyLoader { active: enableReloadPopup; component: ReloadPopup {} }
     LazyLoader { active: enableScreenCorners; component: ScreenCorners {} }
     LazyLoader { active: enableSession; component: Session {} }
+    LazyLoader { active: enableSidebarLeft; component: SidebarLeft {} }
     LazyLoader { active: enableSidebarRight; component: SidebarRight {} }
 }
 

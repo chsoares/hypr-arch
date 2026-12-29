@@ -1,3 +1,4 @@
+import "root:/"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/services"
@@ -71,5 +72,13 @@ Item {
                 text: Weather.data.temp
             }
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: GlobalStates.toggleLeftSidebar("clock")
     }
 }

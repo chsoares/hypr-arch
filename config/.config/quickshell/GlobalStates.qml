@@ -11,12 +11,16 @@ Singleton {
     property string activeRightSidebar: "" // "" | "main" | "audio" | "network" | "bluetooth" | "battery"
     readonly property bool sidebarRightOpen: activeRightSidebar !== ""
     readonly property var rightSidebarOrder: ["bluetooth", "network", "battery", "audio", "main"]
+    property string activeLeftSidebar: "" // "" | "clock"
+    readonly property bool sidebarLeftOpen: activeLeftSidebar !== ""
     property var barWindows: []
     property bool overviewOpen: false
     property bool workspaceShowNumbers: false
     property bool superReleaseMightTrigger: true
 
     function openRightSidebar(panel: string) {
+        if (activeLeftSidebar !== "")
+            activeLeftSidebar = "";
         activeRightSidebar = panel;
     }
 
@@ -25,7 +29,27 @@ Singleton {
     }
 
     function toggleRightSidebar(panel: string) {
-        activeRightSidebar = activeRightSidebar === panel ? "" : panel;
+        if (activeRightSidebar === panel)
+            closeRightSidebar();
+        else
+            openRightSidebar(panel);
+    }
+
+    function openLeftSidebar(panel: string) {
+        if (activeRightSidebar !== "")
+            activeRightSidebar = "";
+        activeLeftSidebar = panel;
+    }
+
+    function closeLeftSidebar() {
+        activeLeftSidebar = "";
+    }
+
+    function toggleLeftSidebar(panel: string) {
+        if (activeLeftSidebar === panel)
+            closeLeftSidebar();
+        else
+            openLeftSidebar(panel);
     }
 
     function stepRightSidebar(direction: int) {

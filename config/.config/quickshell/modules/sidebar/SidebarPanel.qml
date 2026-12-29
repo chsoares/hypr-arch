@@ -7,21 +7,30 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 /**
- * Shared right-docked sidebar window used by the main sidebar and feature panels.
- * The active panel is selected through GlobalStates.activeRightSidebar.
+ * Shared sidebar window used by the main right sidebar and feature panels.
+ * Right panels are selected through GlobalStates.activeRightSidebar; the
+ * left sidebar is selected through GlobalStates.activeLeftSidebar.
  */
 PanelWindow {
     id: root
 
     property string panelId: ""
+    property string side: "right" // "right" | "left"
+    readonly property bool isLeft: side === "left"
     property int panelWidth: Appearance.sizes.sidebarWidth
     property int sidebarPadding: 15
-    readonly property bool open: GlobalStates.activeRightSidebar === panelId
+    readonly property bool open: isLeft
+        ? GlobalStates.activeLeftSidebar === panelId
+        : GlobalStates.activeRightSidebar === panelId
     property double lastWheelSwitch: 0
     default property alias content: contentArea.data
 
     function close() {
-        if (open)
+        if (!open)
+            return;
+        if (isLeft)
+            GlobalStates.closeLeftSidebar();
+        else
             GlobalStates.closeRightSidebar();
     }
 
@@ -81,14 +90,15 @@ PanelWindow {
     visible: open
     exclusiveZone: 0
     implicitWidth: panelWidth
-    WlrLayershell.namespace: "quickshell:sidebarRight"
+    WlrLayershell.namespace: isLeft ? "quickshell:sidebarLeft" : "quickshell:sidebarRight"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
 
     anchors {
         top: true
-        right: true
         bottom: true
+        left: root.isLeft
+        right: !root.isLeft
     }
 
     HyprlandFocusGrab {
@@ -108,9 +118,9 @@ PanelWindow {
             right: parent.right
             left: parent.left
             topMargin: Appearance.sizes.hyprlandGapsOut
-            rightMargin: Appearance.sizes.hyprlandGapsOut
+            rightMargin: root.isLeft ? Appearance.sizes.elevationMargin : Appearance.sizes.hyprlandGapsOut
             bottomMargin: Appearance.sizes.hyprlandGapsOut
-            leftMargin: Appearance.sizes.elevationMargin
+            leftMargin: root.isLeft ? Appearance.sizes.hyprlandGapsOut : Appearance.sizes.elevationMargin
         }
 
         StyledRectangularShadow {
@@ -134,10 +144,10 @@ PanelWindow {
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                    } else if (!root.isLeft && (event.key === Qt.Key_Left || event.key === Qt.Key_Up)) {
                         GlobalStates.stepRightSidebar(-1);
                         event.accepted = true;
-                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                    } else if (!root.isLeft && (event.key === Qt.Key_Right || event.key === Qt.Key_Down)) {
                         GlobalStates.stepRightSidebar(1);
                         event.accepted = true;
                     }
@@ -145,6 +155,7 @@ PanelWindow {
 
                 WheelHandler {
                     id: panelWheelNavigation
+                    enabled: !root.isLeft
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: (event) => root.handleWheel(event)
                 }

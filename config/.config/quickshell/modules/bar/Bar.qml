@@ -159,6 +159,8 @@ Scope {
                     onPressed: (event) => {
                         if (GlobalStates.sidebarRightOpen)
                             GlobalStates.closeRightSidebar();
+                        if (GlobalStates.sidebarLeftOpen)
+                            GlobalStates.closeLeftSidebar();
                     }
                     // Scroll to change brightness
                     WheelHandler {
@@ -375,8 +377,11 @@ Scope {
                     onPressed: (event) => {
                         if (event.button === Qt.RightButton) {
                             MprisController.activePlayer.next()
-                        } else if (GlobalStates.sidebarRightOpen) {
-                            GlobalStates.closeRightSidebar();
+                        } else {
+                            if (GlobalStates.sidebarRightOpen)
+                                GlobalStates.closeRightSidebar();
+                            if (GlobalStates.sidebarLeftOpen)
+                                GlobalStates.closeLeftSidebar();
                         }
                     }
                     // Scroll to change volume
