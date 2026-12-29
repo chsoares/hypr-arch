@@ -147,9 +147,16 @@ ColumnLayout {
             anchors.top: parent.top
             height: 38
             radius: Appearance.rounding.small
-            color: Appearance.colors.colSecondaryContainer
+            color: (cityBoxMouse.containsMouse && !root.editingCity)
+                ? Appearance.colors.colSecondaryContainerHover
+                : Appearance.colors.colSecondaryContainer
+
+            Behavior on color {
+                animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+            }
 
             MouseArea {
+                id: cityBoxMouse
                 anchors.fill: parent
                 enabled: !root.editingCity
                 hoverEnabled: true
@@ -168,6 +175,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     text: "location_on"
                     iconSize: Appearance.font.pixelSize.larger
+                    fill: 1
                     color: Appearance.colors.colOnSecondaryContainer
                 }
 
@@ -213,8 +221,8 @@ ColumnLayout {
                     id: resetCityButton
                     visible: root.configuredCity.length > 0
                     Layout.alignment: Qt.AlignVCenter
-                    implicitWidth: 26
-                    implicitHeight: 26
+                    implicitWidth: 28
+                    implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
                     colBackground: "transparent"
                     colBackgroundHover: Appearance.colors.colSecondaryContainerHover
@@ -225,9 +233,10 @@ ColumnLayout {
                     }
 
                     contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
                         text: "close"
                         iconSize: Appearance.font.pixelSize.normal
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                         color: Appearance.colors.colOnSecondaryContainer
                     }
 
@@ -286,6 +295,7 @@ ColumnLayout {
                                 Layout.alignment: Qt.AlignVCenter
                                 text: "location_on"
                                 iconSize: Appearance.font.pixelSize.normal
+                                fill: 0
                                 color: suggestionRow.selected
                                     ? Appearance.m3colors.m3onSecondaryContainer
                                     : Appearance.colors.colSubtext

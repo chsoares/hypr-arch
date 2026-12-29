@@ -601,6 +601,7 @@ Scope {
                 Layout.alignment: Qt.AlignVCenter
                 text: root.deviceIcon(row.device?.icon ?? "", root.deviceLabel(row.device))
                 iconSize: Appearance.font.pixelSize.larger
+                fill: row.connected ? 1 : 0
                 color: row.connected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
             }
 

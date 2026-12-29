@@ -602,9 +602,9 @@ Scope {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: selectedRowContent.implicitHeight + 14
+            height: 38
             radius: Appearance.rounding.small
-            color: (selectedRowMouse.containsMouse && selector.canExpand && !selector.autoExpanded)
+            color: (selectedRowMouse.containsMouse && selector.canExpand)
                 ? Appearance.colors.colSecondaryContainerHover
                 : Appearance.colors.colSecondaryContainer
 
@@ -634,6 +634,7 @@ Scope {
                     Layout.alignment: Qt.AlignVCenter
                     text: root.deviceIcon(selector.selectedDevice, selector.isInput)
                     iconSize: Appearance.font.pixelSize.larger
+                    fill: 1
                     color: Appearance.colors.colOnSecondaryContainer
                 }
 
@@ -654,9 +655,9 @@ Scope {
                     implicitWidth: 28
                     implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
-                    colBackground: Appearance.colors.colLayer1
-                    colBackgroundHover: Appearance.colors.colLayer1Hover
-                    colRipple: Appearance.colors.colLayer1Active
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                    colRipple: Appearance.colors.colSecondaryContainerActive
                     onClicked: selector.toggleRequested()
 
                     contentItem: MaterialSymbol {
@@ -664,7 +665,7 @@ Scope {
                         iconSize: Appearance.font.pixelSize.normal
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
-                        color: Appearance.colors.colOnLayer1
+                        color: Appearance.colors.colOnSecondaryContainer
                     }
                 }
             }
@@ -739,6 +740,7 @@ Scope {
                 Layout.alignment: Qt.AlignVCenter
                 text: root.deviceIcon(row.node, row.isInput)
                 iconSize: Appearance.font.pixelSize.larger
+                fill: 0
                 color: row.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
             }
 

@@ -1006,6 +1006,7 @@ Scope {
                 MaterialSymbol {
                     text: root.signalIcon(wifiRow.network.strength ?? 0)
                     iconSize: Appearance.font.pixelSize.larger
+                    fill: wifiRow.active ? 1 : 0
                     color: wifiRow.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
                 }
 
