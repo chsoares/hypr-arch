@@ -3,7 +3,6 @@ import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/sidebar"
-import "root:/modules/sidebarRight/calendar"
 import "root:/modules/sidebarRight/todo"
 import QtQuick
 import QtQuick.Controls
@@ -69,8 +68,8 @@ Scope {
                     // Hero
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
                         Layout.topMargin: 2
                         spacing: 12
 
@@ -118,16 +117,7 @@ Scope {
 
                     // Calendar
                     SidebarCard {
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: calendarWidget.implicitHeight
-
-                            CalendarWidget {
-                                id: calendarWidget
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                height: implicitHeight
-                            }
-                        }
+                        CalendarPanel {}
                     }
 
                     // To Do
@@ -141,7 +131,7 @@ Scope {
 
                         Item {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 260
+                            Layout.preferredHeight: 240
 
                             TodoWidget {
                                 anchors.fill: parent
