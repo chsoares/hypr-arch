@@ -9,12 +9,7 @@ Item {
     id: root
 
     property bool borderless: Config.options.bar.borderless
-    readonly property string mode: {
-        const value = Config.options?.bar?.resources?.mode;
-        return (value === "always" || value === "threshold" || value === "off") ? value : "threshold";
-    }
-    readonly property int temperatureThreshold: Config.options?.bar?.resources?.temperatureThreshold ?? 70
-    readonly property real networkThreshold: Config.options?.bar?.resources?.networkThreshold ?? 0.10
+    readonly property bool enabled: Config.options?.bar?.resources?.enable ?? true
     readonly property real downloadCapacityKBps: NetworkSpeed.downloadCapacityKBps > 0
         ? NetworkSpeed.downloadCapacityKBps
         : 80 * 1024
@@ -25,7 +20,25 @@ Item {
     readonly property real downloadFraction: Math.max(0, Math.min(1, (ResourceUsage.netDownloadSpeed ?? 0) / root.downloadCapacityKBps))
     readonly property real uploadFraction: Math.max(0, Math.min(1, (ResourceUsage.netUploadSpeed ?? 0) / root.uploadCapacityKBps))
 
-    visible: root.mode !== "off"
+    function modeFor(resource: string): string {
+        const value = Config.options?.bar?.resources?.[resource];
+        return (value === "always" || value === "threshold" || value === "off") ? value : "always";
+    }
+
+    function isShown(resource: string, fraction: real, thresholdPercent: int): bool {
+        const mode = root.modeFor(resource);
+        if (mode === "always")
+            return true;
+        if (mode === "threshold")
+            return fraction * 100 >= thresholdPercent;
+        return false;
+    }
+
+    readonly property bool anyConfigured: root.enabled
+        && ["cpu", "memory", "disk", "temperature", "download", "upload"]
+            .some(resource => root.modeFor(resource) !== "off")
+
+    visible: root.anyConfigured
     implicitWidth: rowLayout.implicitWidth + rowLayout.anchors.leftMargin + rowLayout.anchors.rightMargin
     implicitHeight: 32
 
@@ -37,54 +50,45 @@ Item {
         anchors.leftMargin: 4
         anchors.rightMargin: 4
 
-        // CPU: visible in threshold and always modes
         Resource {
             iconName: "developer_board"
             percentage: ResourceUsage.cpuUsage
-            shown: root.mode !== "off"
+            shown: root.isShown("cpu", ResourceUsage.cpuUsage, Config.options?.bar?.resources?.cpuThreshold ?? 80)
             Layout.leftMargin: shown ? 4 : 0
         }
 
-        // RAM: visible in threshold and always modes
         Resource {
             iconName: "memory"
             percentage: ResourceUsage.memoryUsedPercentage
-            shown: root.mode !== "off"
-            Layout.leftMargin: 4
+            shown: root.isShown("memory", ResourceUsage.memoryUsedPercentage, Config.options?.bar?.resources?.memoryThreshold ?? 80)
+            Layout.leftMargin: shown ? 4 : 0
         }
 
-        // Disk: visible in threshold and always modes
         Resource {
             iconName: "hard_drive"
             percentage: ResourceUsage.diskUsedPercentage ?? 0
-            shown: root.mode !== "off"
+            shown: root.isShown("disk", ResourceUsage.diskUsedPercentage ?? 0, Config.options?.bar?.resources?.diskThreshold ?? 80)
             Layout.leftMargin: shown ? 4 : 0
         }
 
-        // Temperature
         Resource {
             iconName: "thermostat"
             percentage: root.temperatureFraction
-            shown: root.mode === "always"
-                || (root.mode === "threshold" && root.temperatureFraction >= root.temperatureThreshold / 100)
+            shown: root.isShown("temperature", root.temperatureFraction, Config.options?.bar?.resources?.temperatureThreshold ?? 70)
             Layout.leftMargin: shown ? 4 : 0
         }
 
-        // Download speed relative to the measured periodic baseline
         Resource {
             iconName: "arrow_downward"
             percentage: root.downloadFraction
-            shown: root.mode === "always"
-                || (root.mode === "threshold" && root.downloadFraction >= root.networkThreshold)
+            shown: root.isShown("download", root.downloadFraction, Config.options?.bar?.resources?.downloadThreshold ?? 10)
             Layout.leftMargin: shown ? 4 : 0
         }
 
-        // Upload speed relative to the measured periodic baseline
         Resource {
             iconName: "arrow_upward"
             percentage: root.uploadFraction
-            shown: root.mode === "always"
-                || (root.mode === "threshold" && root.uploadFraction >= root.networkThreshold)
+            shown: root.isShown("upload", root.uploadFraction, Config.options?.bar?.resources?.uploadThreshold ?? 10)
             Layout.leftMargin: shown ? 4 : 0
         }
     }

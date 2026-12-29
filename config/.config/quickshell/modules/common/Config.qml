@@ -122,9 +122,19 @@ Singleton {
                 property bool showBackground: true
                 property bool verbose: true
                 property JsonObject resources: JsonObject {
-                    property string mode: "threshold" // always | threshold | off
+                    property bool enable: true
+                    property string cpu: "always" // always | threshold | off
+                    property string memory: "always"
+                    property string disk: "always"
+                    property string temperature: "threshold"
+                    property string download: "threshold"
+                    property string upload: "threshold"
+                    property int cpuThreshold: 80
+                    property int memoryThreshold: 80
+                    property int diskThreshold: 80
                     property int temperatureThreshold: 70
-                    property real networkThreshold: 0.10
+                    property int downloadThreshold: 10
+                    property int uploadThreshold: 10
                 }
                 property JsonObject media: JsonObject {
                     property bool enable: true

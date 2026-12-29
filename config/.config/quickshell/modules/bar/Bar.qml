@@ -70,7 +70,7 @@ Scope {
             }
             readonly property bool simplified: Config.options.bar.multiMonitorMode && !isPrimaryMonitor
             readonly property bool showMedia: Config.options.bar.media.enable && MprisController.isPlaying
-            readonly property bool showResources: Config.options.bar.resources.mode !== "off" && !showMedia
+            readonly property bool showResources: (Config.options.bar.resources.enable ?? true) && !showMedia
             readonly property bool hasUtilButtons: {
                 const buttons = Config.options.bar.utilButtons;
                 return !!buttons && (buttons.showScreenSnip || buttons.showColorPicker
@@ -206,6 +206,7 @@ Scope {
                             spacing: 10
 
                             ClockWidget {
+                                id: barClockWidget
                                 showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
                                 Layout.leftMargin: Appearance.rounding.screenRounding
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
@@ -216,9 +217,11 @@ Scope {
                                 active: !barRoot.simplified && barRoot.showMedia
                                 visible: active
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                                Layout.fillWidth: active
+                                Layout.preferredWidth: active && item ? item.implicitWidth : 0
                                 Layout.rightMargin: Appearance.rounding.screenRounding
-                                sourceComponent: Media {}
+                                sourceComponent: Media {
+                                    maxWidth: Math.max(80, barLeftSideMouseArea.width * 2 / 3 - barClockWidget.implicitWidth - Appearance.rounding.screenRounding - 10)
+                                }
                             }
 
                             Resources {
@@ -229,7 +232,6 @@ Scope {
 
                             Item {
                                 Layout.fillWidth: true
-                                visible: !mediaLoader.active
                             }
                         }
                     }
@@ -339,7 +341,7 @@ Scope {
                         implicitWidth: rightSectionRowLayout.implicitWidth
                         
                         ScrollHint {
-                            reveal: barRightSideMouseArea.hovered && !barRoot.simplified
+                            reveal: barRightSideMouseArea.hovered
                             icon: "volume_up"
                             tooltipText: qsTr("Scroll to change volume")
                             side: "right"
@@ -350,7 +352,6 @@ Scope {
                         RowLayout {
                             id: rightSectionRowLayout
                             anchors.fill: parent
-                            visible: !barRoot.simplified
                             spacing: 5
                             layoutDirection: Qt.RightToLeft
                     
@@ -413,7 +414,7 @@ Scope {
                             }
 
                             Revealer { // Passwordless sudo
-                                reveal: PasswordlessSudo.active
+                                reveal: PasswordlessSudo.active && !barRoot.simplified
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 RowLayout {
@@ -439,7 +440,7 @@ Scope {
                             }
 
                             Revealer { // Microphone muted
-                                reveal: Audio.sourceMuted
+                                reveal: Audio.sourceMuted && !barRoot.simplified
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
@@ -450,7 +451,7 @@ Scope {
                             }
 
                             Revealer { // Output sound muted
-                                reveal: Audio.sinkMuted
+                                reveal: Audio.sinkMuted && !barRoot.simplified
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 MaterialSymbol {
@@ -461,7 +462,7 @@ Scope {
                             }
 
                             Revealer { // Package updates
-                                reveal: Updates.hasUpdates
+                                reveal: Updates.hasUpdates && !barRoot.simplified
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.rightMargin: reveal ? 10 : 0
                                 RowLayout {
@@ -484,7 +485,7 @@ Scope {
                             }
 
                             Revealer { // VPN IP
-                                reveal: VpnIp.tun0IsUp
+                                reveal: VpnIp.tun0IsUp && !barRoot.simplified
                                 Layout.alignment: Qt.AlignVCenter
                                 RowLayout {
                                     spacing: 4

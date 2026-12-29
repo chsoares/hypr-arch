@@ -12,11 +12,16 @@ import Quickshell.Hyprland
 Item {
     id: root
     property bool borderless: Config.options.bar.borderless
+    property real maxWidth: 320
     readonly property MprisPlayer activePlayer: MprisController.activePlayer
-    readonly property string cleanedTitle: StringUtils.cleanMusicTitle(activePlayer?.trackTitle) || qsTr("No media")
+    readonly property string displayText: {
+        const title = StringUtils.cleanMusicTitle(activePlayer?.trackTitle) || qsTr("No media");
+        return activePlayer?.trackArtist ? `${title} • ${activePlayer.trackArtist}` : title;
+    }
+    readonly property real iconSize: 26
+    readonly property real contentSpacing: 4
 
-    Layout.fillHeight: true
-    implicitWidth: rowLayout.implicitWidth + rowLayout.spacing * 2
+    implicitWidth: Math.min(root.maxWidth, Math.ceil(root.iconSize + root.contentSpacing * 3 + titleText.implicitWidth))
     implicitHeight: Appearance.sizes.barHeight
 
     Timer {
@@ -42,18 +47,16 @@ Item {
         }
     }
 
-    RowLayout { // Real content
+    RowLayout {
         id: rowLayout
-
-        spacing: 4
         anchors.fill: parent
+        spacing: root.contentSpacing
 
         CircularProgress {
             Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: rowLayout.spacing
             lineWidth: 2
             value: activePlayer?.position / activePlayer?.length
-            size: 26
+            size: root.iconSize
             secondaryColor: Appearance.colors.colSecondaryContainer
             primaryColor: Appearance.m3colors.m3onSecondaryContainer
 
@@ -64,20 +67,68 @@ Item {
                 iconSize: Appearance.font.pixelSize.normal
                 color: Appearance.m3colors.m3onSecondaryContainer
             }
-
         }
 
-        StyledText {
-            width: rowLayout.width - (CircularProgress.size + rowLayout.spacing * 2)
-            Layout.alignment: Qt.AlignVCenter
-            Layout.fillWidth: true // Ensures the text takes up available space
-            Layout.rightMargin: rowLayout.spacing
-            horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight // Truncates the text on the right
-            color: Appearance.colors.colOnLayer1
-            text: `${cleanedTitle}${activePlayer?.trackArtist ? ' • ' + activePlayer.trackArtist : ''}`
-        }
+        Item {
+            id: marquee
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
 
+            readonly property real overflow: Math.max(0, titleText.implicitWidth - width)
+
+            StyledText {
+                id: titleText
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.displayText
+                wrapMode: Text.NoWrap
+                elide: Text.ElideNone
+                color: Appearance.colors.colOnLayer1
+            }
+
+            SequentialAnimation {
+                id: marqueeAnimation
+                running: marquee.overflow > 0
+                loops: Animation.Infinite
+                alwaysRunToEnd: true
+
+                PauseAnimation { duration: 1500 }
+                NumberAnimation {
+                    target: titleText
+                    property: "x"
+                    from: 0
+                    to: -marquee.overflow
+                    duration: Math.max(2000, marquee.overflow * 30)
+                    easing.type: Easing.InOutSine
+                }
+                PauseAnimation { duration: 1200 }
+                NumberAnimation {
+                    target: titleText
+                    property: "x"
+                    to: 0
+                    duration: Math.max(1500, marquee.overflow * 25)
+                    easing.type: Easing.InOutSine
+                }
+            }
+
+            Connections {
+                target: titleText
+                function onTextChanged() {
+                    titleText.x = 0;
+                    marqueeAnimation.restart();
+                }
+            }
+
+            Connections {
+                target: marquee
+                function onOverflowChanged() {
+                    if (marquee.overflow <= 0) {
+                        titleText.x = 0;
+                    } else {
+                        marqueeAnimation.restart();
+                    }
+                }
+            }
+        }
     }
-
 }
