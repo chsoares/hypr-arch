@@ -245,9 +245,11 @@ ColumnLayout {
             anchors.topMargin: 4
             anchors.left: cityBox.left
             anchors.right: cityBox.right
-            implicitHeight: suggestionColumn.implicitHeight + 8
+            height: suggestionColumn.implicitHeight + 8
             radius: Appearance.rounding.small
-            color: Appearance.colors.colLayer3
+            color: Appearance.m3colors.m3surfaceContainerHigh
+            border.width: 1
+            border.color: ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.55)
             clip: true
             z: 20
 
@@ -267,12 +269,12 @@ ColumnLayout {
                         required property var modelData
                         required property int index
 
+                        readonly property bool selected: index === root.suggestionIndex
+
                         width: parent.width
                         height: 38
                         radius: Appearance.rounding.verysmall
-                        color: index === root.suggestionIndex
-                            ? Appearance.colors.colLayer3Hover
-                            : "transparent"
+                        color: selected ? Appearance.colors.colSecondaryContainer : "transparent"
 
                         RowLayout {
                             anchors.fill: parent
@@ -284,7 +286,9 @@ ColumnLayout {
                                 Layout.alignment: Qt.AlignVCenter
                                 text: "location_on"
                                 iconSize: Appearance.font.pixelSize.normal
-                                color: Appearance.colors.colSubtext
+                                color: suggestionRow.selected
+                                    ? Appearance.m3colors.m3onSecondaryContainer
+                                    : Appearance.colors.colSubtext
                             }
 
                             ColumnLayout {
@@ -296,8 +300,10 @@ ColumnLayout {
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                     text: suggestionRow.modelData.name
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.colors.colOnLayer1
+                                    font.pixelSize: Appearance.font.pixelSize.normal
+                                    color: suggestionRow.selected
+                                        ? Appearance.m3colors.m3onSecondaryContainer
+                                        : Appearance.colors.colOnLayer1
                                 }
 
                                 StyledText {
@@ -307,7 +313,9 @@ ColumnLayout {
                                         .filter(part => part.length > 0)
                                         .join(", ")
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colSubtext
+                                    color: suggestionRow.selected
+                                        ? ColorUtils.transparentize(Appearance.m3colors.m3onSecondaryContainer, 0.25)
+                                        : Appearance.colors.colSubtext
                                 }
                             }
                         }
@@ -322,6 +330,12 @@ ColumnLayout {
                     }
                 }
             }
+        }
+
+        StyledRectangularShadow {
+            target: suggestionPopup
+            visible: suggestionPopup.visible
+            z: 19
         }
     }
 

@@ -564,7 +564,7 @@ Singleton {
             try {
                 const parsed = JSON.parse(suggestionStdout.text);
                 const results = Array.isArray(parsed?.results) ? parsed.results : [];
-                root.suggestions = results.slice(0, 5).map(item => ({
+                root.suggestions = results.slice(0, 4).map(item => ({
                     name: String(item.name ?? ""),
                     admin1: String(item.admin1 ?? ""),
                     country: String(item.country ?? ""),
