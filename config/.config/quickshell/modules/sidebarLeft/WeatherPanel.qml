@@ -44,27 +44,38 @@ ColumnLayout {
         return index === 0 ? qsTr("Today") : `D${index + 1}`;
     }
 
-    // Prominent location header, ready to become the editable city box.
-    RowLayout {
+    // Location field, styled like the panel selector rows and ready to
+    // become an editable city input.
+    Rectangle {
         id: cityRow
         Layout.fillWidth: true
-        spacing: 6
+        implicitHeight: cityRowContent.implicitHeight + 16
+        radius: Appearance.rounding.small
+        color: Appearance.colors.colSecondaryContainer
 
-        MaterialSymbol {
-            Layout.alignment: Qt.AlignVCenter
-            text: "location_on"
-            iconSize: Appearance.font.pixelSize.larger
-            color: Appearance.colors.colPrimary
-        }
+        RowLayout {
+            id: cityRowContent
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 8
 
-        StyledText {
-            id: cityText
-            Layout.fillWidth: true
-            elide: Text.ElideRight
-            text: Weather.data.city
-            font.pixelSize: Appearance.font.pixelSize.large
-            font.weight: Font.Medium
-            color: Appearance.colors.colOnLayer1
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignVCenter
+                text: "location_on"
+                iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colOnSecondaryContainer
+            }
+
+            StyledText {
+                id: cityText
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                elide: Text.ElideRight
+                text: Weather.data.city
+                font.pixelSize: Appearance.font.pixelSize.normal
+                color: Appearance.colors.colOnSecondaryContainer
+            }
         }
     }
 
@@ -129,6 +140,12 @@ ColumnLayout {
                     value: Weather.data.sunset
                 }
             }
+
+            WeatherMetric {
+                Layout.fillWidth: true
+                iconName: Weather.getMoonPhase().icon
+                value: Weather.getMoonPhase().name
+            }
         }
     }
 
@@ -188,26 +205,6 @@ ColumnLayout {
                     }
                 }
             }
-        }
-    }
-
-    // Moon phase is the least important detail: keep it as a quiet caption.
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        spacing: 4
-
-        MaterialSymbol {
-            Layout.alignment: Qt.AlignVCenter
-            text: Weather.getMoonPhase().icon
-            iconSize: Appearance.font.pixelSize.smaller
-            color: Appearance.colors.colSubtext
-        }
-
-        StyledText {
-            Layout.alignment: Qt.AlignVCenter
-            text: Weather.getMoonPhase().name
-            font.pixelSize: Appearance.font.pixelSize.smaller
-            color: Appearance.colors.colSubtext
         }
     }
 }
