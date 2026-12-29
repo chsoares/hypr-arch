@@ -68,10 +68,14 @@ Scope {
                 }
                 return primaryMonitor === screen.name;
             }
-            readonly property int centerSideModuleWidth: 
-                (useShortenedForm == 2) ? Appearance.sizes.barCenterSideModuleWidthHellaShortened :
-                (useShortenedForm == 1) ? Appearance.sizes.barCenterSideModuleWidthShortened : 
-                    Appearance.sizes.barCenterSideModuleWidth
+            readonly property bool simplified: Config.options.bar.multiMonitorMode && !isPrimaryMonitor
+            readonly property bool showMedia: Config.options.bar.media.enable && MprisController.isPlaying
+            readonly property bool showResources: Config.options.bar.resources.mode !== "off" && !showMedia
+            readonly property bool hasUtilButtons: {
+                const buttons = Config.options.bar.utilButtons;
+                return !!buttons && (buttons.showScreenSnip || buttons.showColorPicker
+                    || buttons.showKeyboardToggle || buttons.showMicToggle || buttons.showDarkModeToggle);
+            }
 
             WlrLayershell.namespace: "quickshell:bar"
             implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
@@ -201,50 +205,31 @@ Scope {
                             anchors.fill: parent
                             spacing: 10
 
-                            RippleButton { // Left sidebar button
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            ClockWidget {
+                                showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
                                 Layout.leftMargin: Appearance.rounding.screenRounding
-                                Layout.fillWidth: false
-                                property real buttonPadding: 5
-                                implicitWidth: distroIcon.width + buttonPadding * 2
-                                implicitHeight: distroIcon.height + buttonPadding * 2
-                                
-                                buttonRadius: Appearance.rounding.full
-                                colBackground: barLeftSideMouseArea.hovered ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
-                                colBackgroundHover: Appearance.colors.colLayer1Hover
-                                colRipple: Appearance.colors.colLayer1Active
-                                colBackgroundToggled: Appearance.colors.colSecondaryContainer
-                                colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-                                colRippleToggled: Appearance.colors.colSecondaryContainerActive
-                                toggled: false
-                                    property color colText: toggled ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer0
-
-                                enabled: false
-                                visible: false
-
-                                CustomIcon {
-                                    id: distroIcon
-                                    anchors.centerIn: parent
-                                    width: 19.5
-                                    height: 19.5
-                                    source: Config.options.bar.topLeftIcon == 'distro' ? 
-                                        SystemInfo.distroIcon : "spark-symbolic"
-                                }
-                                
-                                ColorOverlay {
-                                    anchors.fill: distroIcon
-                                    source: distroIcon
-                                    color: Appearance.colors.colOnLayer0
-                                }
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             }
 
-                            ActiveWindow {
-                                visible: barRoot.useShortenedForm === 0
-                                Layout.leftMargin: Appearance.rounding.screenRounding
+                            Loader {
+                                id: mediaLoader
+                                active: !barRoot.simplified && barRoot.showMedia
+                                visible: active
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                                Layout.fillWidth: active
                                 Layout.rightMargin: Appearance.rounding.screenRounding
+                                sourceComponent: Media {}
+                            }
+
+                            Resources {
+                                visible: !barRoot.simplified && barRoot.showResources
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                                Layout.rightMargin: Appearance.rounding.screenRounding
+                            }
+
+                            Item {
                                 Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                bar: barRoot
+                                visible: !mediaLoader.active
                             }
                         }
                     }
@@ -254,26 +239,6 @@ Scope {
                     id: middleSection
                     anchors.centerIn: parent
                     spacing: Config.options?.bar.borderless ? 4 : 8
-
-                    BarGroup {
-                        id: leftCenterGroup
-                        Layout.preferredWidth: barRoot.isPrimaryMonitor ? barRoot.centerSideModuleWidth : 0
-                        Layout.fillHeight: true
-                        visible: barRoot.isPrimaryMonitor
-
-                        Resources {
-                            alwaysShowAllResources: barRoot.useShortenedForm === 2
-                            Layout.fillWidth: barRoot.useShortenedForm === 2
-                        }
-
-                        Media {
-                            visible: barRoot.useShortenedForm < 2
-                            Layout.fillWidth: true
-                        }
-
-                    }
-
-                    VerticalBarSeparator {visible: Config.options?.bar.borderless && barRoot.isPrimaryMonitor}
 
                     BarGroup {
                         id: middleCenterGroup
@@ -297,33 +262,15 @@ Scope {
                         }
                     }
 
-                    VerticalBarSeparator {visible: Config.options?.bar.borderless && barRoot.isPrimaryMonitor}
+                    VerticalBarSeparator {visible: Config.options?.bar.borderless && barRoot.isPrimaryMonitor && !barRoot.simplified && middleButtonsGroup.visible}
 
-                    MouseArea {
-                        id: rightCenterGroup
-                        implicitWidth: barRoot.isPrimaryMonitor ? rightCenterGroupContent.implicitWidth : 0
-                        implicitHeight: rightCenterGroupContent.implicitHeight
-                        Layout.preferredWidth: barRoot.isPrimaryMonitor ? barRoot.centerSideModuleWidth : 0
+                    BarGroup {
+                        id: middleButtonsGroup
+                        visible: barRoot.isPrimaryMonitor && !barRoot.simplified && Config.options.bar.verbose && barRoot.useShortenedForm === 0 && barRoot.hasUtilButtons
                         Layout.fillHeight: true
-                        visible: barRoot.isPrimaryMonitor
 
-                        enabled: false
-
-                        BarGroup {
-                            id: rightCenterGroupContent
-                            anchors.fill: parent
-                            
-                            ClockWidget {
-                                showDate: (Config.options.bar.verbose && barRoot.useShortenedForm < 2)
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.fillWidth: true
-                            }
-
-                            UtilButtons {
-                                visible: (Config.options.bar.verbose && barRoot.useShortenedForm === 0)
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
+                        UtilButtons {
+                            Layout.alignment: Qt.AlignVCenter
                         }
                     }
 
@@ -392,7 +339,7 @@ Scope {
                         implicitWidth: rightSectionRowLayout.implicitWidth
                         
                         ScrollHint {
-                            reveal: barRightSideMouseArea.hovered
+                            reveal: barRightSideMouseArea.hovered && !barRoot.simplified
                             icon: "volume_up"
                             tooltipText: qsTr("Scroll to change volume")
                             side: "right"
@@ -403,6 +350,7 @@ Scope {
                         RowLayout {
                             id: rightSectionRowLayout
                             anchors.fill: parent
+                            visible: !barRoot.simplified
                             spacing: 5
                             layoutDirection: Qt.RightToLeft
                     

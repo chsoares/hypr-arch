@@ -122,8 +122,12 @@ Singleton {
                 property bool showBackground: true
                 property bool verbose: true
                 property JsonObject resources: JsonObject {
-                    property bool alwaysShowSwap: true
-                    property bool alwaysShowCpu: false
+                    property string mode: "threshold" // always | threshold | off
+                    property int temperatureThreshold: 70
+                    property real networkThreshold: 0.10
+                }
+                property JsonObject media: JsonObject {
+                    property bool enable: true
                 }
                 property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
                 property bool multiMonitorMode: false // Show simplified bars on secondary monitors

@@ -20,7 +20,7 @@ ContentPage {
                     Config.options.bar.multiMonitorMode = checked;
                 }
                 StyledToolTip {
-                    content: "Show only workspaces on secondary monitors"
+                    content: "Hide resources, media, buttons and indicators on secondary monitors"
                 }
             }
             
@@ -84,6 +84,61 @@ ContentPage {
                 ConfigSwitch {
                     opacity: 0
                     enabled: false
+                }
+            }
+        }
+
+        ContentSubsection {
+            title: "Resources"
+            ConfigSelectionArray {
+                currentValue: Config.options.bar.resources.mode
+                configOptionName: "bar.resources.mode"
+                onSelected: (newValue) => {
+                    Config.options.bar.resources.mode = newValue;
+                }
+                options: [
+                    {"value": "always", "displayName": "Always on"},
+                    {"value": "threshold", "displayName": "Threshold"},
+                    {"value": "off", "displayName": "Off"}
+                ]
+            }
+            ConfigRow {
+                uniform: true
+                ConfigSpinBox {
+                    text: "Temperature threshold (°C)"
+                    value: Config.options.bar.resources.temperatureThreshold
+                    from: 30
+                    to: 100
+                    stepSize: 1
+                    enabled: Config.options.bar.resources.mode === "threshold"
+                    onValueChanged: {
+                        Config.options.bar.resources.temperatureThreshold = value;
+                    }
+                }
+                ConfigSpinBox {
+                    text: "Network threshold (%)"
+                    value: Math.round((Config.options.bar.resources.networkThreshold ?? 0.1) * 100)
+                    from: 1
+                    to: 100
+                    stepSize: 1
+                    enabled: Config.options.bar.resources.mode === "threshold"
+                    onValueChanged: {
+                        Config.options.bar.resources.networkThreshold = value / 100;
+                    }
+                }
+            }
+        }
+
+        ContentSubsection {
+            title: "Media"
+            ConfigSwitch {
+                text: "Show media in bar"
+                checked: Config.options.bar.media.enable
+                onCheckedChanged: {
+                    Config.options.bar.media.enable = checked;
+                }
+                StyledToolTip {
+                    content: "Show the active media player in place of resources while something is playing"
                 }
             }
         }

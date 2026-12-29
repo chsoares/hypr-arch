@@ -17,14 +17,14 @@ Scope {
     property string promptSsid: ""
     property string password: ""
     property bool showPassword: false
-    property string speedtestPhase: "idle" // idle | download | upload | done | error
-    property string speedtestDownload: ""
-    property string speedtestUpload: ""
-    property string speedtestError: ""
+    readonly property string speedtestPhase: NetworkSpeed.phase // idle | download | upload | done | error
+    readonly property string speedtestDownload: NetworkSpeed.downloadText
+    readonly property string speedtestUpload: NetworkSpeed.uploadText
+    readonly property string speedtestError: NetworkSpeed.error
     property bool detailsCollapsed: false
     property bool wifiCollapsed: false
     property bool speedtestCollapsed: false
-    readonly property bool speedtestRunning: speedtestPhase === "download" || speedtestPhase === "upload"
+    readonly property bool speedtestRunning: NetworkSpeed.running
 
     // Live connection stats (while the panel is open).
     property real rxBytes: 0
@@ -81,14 +81,7 @@ Scope {
     }
 
     function runSpeedtest() {
-        if (root.speedtestRunning)
-            return;
-        root.speedtestPhase = "download";
-        root.speedtestDownload = "";
-        root.speedtestUpload = "";
-        root.speedtestError = "";
-        speedtestDownloadProc.running = false;
-        speedtestDownloadProc.running = true;
+        NetworkSpeed.run();
     }
 
     function signalIcon(strength: int): string {
@@ -290,44 +283,6 @@ Scope {
             const samples = root.pingSamples.slice(-11);
             samples.push(value);
             root.pingSamples = samples;
-        }
-    }
-
-    Process {
-        id: speedtestDownloadProc
-        running: false
-        environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", "curl -sS -o /dev/null --max-time 20 -w '%{speed_download}' 'https://speed.cloudflare.com/__down?bytes=10000000'"]
-        stdout: StdioCollector { id: speedtestDownloadStdout }
-        onExited: (exitCode, exitStatus) => {
-            const bytesPerSecond = Number(speedtestDownloadStdout.text.trim());
-            if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
-                root.speedtestPhase = "error";
-                root.speedtestError = qsTr("Download test failed. Check your connection.");
-                return;
-            }
-            root.speedtestDownload = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
-            root.speedtestPhase = "upload";
-            speedtestUploadProc.running = false;
-            speedtestUploadProc.running = true;
-        }
-    }
-
-    Process {
-        id: speedtestUploadProc
-        running: false
-        environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", "head -c 5000000 /dev/zero | curl -sS -o /dev/null --max-time 20 -X POST --data-binary @- -w '%{speed_upload}' 'https://speed.cloudflare.com/__up'"]
-        stdout: StdioCollector { id: speedtestUploadStdout }
-        onExited: (exitCode, exitStatus) => {
-            const bytesPerSecond = Number(speedtestUploadStdout.text.trim());
-            if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
-                root.speedtestPhase = "error";
-                root.speedtestError = qsTr("Upload test failed. Check your connection.");
-                return;
-            }
-            root.speedtestUpload = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
-            root.speedtestPhase = "done";
         }
     }
 

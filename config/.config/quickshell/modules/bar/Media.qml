@@ -30,14 +30,14 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton | Qt.RightButton | Qt.LeftButton
         onPressed: (event) => {
-            if (event.button === Qt.MiddleButton) {
-                activePlayer.togglePlaying();
-            } else if (event.button === Qt.BackButton) {
-                activePlayer.previous();
-            } else if (event.button === Qt.ForwardButton || event.button === Qt.RightButton) {
-                activePlayer.next();
-            } else if (event.button === Qt.LeftButton) {
+            if (event.button === Qt.LeftButton) {
                 Hyprland.dispatch('hl.dsp.global("quickshell:mediaControlsToggle")')
+            } else if (event.button === Qt.RightButton) {
+                MprisController.togglePlaying();
+            } else if (event.button === Qt.BackButton) {
+                MprisController.previous();
+            } else if (event.button === Qt.ForwardButton || event.button === Qt.MiddleButton) {
+                MprisController.next();
             }
         }
     }
