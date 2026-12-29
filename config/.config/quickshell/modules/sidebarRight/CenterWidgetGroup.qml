@@ -5,7 +5,7 @@ import "./calendar"
 import "./notifications"
 import "./todo"
 import "./updates"
-import "root:/modules/resourceMonitor"
+import "./resources"
 import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Controls
@@ -78,7 +78,7 @@ Rectangle {
 
             NotificationList {}
             UpdatesList {}
-            ResourceControlSidebar {}
+            ResourceWidget {}
         }
     }
 }

@@ -19,6 +19,43 @@ Singleton {
 	property MprisPlayer activePlayer: trackedPlayer ?? Mpris.players.values[0] ?? null;
 	signal trackChanged(reverse: bool);
 
+	readonly property var meaningfulPlayers: {
+		const realPlayers = (Mpris.players.values ?? []).filter(player => root.isRealPlayer(player));
+		return root.filterDuplicatePlayers(realPlayers);
+	}
+
+	function isRealPlayer(player) {
+		return (
+			!player.dbusName?.startsWith('org.mpris.MediaPlayer2.playerctld') &&
+			!(player.dbusName?.endsWith('.mpd') && !player.dbusName?.endsWith('MediaPlayer2.mpd'))
+		);
+	}
+
+	function filterDuplicatePlayers(players) {
+		let filtered = [];
+		let used = new Set();
+		for (let i = 0; i < players.length; ++i) {
+			if (used.has(i)) continue;
+			const p1 = players[i];
+			const group = [i];
+			for (let j = i + 1; j < players.length; ++j) {
+				const p2 = players[j];
+				const titlesMatch = p1.trackTitle && p2.trackTitle &&
+					(p1.trackTitle.includes(p2.trackTitle) || p2.trackTitle.includes(p1.trackTitle));
+				const progressMatch = Math.abs((p1.position ?? 0) - (p2.position ?? 0)) <= 2 &&
+					Math.abs((p1.length ?? 0) - (p2.length ?? 0)) <= 2;
+				if (titlesMatch || progressMatch)
+					group.push(j);
+			}
+			let chosenIdx = group.find(idx => players[idx].trackArtUrl && players[idx].trackArtUrl.length > 0);
+			if (chosenIdx === undefined)
+				chosenIdx = group[0];
+			filtered.push(players[chosenIdx]);
+			group.forEach(idx => used.add(idx));
+		}
+		return filtered;
+	}
+
 	property bool __reverse: false;
 
 	property var activeTrack;

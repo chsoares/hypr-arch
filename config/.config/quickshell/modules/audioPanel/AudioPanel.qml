@@ -4,7 +4,6 @@ import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/modules/common/functions/file_utils.js" as FileUtils
-import "root:/modules/mediaControls"
 import "root:/modules/sidebar"
 import QtQuick
 import QtQuick.Controls
@@ -44,11 +43,7 @@ Scope {
     readonly property var appPwNodes: Pipewire.nodes.values.filter(node => {
         return node.isSink && node.isStream;
     });
-    readonly property bool hasPlasmaIntegration: false
-    readonly property var meaningfulPlayers: {
-        const realPlayers = (Mpris.players.values ?? []).filter(player => isRealPlayer(player));
-        return filterDuplicatePlayers(realPlayers);
-    }
+    readonly property var meaningfulPlayers: MprisController.meaningfulPlayers
     property list<real> visualizerPoints: []
 
     readonly property bool appsCollapsed: Persistent.states.sidebar.audio.appsCollapsed
@@ -101,40 +96,6 @@ Scope {
         const chrome = 24 + 8 + mediaCard.headerHeight + playersSpacing * (playerCount - 1);
         const perPlayer = (mediaAvailableHeight - chrome) / playerCount;
         return Math.max(92, Math.min(150, perPlayer));
-    }
-
-    function isRealPlayer(player) {
-        return (
-            !(hasPlasmaIntegration && player.dbusName?.startsWith('org.mpris.MediaPlayer2.firefox')) &&
-            !(hasPlasmaIntegration && player.dbusName?.startsWith('org.mpris.MediaPlayer2.chromium')) &&
-            !player.dbusName?.startsWith('org.mpris.MediaPlayer2.playerctld') &&
-            !(player.dbusName?.endsWith('.mpd') && !player.dbusName?.endsWith('MediaPlayer2.mpd'))
-        );
-    }
-
-    function filterDuplicatePlayers(players) {
-        let filtered = [];
-        let used = new Set();
-        for (let i = 0; i < players.length; ++i) {
-            if (used.has(i)) continue;
-            const p1 = players[i];
-            const group = [i];
-            for (let j = i + 1; j < players.length; ++j) {
-                const p2 = players[j];
-                const titlesMatch = p1.trackTitle && p2.trackTitle &&
-                    (p1.trackTitle.includes(p2.trackTitle) || p2.trackTitle.includes(p1.trackTitle));
-                const progressMatch = Math.abs((p1.position ?? 0) - (p2.position ?? 0)) <= 2 &&
-                    Math.abs((p1.length ?? 0) - (p2.length ?? 0)) <= 2;
-                if (titlesMatch || progressMatch)
-                    group.push(j);
-            }
-            let chosenIdx = group.find(idx => players[idx].trackArtUrl && players[idx].trackArtUrl.length > 0);
-            if (chosenIdx === undefined)
-                chosenIdx = group[0];
-            filtered.push(players[chosenIdx]);
-            group.forEach(idx => used.add(idx));
-        }
-        return filtered;
     }
 
     function volumeMood(volume: real, muted: bool): string {

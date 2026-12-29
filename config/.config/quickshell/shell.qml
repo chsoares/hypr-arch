@@ -11,7 +11,6 @@ import "./modules/backgroundWidgets/"
 import "./modules/bar/"
 import "./modules/batteryPanel/"
 import "./modules/bluetoothPanel/"
-import "./modules/calendarMonitor/"
 import "./modules/cheatsheet/"
 import "./modules/dock/"
 import "./modules/mediaControls/"
@@ -20,9 +19,6 @@ import "./modules/notificationPopup/"
 import "./modules/onScreenDisplay/"
 import "./modules/onScreenKeyboard/"
 import "./modules/overview/"
-import "./modules/resourceMonitor/"
-import "./modules/weatherMonitor/"
-import "./modules/clockMonitor/"
 import "./modules/screenCorners/"
 import "./modules/session/"
 import "./modules/sidebarRight/"
@@ -42,7 +38,6 @@ ShellRoot {
     property bool enableBluetoothPanel: true
     property bool enableNetworkPanel: true
     property bool enableBackgroundWidgets: true
-    property bool enableCalendarMonitor: true
     property bool enableCheatsheet: true
     property bool enableDock: false
     property bool enableMediaControls: true
@@ -52,9 +47,6 @@ ShellRoot {
     property bool enableOnScreenKeyboard: true
     property bool enableOverview: true
     property bool enableReloadPopup: true
-    property bool enableResourceMonitor: true
-    property bool enableWeatherMonitor: true
-    property bool enableClockMonitor: true
     property bool enableScreenCorners: true
     property bool enableSession: true
     property bool enableSidebarRight: true
@@ -74,7 +66,6 @@ ShellRoot {
     LazyLoader { active: enableBluetoothPanel; component: BluetoothPanel {} }
     LazyLoader { active: enableNetworkPanel; component: NetworkPanel {} }
     LazyLoader { active: enableBackgroundWidgets; component: BackgroundWidgets {} }
-    LazyLoader { active: enableCalendarMonitor; component: CalendarMonitor {} }
     LazyLoader { active: enableCheatsheet; component: Cheatsheet {} }
     LazyLoader { active: enableDock; component: Dock {} }
     LazyLoader { active: enableMediaControls; component: MediaControls {} }
@@ -84,9 +75,6 @@ ShellRoot {
     LazyLoader { active: enableOnScreenKeyboard; component: OnScreenKeyboard {} }
     LazyLoader { active: enableOverview; component: Overview {} }
     LazyLoader { active: enableReloadPopup; component: ReloadPopup {} }
-    LazyLoader { active: enableResourceMonitor; component: ResourceMonitor {} }
-    LazyLoader { active: enableWeatherMonitor; component: WeatherMonitor {} }
-    LazyLoader { active: enableClockMonitor; component: ClockMonitor {} }
     LazyLoader { active: enableScreenCorners; component: ScreenCorners {} }
     LazyLoader { active: enableSession; component: Session {} }
     LazyLoader { active: enableSidebarRight; component: SidebarRight {} }
