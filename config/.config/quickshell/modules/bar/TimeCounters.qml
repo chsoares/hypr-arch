@@ -88,5 +88,36 @@ Item {
                 onClicked: root.openTimers(1)
             }
         }
+
+        Item {
+            visible: Pomodoro.showInBar
+            implicitWidth: pomodoroRow.implicitWidth
+            implicitHeight: pomodoroRow.implicitHeight
+
+            RowLayout {
+                id: pomodoroRow
+                spacing: 4
+
+                MaterialSymbol {
+                    text: "self_improvement"
+                    iconSize: Appearance.font.pixelSize.larger
+                    fill: 0
+                    color: Appearance.colors.colOnLayer0
+                }
+
+                StyledText {
+                    text: Pomodoro.formattedRemaining
+                    font.family: Appearance.font.family.monospace
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: Appearance.colors.colOnLayer0
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.openTimers(2)
+            }
+        }
     }
 }

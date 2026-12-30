@@ -27,6 +27,7 @@ Singleton {
     property string remindersPath: FileUtils.trimFileProtocol(`${Directories.state}/user/reminders.json`)
     property string countdownTimerPath: FileUtils.trimFileProtocol(`${Directories.state}/user/countdown-timer.json`)
     property string stopwatchPath: FileUtils.trimFileProtocol(`${Directories.state}/user/stopwatch.json`)
+    property string pomodoroPath: FileUtils.trimFileProtocol(`${Directories.state}/user/pomodoro.json`)
     property string notificationsPath: FileUtils.trimFileProtocol(`${Directories.cache}/notifications/notifications.json`)
     property string generatedMaterialThemePath: FileUtils.trimFileProtocol(`${Directories.state}/user/generated/colors.json`)
     property string cliphistDecode: FileUtils.trimFileProtocol(`/tmp/quickshell/media/cliphist`)

@@ -247,22 +247,28 @@ reused as a standard, add a named token (for example
     Enter saves and Esc closes.
   - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro** with
     selected pills in `colPrimary`/`m3onPrimary` and centered icon+label content.
-    Bottom controls: play is always centered horizontally in the panel,
-    accent background (`colAccent`/`m3onAccent`), other controls white
-    (`colOnLayer1`) distributed around it; the eye is always the last button
-    in all three modes, white when active and gray (`colSubtext`) when
-    inactive, never filled (`fill: 0`).
-    - Stopwatch: reset left, play center, eye right; no notifications; laps
-      omitted.
-    - Timer: single countdown with minutes input; reset left, play center,
-      eye right; eye toggles bar visibility (`showInBar`, default on); bar
-      shows the same icon (`hourglass_empty`) + remaining time; completion
-      notification has `×` and clock-icon `+5 min`.
-    - Pomodoro: UI placeholder only (Focus time from config, cycle dots,
-      reset left / play center / skip and eye right); eye toggles a local
-      placeholder visibility state; functionality defined later.
+    All three modes share the same vertical skeleton inside the tab: fixed
+    header slot 24px, number/input slot 60px, dots slot 20px, controls slot
+    44px, with equal flex spacers above/below — so every big number/input sits
+    at the same y and every play/reset/eye control aligns across modes.
+    Controls: play always centered horizontally in the panel, accent
+    background (`colAccent`/`m3onAccent`); reset always left of play and eye
+    always last on the right in all modes, white (`colOnLayer1`) when active
+    and gray (`colSubtext`) when eye inactive, eye `fill: 0`.
+    - Stopwatch: reset / play / eye; no notifications; laps omitted.
+    - Timer: single countdown with aligned **H/M/S** input boxes (74×48,
+      `colSecondaryContainer`, units `h`/`m`/`s`, monospace) in the same
+      number slot; reset/play/eye; eye toggles bar visibility (`showInBar`,
+      default on); completion notification has `×` and clock-icon `+5 min`.
+    - Pomodoro: real Focus / Short break / Long break cycle using
+      `time.pomodoro` config (focus, breakTime, longBreak,
+      cyclesBeforeLongBreak); phase title in the header slot with previous /
+      next buttons beside it; cycle dots in the dots slot; reset/play/eye
+      controls. Auto-advances phases, shows an internal notification with
+      clock-icon `+5 min` (extends current phase), supports pause/resume/reset
+      and manual prev/next; bar visibility via eye (`showInBar`, default off).
     - Bar counters use the same icons as their panel modes (`timer` for
-      Stopwatch, `hourglass_empty` for Timer, future `self_improvement` for
+      Stopwatch, `hourglass_empty` for Timer, `self_improvement` for
       Pomodoro), `colOnLayer0` icons/text matching the right bar info group,
       `fill: 0`, and monospace text for now.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector

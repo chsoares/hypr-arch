@@ -11,7 +11,6 @@ Item {
     id: root
 
     property int mode: GlobalStates.leftSidebarTimerMode
-    property bool pomodoroShowInBar: false
     readonly property var modes: [
         {"id": 0, "label": qsTr("Stopwatch"), "icon": "timer"},
         {"id": 1, "label": qsTr("Timer"), "icon": "hourglass_empty"},
@@ -30,15 +29,41 @@ Item {
         return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
     }
 
+    function durationSeconds(): int {
+        return Math.max(0, Math.round(Number(hoursField.text) || 0) * 3600
+            + Math.round(Number(minsField.text) || 0) * 60
+            + Math.round(Number(secsField.text) || 0));
+    }
+
+    function fillDurationFields() {
+        const total = Math.max(60, Math.round(CountdownTimer.configuredSeconds || 300));
+        hoursField.text = String(Math.floor(total / 3600));
+        minsField.text = String(Math.floor((total % 3600) / 60));
+        secsField.text = String(total % 60);
+    }
+
+    function startTimerFromFields() {
+        const total = root.durationSeconds();
+        if (total > 0)
+            CountdownTimer.start(total);
+    }
+
+    Connections {
+        target: CountdownTimer
+        function onActiveChanged() {
+            if (!CountdownTimer.active)
+                root.fillDurationFields();
+        }
+    }
+
+    Component.onCompleted: root.fillDurationFields()
+
     component TimerControls: Item {
         id: controls
         property bool playing: false
-        property bool showReset: true
-        property bool showSkip: false
         property bool eyeActive: false
         signal playClicked()
         signal resetClicked()
-        signal skipClicked()
         signal eyeClicked()
 
         implicitHeight: 44
@@ -64,12 +89,9 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 color: Appearance.m3colors.m3onAccent
             }
-
         }
 
         RippleButton {
-            id: resetButton
-            visible: controls.showReset
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: playButton.left
             anchors.rightMargin: 16
@@ -85,34 +107,12 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 color: Appearance.colors.colOnLayer1
             }
-
         }
 
         RippleButton {
-            id: skipButton
-            visible: controls.showSkip
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: playButton.right
             anchors.leftMargin: 16
-            implicitWidth: 34
-            implicitHeight: 34
-            buttonRadius: Appearance.rounding.full
-            onClicked: controls.skipClicked()
-
-            contentItem: MaterialSymbol {
-                text: "skip_next"
-                iconSize: Appearance.font.pixelSize.larger
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                color: Appearance.colors.colOnLayer1
-            }
-
-        }
-
-        RippleButton {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: controls.showSkip ? skipButton.right : playButton.right
-            anchors.leftMargin: controls.showSkip ? 12 : 16
             implicitWidth: 34
             implicitHeight: 34
             buttonRadius: Appearance.rounding.full
@@ -126,13 +126,72 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 color: controls.eyeActive ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
             }
+        }
+    }
 
+    component PhaseNavButton: RippleButton {
+        id: button
+        property string iconName: ""
+        implicitWidth: 28
+        implicitHeight: 28
+        buttonRadius: Appearance.rounding.full
+        contentItem: MaterialSymbol {
+            text: button.iconName
+            iconSize: Appearance.font.pixelSize.normal
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: Appearance.colors.colOnLayer1
+        }
+    }
+
+    component UnitField: Rectangle {
+        id: unitRoot
+        property string unit: ""
+        property string placeholder: ""
+        property int maxValue: 59
+        property alias text: field.text
+        property alias input: field
+        width: 74
+        height: 48
+        radius: Appearance.rounding.small
+        color: Appearance.colors.colSecondaryContainer
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 6
+            spacing: 3
+
+            TextField {
+                id: field
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                placeholderText: unitRoot.placeholder
+                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                color: Appearance.colors.colOnSecondaryContainer
+                selectionColor: Appearance.colors.colSecondaryContainerActive
+                selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                font.pixelSize: Appearance.font.pixelSize.large
+                font.family: Appearance.font.family.monospace
+                background: null
+                padding: 0
+                validator: IntValidator { bottom: 0; top: unitRoot.maxValue }
+                onAccepted: root.startTimerFromFields()
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                text: unitRoot.unit
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.3)
+            }
         }
     }
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 8
+        spacing: 0
 
         RowLayout {
             Layout.fillWidth: true
@@ -160,156 +219,174 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // Stopwatch
-            Item {
+            ColumnLayout {
                 anchors.fill: parent
-                visible: root.mode === 0
+                spacing: 0
 
-                ColumnLayout {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
+                Item {
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 0
+                }
 
+                // Shared header slot: Pomodoro phase title + prev/next
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24
+
+                    RowLayout {
+                        anchors.centerIn: parent
+                        visible: root.mode === 2
+                        spacing: 8
+
+                        PhaseNavButton {
+                            iconName: "skip_previous"
+                            onClicked: Pomodoro.skipPrevious()
+                        }
+
+                        StyledText {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: Pomodoro.phaseLabel()
+                            font.pixelSize: Appearance.font.pixelSize.normal
+                            color: Appearance.colors.colSubtext
+                        }
+
+                        PhaseNavButton {
+                            iconName: "skip_next"
+                            onClicked: Pomodoro.skipNext()
+                        }
+                    }
+                }
+
+                // Shared number/input slot
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 60
+
+                    // Stopwatch number
                     StyledText {
-                        Layout.alignment: Qt.AlignHCenter
+                        anchors.centerIn: parent
+                        visible: root.mode === 0
                         text: Stopwatch.formattedLong
                         font.family: Appearance.font.family.monospace
                         font.pixelSize: Appearance.font.pixelSize.huge * 2
                         color: Appearance.colors.colOnLayer1
                     }
 
-                    TimerControls {
-                        Layout.fillWidth: true
-                        playing: Stopwatch.running
-                        showReset: true
-                        showSkip: false
-                        eyeActive: Stopwatch.showInBar
-                        onPlayClicked: Stopwatch.toggle()
-                        onResetClicked: Stopwatch.reset()
-                        onEyeClicked: Stopwatch.toggleBar()
-                    }
-                }
-            }
-
-            // Timer
-            Item {
-                anchors.fill: parent
-                visible: root.mode === 1
-
-                ColumnLayout {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 12
-
+                    // Timer number
                     StyledText {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: CountdownTimer.active
+                        anchors.centerIn: parent
+                        visible: root.mode === 1 && CountdownTimer.active
                         text: CountdownTimer.formattedRemaining
                         font.family: Appearance.font.family.monospace
                         font.pixelSize: Appearance.font.pixelSize.huge * 2
                         color: Appearance.colors.colOnLayer1
                     }
 
-                    TextField {
-                        id: minutesField
-                        visible: !CountdownTimer.active
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: 96
-                        implicitHeight: 38
-                        padding: 10
-                        color: Appearance.m3colors.m3onSurface
-                        placeholderText: qsTr("Minutes")
-                        placeholderTextColor: Appearance.m3colors.m3outline
-                        validator: IntValidator { bottom: 1 }
-                        text: String(Math.max(1, Math.round(CountdownTimer.configuredSeconds / 60)))
-                        onAccepted: {
-                            const minutes = Number(minutesField.text);
-                            if (isFinite(minutes) && minutes > 0)
-                                CountdownTimer.start(minutes * 60);
+                    // Timer input (idle)
+                    RowLayout {
+                        anchors.centerIn: parent
+                        visible: root.mode === 1 && !CountdownTimer.active
+                        spacing: 6
+
+                        UnitField {
+                            id: hoursField
+                            unit: qsTr("h")
+                            placeholder: "HH"
+                            maxValue: 99
                         }
-                        background: Rectangle {
-                            anchors.fill: parent
-                            radius: Appearance.rounding.small
-                            border.width: 2
-                            border.color: minutesField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                            color: "transparent"
+                        UnitField {
+                            id: minsField
+                            unit: qsTr("m")
+                            placeholder: "MM"
+                            maxValue: 59
+                        }
+                        UnitField {
+                            id: secsField
+                            unit: qsTr("s")
+                            placeholder: "SS"
+                            maxValue: 59
                         }
                     }
 
-                    TimerControls {
-                        Layout.fillWidth: true
-                        playing: CountdownTimer.running
-                        showReset: CountdownTimer.active
-                        showSkip: false
-                        eyeActive: CountdownTimer.showInBar
-                        onPlayClicked: {
-                            if (CountdownTimer.active) {
-                                CountdownTimer.toggle();
-                            } else {
-                                const minutes = Number(minutesField.text);
-                                if (isFinite(minutes) && minutes > 0)
-                                    CountdownTimer.start(minutes * 60);
-                            }
-                        }
-                        onResetClicked: CountdownTimer.reset()
-                        onEyeClicked: CountdownTimer.toggleBar()
-                    }
-                }
-            }
-
-            // Pomodoro placeholder
-            Item {
-                anchors.fill: parent
-                visible: root.mode === 2
-
-                ColumnLayout {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 10
-
+                    // Pomodoro number
                     StyledText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("Focus")
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colSubtext
-                    }
-
-                    StyledText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: root.formatSeconds(Config.options?.time?.pomodoro?.focus ?? 1500)
+                        anchors.centerIn: parent
+                        visible: root.mode === 2
+                        text: Pomodoro.formattedRemaining
                         font.family: Appearance.font.family.monospace
                         font.pixelSize: Appearance.font.pixelSize.huge * 2
                         color: Appearance.colors.colOnLayer1
                     }
+                }
+
+                // Shared dots slot (used by Pomodoro)
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 20
 
                     RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
+                        anchors.centerIn: parent
+                        visible: root.mode === 2
                         spacing: 6
 
                         Repeater {
-                            model: Config.options?.time?.pomodoro?.cyclesBeforeLongBreak ?? 4
+                            model: Pomodoro.cycles
                             Rectangle {
                                 width: 6
                                 height: 6
                                 radius: width / 2
-                                color: index === 0
+                                color: index < Pomodoro.completedFocuses
                                     ? Appearance.colors.colPrimary
                                     : Appearance.colors.colSecondaryContainer
                             }
                         }
                     }
+                }
+
+                // Shared controls slot
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 44
 
                     TimerControls {
-                        Layout.fillWidth: true
-                        playing: false
-                        showReset: true
-                        showSkip: true
-                        eyeActive: root.pomodoroShowInBar
-                        onEyeClicked: root.pomodoroShowInBar = !root.pomodoroShowInBar
+                        anchors.fill: parent
+                        visible: root.mode === 0
+                        playing: Stopwatch.running
+                        eyeActive: Stopwatch.showInBar
+                        onPlayClicked: Stopwatch.toggle()
+                        onResetClicked: Stopwatch.reset()
+                        onEyeClicked: Stopwatch.toggleBar()
                     }
+
+                    TimerControls {
+                        anchors.fill: parent
+                        visible: root.mode === 1
+                        playing: CountdownTimer.running
+                        eyeActive: CountdownTimer.showInBar
+                        onPlayClicked: {
+                            if (CountdownTimer.active)
+                                CountdownTimer.toggle();
+                            else
+                                root.startTimerFromFields();
+                        }
+                        onResetClicked: CountdownTimer.reset()
+                        onEyeClicked: CountdownTimer.toggleBar()
+                    }
+
+                    TimerControls {
+                        anchors.fill: parent
+                        visible: root.mode === 2
+                        playing: Pomodoro.running
+                        eyeActive: Pomodoro.showInBar
+                        onPlayClicked: Pomodoro.toggle()
+                        onResetClicked: Pomodoro.reset()
+                        onEyeClicked: Pomodoro.toggleBar()
+                    }
+                }
+
+                Item {
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 0
                 }
             }
         }
