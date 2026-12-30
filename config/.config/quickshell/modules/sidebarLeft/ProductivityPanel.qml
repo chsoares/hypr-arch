@@ -19,7 +19,7 @@ Rectangle {
     property int selectedTab: GlobalStates.leftSidebarTab
     readonly property var tabButtonList: [
         {"icon": "checklist", "name": qsTr("To Do")},
-        {"icon": "alarm", "name": qsTr("Alarms")},
+        {"icon": "reminder", "name": qsTr("Alarms")},
         {"icon": "timer", "name": qsTr("Timers")}
     ]
 

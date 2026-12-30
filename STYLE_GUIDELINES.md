@@ -211,11 +211,15 @@ reused as a standard, add a named token (for example
     centered input box (city-box pattern: height 38, radius `small`,
     `colSecondaryContainer`, no scrim/title/extra card) with a text field and
     trailing 28×28 check / close buttons.
-  - **Alarms/Reminders**: mixed triggers — exact time, duration timer, next
-    unlock, next boot/wake; no bar presence. Fires a critical notification
-    with actions `15 min` / `1 h` (snooze) and `Dismiss`; repeat-daily is a
-    repeat icon toggle on time/duration rows. Unlock triggers also fire on
-    boot/wake. Event triggers are one-shot.
+  - **Alarms/Reminders**: tab icon `reminder`; mixed triggers — exact time,
+    duration timer, next unlock, next boot/wake; no bar presence. Fires a
+    critical notification with actions `15 min` / `1 h` (snooze) and
+    `Dismiss`; repeat-daily is a repeat icon toggle on time rows. Unlock
+    triggers also fire on boot/wake. Event triggers are one-shot.
+    Add/edit box (no scrim/title): label box with repeat button inline, trigger
+    pills row, then `HH:MM` time input or separate `HH` `MM` `SS` boxes with
+    `h`/`m`/`s` units for Timer; repeat button is disabled/greyed for
+    non-time triggers; trailing check/x icon buttons.
   - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro**.
     - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
       visibility (`visibility` on = shown). Laps intentionally omitted.

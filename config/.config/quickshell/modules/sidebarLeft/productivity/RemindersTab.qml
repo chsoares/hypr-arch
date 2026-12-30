@@ -1,5 +1,6 @@
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/services"
 import QtQuick
 import QtQuick.Controls
@@ -13,12 +14,40 @@ Item {
     property string editType: "time"
     property bool editRepeat: false
 
+    readonly property bool canSave: {
+        if (root.editType === "time") {
+            const parts = timeField.text.trim().split(":");
+            if (parts.length !== 2)
+                return false;
+            if (!/^\d{1,2}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]))
+                return false;
+            const h = Number(parts[0]);
+            const m = Number(parts[1]);
+            return h >= 0 && h <= 23 && m >= 0 && m <= 59;
+        }
+        if (root.editType === "duration") {
+            const h = Number(hoursField.text);
+            const m = Number(minsField.text);
+            const s = Number(secsField.text);
+            return Number.isInteger(h) && Number.isInteger(m) && Number.isInteger(s)
+                && h >= 0 && m >= 0 && m <= 59 && s >= 0 && s <= 59
+                && (h * 3600 + m * 60 + s) > 0;
+        }
+        return true;
+    }
+
     function iconFor(type: string): string {
         if (type === "time") return "schedule";
         if (type === "duration") return "hourglass_empty";
         if (type === "unlock") return "lock_open";
         if (type === "bootwake") return "restart_alt";
-        return "alarm";
+        return "reminder";
+    }
+
+    function setType(type: string) {
+        root.editType = type;
+        if (type !== "time")
+            root.editRepeat = false;
     }
 
     function openAdd() {
@@ -27,54 +56,60 @@ Item {
         root.editRepeat = false;
         labelField.text = "";
         timeField.text = "08:00";
-        minutesField.text = "10";
+        hoursField.text = "0";
+        minsField.text = "10";
+        secsField.text = "0";
         root.showDialog = true;
+        Qt.callLater(() => labelField.forceActiveFocus());
     }
 
     function openEdit(item) {
         root.editingId = item.id;
         root.editType = item.type;
-        root.editRepeat = !!item.repeatDaily;
+        root.editRepeat = item.type === "time" ? !!item.repeatDaily : false;
         labelField.text = item.label ?? "";
         timeField.text = item.type === "time" ? (item.time ?? "08:00") : "08:00";
-        minutesField.text = item.type === "duration" ? String(Math.max(1, Math.round((item.durationSeconds ?? 600) / 60))) : "10";
+        const total = Math.max(0, Math.round(Number(item.durationSeconds) || 0));
+        hoursField.text = String(Math.floor(total / 3600));
+        minsField.text = String(Math.floor((total % 3600) / 60));
+        secsField.text = String(total % 60);
         root.showDialog = true;
+        Qt.callLater(() => labelField.forceActiveFocus());
+    }
+
+    function closeDialog() {
+        root.showDialog = false;
+        fabButton.focus = true;
+    }
+
+    function durationSeconds(): int {
+        return Math.max(0, Math.round(Number(hoursField.text) || 0) * 3600
+            + Math.round(Number(minsField.text) || 0) * 60
+            + Math.round(Number(secsField.text) || 0));
     }
 
     function saveDialog() {
-        const label = labelField.text.trim();
+        if (!root.canSave)
+            return;
         const isTime = root.editType === "time";
         const isDuration = root.editType === "duration";
-        const timeVal = timeField.text.trim();
-        const minutes = Number(minutesField.text.trim());
-        if (isTime) {
-            const parts = timeVal.split(":");
-            if (parts.length !== 2 || !/^\d{1,2}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]))
-                return;
-            const h = Number(parts[0]);
-            const m = Number(parts[1]);
-            if (h < 0 || h > 23 || m < 0 || m > 59)
-                return;
-        }
-        if (isDuration && (!isFinite(minutes) || minutes <= 0))
-            return;
         const data = {
-            "label": label,
+            "label": labelField.text.trim(),
             "type": root.editType,
-            "repeatDaily": (isTime || isDuration) ? root.editRepeat : false,
-            "time": isTime ? timeVal.padStart(5, "0") : "08:00",
-            "durationSeconds": isDuration ? Math.round(minutes * 60) : 600
+            "repeatDaily": isTime ? root.editRepeat : false,
+            "time": isTime ? timeField.text.trim() : "08:00",
+            "durationSeconds": isDuration ? root.durationSeconds() : 600
         };
         if (root.editingId >= 0)
             Reminders.updateItem(root.editingId, data);
         else
             Reminders.addItem(data);
-        root.showDialog = false;
+        root.closeDialog();
     }
 
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Escape && root.showDialog) {
-            root.showDialog = false;
+            root.closeDialog();
             event.accepted = true;
         }
     }
@@ -151,7 +186,7 @@ Item {
 
                         RippleButton {
                             Layout.alignment: Qt.AlignVCenter
-                            visible: reminderRow.modelData.type === "time" || reminderRow.modelData.type === "duration"
+                            visible: reminderRow.modelData.type === "time"
                             implicitWidth: 28
                             implicitHeight: 28
                             buttonRadius: Appearance.rounding.full
@@ -224,7 +259,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 iconSize: Appearance.font.pixelSize.huge * 2
                 color: Appearance.m3colors.m3outline
-                text: "alarm"
+                text: "reminder"
             }
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
@@ -236,180 +271,266 @@ Item {
     }
 
     FloatingActionButton {
+        id: fabButton
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: 4
         anchors.bottomMargin: 4
         baseSize: 44
         iconText: "add"
+        visible: !root.showDialog
         onClicked: root.openAdd()
     }
 
-    Item {
-        anchors.fill: parent
-        z: 9999
-        visible: opacity > 0
-        opacity: root.showDialog ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.animation.elementMoveFast.duration
-                easing.type: Appearance.animation.elementMoveFast.type
-                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-            }
-        }
+    // Simple centered add/edit box, no scrim.
+    Rectangle {
+        id: editBox
+        visible: root.showDialog
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        implicitHeight: editColumn.implicitHeight + 20
+        color: Appearance.m3colors.m3surfaceContainerHigh
+        radius: Appearance.rounding.normal
+        z: 10
 
-        Rectangle {
-            anchors.fill: parent
-            radius: Appearance.rounding.small
-            color: Appearance.colors.colScrim
-            MouseArea {
-                anchors.fill: parent
-                preventStealing: true
-                propagateComposedEvents: false
-            }
-        }
-
-        Rectangle {
-            id: dialog
+        ColumnLayout {
+            id: editColumn
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: 8
-            implicitHeight: dialogColumn.implicitHeight
-            color: Appearance.colors.colSurfaceContainerHigh
-            radius: Appearance.rounding.normal
+            anchors.top: parent.top
+            anchors.margins: 10
+            spacing: 8
 
-            ColumnLayout {
-                id: dialogColumn
-                anchors.fill: parent
-                spacing: 8
-
-                StyledText {
-                    Layout.topMargin: 12
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    color: Appearance.m3colors.m3onSurface
-                    font.pixelSize: Appearance.font.pixelSize.larger
-                    text: root.editingId >= 0 ? qsTr("Edit reminder") : qsTr("Add reminder")
-                }
-
-                TextField {
-                    id: labelField
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    padding: 10
-                    color: Appearance.m3colors.m3onSurface
-                    placeholderText: qsTr("Label (optional)")
-                    placeholderTextColor: Appearance.m3colors.m3outline
-                    background: Rectangle {
-                        anchors.fill: parent
-                        radius: Appearance.rounding.verysmall
-                        border.width: 2
-                        border.color: labelField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                        color: "transparent"
-                    }
-                }
+            // Label + repeat button in the same box
+            Rectangle {
+                Layout.fillWidth: true
+                height: 38
+                radius: Appearance.rounding.small
+                color: Appearance.colors.colSecondaryContainer
 
                 RowLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    spacing: 4
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 4
+                    spacing: 6
 
-                    Repeater {
-                        model: [
-                            {"type": "time", "label": qsTr("Time"), "icon": "schedule"},
-                            {"type": "duration", "label": qsTr("Timer"), "icon": "hourglass_empty"},
-                            {"type": "unlock", "label": qsTr("Unlock"), "icon": "lock_open"},
-                            {"type": "bootwake", "label": qsTr("Boot/wake"), "icon": "restart_alt"}
-                        ]
-                        delegate: PanelPillButton {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            iconName: modelData.icon
-                            label: modelData.label
-                            active: root.editType === modelData.type
-                            onClicked: root.editType = modelData.type
+                    TextField {
+                        id: labelField
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                        placeholderText: qsTr("Label")
+                        placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                        color: Appearance.colors.colOnSecondaryContainer
+                        selectionColor: Appearance.colors.colSecondaryContainerActive
+                        selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                        font.pixelSize: Appearance.font.pixelSize.normal
+                        font.family: Appearance.font.family.main
+                        background: null
+                        padding: 0
+                        selectByMouse: true
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Escape) {
+                                root.closeDialog();
+                                event.accepted = true;
+                            }
+                        }
+                    }
+
+                    RippleButton {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: 28
+                        implicitHeight: 28
+                        buttonRadius: Appearance.rounding.full
+                        enabled: root.editType === "time"
+                        opacity: enabled ? 1 : 0.35
+                        colBackground: "transparent"
+                        colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                        colRipple: Appearance.colors.colSecondaryContainerActive
+                        onClicked: root.editRepeat = !root.editRepeat
+
+                        contentItem: MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: "repeat"
+                            iconSize: Appearance.font.pixelSize.normal
+                            color: root.editRepeat
+                                ? Appearance.colors.colAccent
+                                : Appearance.colors.colOnSecondaryContainer
                         }
                     }
                 }
+            }
+
+            // Trigger pills
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                Repeater {
+                    model: [
+                        {"type": "time", "label": qsTr("Time"), "icon": "schedule"},
+                        {"type": "duration", "label": qsTr("Timer"), "icon": "hourglass_empty"},
+                        {"type": "unlock", "label": qsTr("Unlock"), "icon": "lock_open"},
+                        {"type": "bootwake", "label": qsTr("Boot/wake"), "icon": "restart_alt"}
+                    ]
+                    delegate: PanelPillButton {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        iconName: modelData.icon
+                        label: modelData.label
+                        active: root.editType === modelData.type
+                        onClicked: root.setType(modelData.type)
+                    }
+                }
+            }
+
+            // Time input
+            Rectangle {
+                visible: root.editType === "time"
+                Layout.fillWidth: true
+                height: 38
+                radius: Appearance.rounding.small
+                color: Appearance.colors.colSecondaryContainer
 
                 TextField {
                     id: timeField
-                    visible: root.editType === "time"
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    padding: 10
-                    color: Appearance.m3colors.m3onSurface
-                    placeholderText: qsTr("Time (HH:MM)")
-                    placeholderTextColor: Appearance.m3colors.m3outline
-                    background: Rectangle {
-                        anchors.fill: parent
-                        radius: Appearance.rounding.verysmall
-                        border.width: 2
-                        border.color: timeField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                        color: "transparent"
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    verticalAlignment: TextInput.AlignVCenter
+                    placeholderText: qsTr("HH:MM")
+                    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                    color: Appearance.colors.colOnSecondaryContainer
+                    selectionColor: Appearance.colors.colSecondaryContainerActive
+                    selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    font.family: Appearance.font.family.main
+                    background: null
+                    padding: 0
+                    selectByMouse: true
+                    onAccepted: root.saveDialog()
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Escape) {
+                            root.closeDialog();
+                            event.accepted = true;
+                        }
+                    }
+                }
+            }
+
+            // Timer input: H / M / S boxes
+            RowLayout {
+                visible: root.editType === "duration"
+                Layout.fillWidth: true
+                spacing: 6
+
+                UnitField {
+                    id: hoursField
+                    unit: qsTr("h")
+                    placeholder: "HH"
+                    maxValue: 99
+                    text: "0"
+                }
+
+                UnitField {
+                    id: minsField
+                    unit: qsTr("m")
+                    placeholder: "MM"
+                    maxValue: 59
+                    text: "10"
+                }
+
+                UnitField {
+                    id: secsField
+                    unit: qsTr("s")
+                    placeholder: "SS"
+                    maxValue: 59
+                    text: "0"
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignRight
+                spacing: 6
+
+                RippleButton {
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    buttonRadius: Appearance.rounding.full
+                    onClicked: root.closeDialog()
+                    contentItem: MaterialSymbol {
+                        anchors.centerIn: parent
+                        text: "close"
+                        iconSize: Appearance.font.pixelSize.normal
+                        color: Appearance.colors.colSubtext
                     }
                 }
 
-                TextField {
-                    id: minutesField
-                    visible: root.editType === "duration"
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    padding: 10
-                    color: Appearance.m3colors.m3onSurface
-                    placeholderText: qsTr("Minutes")
-                    placeholderTextColor: Appearance.m3colors.m3outline
-                    validator: IntValidator { bottom: 1 }
-                    background: Rectangle {
-                        anchors.fill: parent
-                        radius: Appearance.rounding.verysmall
-                        border.width: 2
-                        border.color: minutesField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                        color: "transparent"
+                RippleButton {
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    buttonRadius: Appearance.rounding.full
+                    enabled: root.canSave
+                    opacity: enabled ? 1 : 0.35
+                    onClicked: root.saveDialog()
+                    contentItem: MaterialSymbol {
+                        anchors.centerIn: parent
+                        text: "check"
+                        iconSize: Appearance.font.pixelSize.normal
+                        color: Appearance.colors.colPrimary
                     }
                 }
+            }
+        }
+    }
 
-                RowLayout {
-                    visible: root.editType === "time" || root.editType === "duration"
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    spacing: 8
+    component UnitField: Rectangle {
+        id: unitRoot
+        property string unit: ""
+        property string placeholder: ""
+        property int maxValue: 59
+        property alias text: field.text
+        Layout.fillWidth: true
+        height: 38
+        radius: Appearance.rounding.small
+        color: Appearance.colors.colSecondaryContainer
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: qsTr("Repeat daily")
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnLayer1
-                    }
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 8
+            spacing: 4
 
-                    StyledSwitch {
-                        checked: root.editRepeat
-                        onClicked: root.editRepeat = !root.editRepeat
+            TextField {
+                id: field
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                placeholderText: unitRoot.placeholder
+                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                color: Appearance.colors.colOnSecondaryContainer
+                selectionColor: Appearance.colors.colSecondaryContainerActive
+                selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                font.pixelSize: Appearance.font.pixelSize.normal
+                font.family: Appearance.font.family.monospace
+                background: null
+                padding: 0
+                validator: IntValidator { bottom: 0; top: unitRoot.maxValue }
+                onAccepted: root.saveDialog()
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Escape) {
+                        root.closeDialog();
+                        event.accepted = true;
                     }
                 }
+            }
 
-                RowLayout {
-                    Layout.bottomMargin: 12
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    Layout.alignment: Qt.AlignRight
-                    spacing: 5
-
-                    DialogButton {
-                        buttonText: qsTr("Cancel")
-                        onClicked: root.showDialog = false
-                    }
-                    DialogButton {
-                        buttonText: qsTr("Save")
-                        onClicked: root.saveDialog()
-                    }
-                }
+            StyledText {
+                Layout.alignment: Qt.AlignVCenter
+                text: unitRoot.unit
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: Appearance.colors.colOnSecondaryContainer
             }
         }
     }

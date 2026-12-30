@@ -174,8 +174,4 @@ TabButton {
         }
     }
 
-    StyledToolTip {
-        content: button.buttonText
-        extraVisibleCondition: !button.showLabel && button.buttonText.length > 0
-    }
 }
