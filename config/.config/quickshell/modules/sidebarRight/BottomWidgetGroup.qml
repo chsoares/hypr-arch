@@ -2,8 +2,9 @@ import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/services"
 import "./calendar"
-import "./clock"
-import "./todo"
+import "./updates"
+import "./resources"
+import "./system"
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,20 +15,24 @@ Rectangle {
     radius: Appearance.rounding.normal
     color: Appearance.colors.colLayer2
     clip: true
-    implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : bottomWidgetGroupRow.implicitHeight
-    property int selectedTab: 1
+
+    // Updates/Resources fit the six 60px resource rows exactly; System gets a
+    // little more height for the extra wrapped values.
+    readonly property real expandedHeight: root.tabs[root.selectedTab]?.height ?? 382
+    implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : expandedHeight
+    property int selectedTab: 0
     property bool collapsed: Persistent.states.sidebar.bottomGroup.collapsed
     property var tabs: [
-        {"type": "calendar", "name": "Calendar", "icon": "calendar_month", "widget": calendarWidget}, 
-        {"type": "clock", "name": "Clock", "icon": "schedule", "widget": clockWidget},
-        {"type": "todo", "name": "To Do", "icon": "done_outline", "widget": todoWidget}
+        {"type": "updates", "name": qsTr("Updates"), "icon": "package_2", "height": 382, "widget": updatesWidget},
+        {"type": "resources", "name": qsTr("Resources"), "icon": "memory", "height": 382, "widget": resourcesWidget},
+        {"type": "system", "name": qsTr("System"), "icon": "computer", "height": 454, "widget": systemWidget}
     ]
 
     Behavior on implicitHeight {
         NumberAnimation {
             duration: Appearance.animation.elementMove.duration
             easing.type: Appearance.animation.elementMove.type
-                easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+            easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
         }
     }
 
@@ -40,6 +45,26 @@ Rectangle {
             collapsedBottomWidgetGroupRow.opacity = 0
         }
         collapseCleanFadeTimer.start()
+    }
+
+    function collapsedSummary(): string {
+        const tab = root.tabs[root.selectedTab];
+        if (!tab)
+            return "";
+        if (tab.type === "updates") {
+            if (Updates.isLoading)
+                return `${tab.name} • ${qsTr("Checking...")}`;
+            const count = Updates.packagesList.length;
+            return count > 0
+                ? `${tab.name} • ${count} ${qsTr("updates")}`
+                : `${tab.name} • ${qsTr("Up to date")}`;
+        }
+        if (tab.type === "resources") {
+            const cpu = Math.round((ResourceUsage.cpuUsage ?? 0) * 100);
+            const ram = Math.round((ResourceUsage.memoryUsedPercentage ?? 0) * 100);
+            return `${tab.name} • ${qsTr("CPU")} ${cpu}% • ${qsTr("RAM")} ${ram}%`;
+        }
+        return tab.name;
     }
 
     Timer {
@@ -55,16 +80,15 @@ Rectangle {
     Keys.onPressed: (event) => {
         if ((event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp)
             && event.modifiers === Qt.ControlModifier) {
-            if (event.key === Qt.Key_PageDown) {
-                root.selectedTab = Math.min(root.selectedTab + 1, root.tabs.length - 1)
-            } else if (event.key === Qt.Key_PageUp) {
-                root.selectedTab = Math.max(root.selectedTab - 1, 0)
-            }
+            if (event.key === Qt.Key_PageDown)
+                root.selectedTab = Math.min(root.selectedTab + 1, root.tabs.length - 1);
+            else if (event.key === Qt.Key_PageUp)
+                root.selectedTab = Math.max(root.selectedTab - 1, 0);
             event.accepted = true;
         }
     }
 
-    // The thing when collapsed
+    // Collapsed summary row
     RowLayout {
         id: collapsedBottomWidgetGroupRow
         opacity: collapsed ? 1 : 0
@@ -79,7 +103,7 @@ Rectangle {
         }
 
         spacing: 15
-        
+
         CalendarHeaderButton {
             Layout.margins: 10
             Layout.rightMargin: 0
@@ -96,16 +120,15 @@ Rectangle {
         }
 
         StyledText {
-            property int remainingTasks: Todo.list.filter(task => !task.done).length;
             Layout.margins: 10
             Layout.leftMargin: 0
-            text: `${DateTime.collapsedCalendarFormat}   •   ${remainingTasks} task${remainingTasks > 1 ? "s" : ""}`
+            text: root.collapsedSummary()
             font.pixelSize: Appearance.font.pixelSize.large
             color: Appearance.colors.colOnLayer1
         }
     }
 
-    // The thing when expanded
+    // Expanded tabs row
     RowLayout {
         id: bottomWidgetGroupRow
 
@@ -120,10 +143,9 @@ Rectangle {
             }
         }
 
-        anchors.fill: parent 
-        height: tabStack.height
+        anchors.fill: parent
         spacing: 10
-        
+
         // Navigation rail
         Item {
             Layout.fillHeight: true
@@ -131,7 +153,7 @@ Rectangle {
             Layout.leftMargin: 10
             Layout.topMargin: 10
             width: tabBar.width
-            // Navigation rail buttons
+
             NavigationRailTabArray {
                 id: tabBar
                 anchors.verticalCenter: parent.verticalCenter
@@ -152,6 +174,7 @@ Rectangle {
                     }
                 }
             }
+
             // Collapse button
             CalendarHeaderButton {
                 anchors.left: parent.left
@@ -169,14 +192,11 @@ Rectangle {
             }
         }
 
-        // Content area: vertical slide between tabs, matching the center
-        // widget group's horizontal SwipeView motion.
+        // Content area: vertical slide between tabs.
         Item {
             id: tabStack
-            property real contentHeight: 0
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            height: contentHeight
+            Layout.fillHeight: true
             clip: true
 
             Repeater {
@@ -212,42 +232,32 @@ Rectangle {
                         sourceComponent: modelData.widget
                         focus: root.selectedTab === tabItem.tabIndex
                     }
-
-                    Binding {
-                        target: tabStack
-                        property: "contentHeight"
-                        value: tabLoader.implicitHeight
-                        when: tabItem.tabIndex === 0
-                    }
                 }
             }
         }
     }
 
-    // Calendar component
     Component {
-        id: calendarWidget
+        id: updatesWidget
 
-        CalendarWidget {
-            anchors.centerIn: parent
+        UpdatesList {
+            anchors.fill: parent
         }
     }
 
-    // Clock component
     Component {
-        id: clockWidget
-        ClockWidget {
+        id: resourcesWidget
+
+        ResourceWidget {
             anchors.fill: parent
-            anchors.margins: 5
         }
     }
 
-    // To Do component
     Component {
-        id: todoWidget
-        TodoWidget {
+        id: systemWidget
+
+        SystemWidget {
             anchors.fill: parent
-            anchors.margins: 5
         }
     }
 }

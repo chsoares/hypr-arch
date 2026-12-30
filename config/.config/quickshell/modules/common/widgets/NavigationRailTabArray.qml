@@ -14,9 +14,18 @@ Item {
     implicitHeight: tabBarColumn.implicitHeight
     implicitWidth: tabBarColumn.implicitWidth
     Layout.topMargin: 25
+    readonly property Item firstButton: {
+        for (let i = 0; i < tabBarColumn.children.length; ++i) {
+            const child = tabBarColumn.children[i];
+            if (child && child.baseSize !== undefined)
+                return child;
+        }
+        return null;
+    }
+
     Rectangle {
-        property real itemHeight: tabBarColumn.children[0].baseSize
-        property real baseHighlightHeight: tabBarColumn.children[0].baseHighlightHeight
+        property real itemHeight: root.firstButton ? root.firstButton.baseSize : 56
+        property real baseHighlightHeight: root.firstButton ? root.firstButton.baseHighlightHeight : 32
         anchors {
             top: tabBarColumn.top
             left: tabBarColumn.left
@@ -25,7 +34,10 @@ Item {
         radius: Math.min(implicitWidth, implicitHeight) / 3
         color: Appearance.colors.colSecondaryContainer
         implicitHeight: root.expanded ? itemHeight : baseHighlightHeight
-        implicitWidth: tabBarColumn.children[root.currentIndex].visualWidth
+        implicitWidth: {
+            const child = tabBarColumn.children[root.currentIndex];
+            return child && child.visualWidth !== undefined ? child.visualWidth : 0;
+        }
 
         Behavior on anchors.topMargin {
             NumberAnimation {

@@ -15,6 +15,11 @@ Singleton {
     property string distroIcon: "arch-symbolic"
     property string username: "user"
     property string hostname: "arch"
+    property string architecture: ""
+    property string kernelVersion: ""
+    property string terminalVersion: ""
+    property string shellVersion: ""
+    property string cpuInfo: ""
     property string homeUrl: ""
     property string documentationUrl: ""
     property string supportUrl: ""
@@ -30,6 +35,11 @@ Singleton {
         onTriggered: {
             getUsername.running = true
             getHostname.running = true
+            getArchitecture.running = true
+            getKernel.running = true
+            getTerminal.running = true
+            getShell.running = true
+            getCpu.running = true
             fileOsRelease.reload()
             const textOsRelease = fileOsRelease.text()
 
@@ -92,6 +102,77 @@ Singleton {
             onRead: data => {
                 root.hostname = data.trim()
             }
+        }
+    }
+
+    Process {
+        id: getArchitecture
+        command: ["uname", "-m"]
+        stdout: SplitParser {
+            onRead: data => root.architecture = data.trim()
+        }
+    }
+
+    Process {
+        id: getKernel
+        command: ["uname", "-sr"]
+        stdout: SplitParser {
+            onRead: data => root.kernelVersion = data.trim()
+        }
+    }
+
+    Process {
+        id: getTerminal
+        command: ["bash", "-c", `
+term_bin=$(jq -r '.apps.terminal // "kitty"' "\${XDG_CONFIG_HOME:-$HOME/.config}/illogical-impulse/config.json" 2>/dev/null | awk '{print $1}')
+term_bin=\${term_bin:-kitty}
+if command -v "$term_bin" >/dev/null 2>&1; then
+  term_ver=$("$term_bin" --version 2>/dev/null | head -1 | grep -oE '[0-9]+[.][0-9]+([.][0-9]+)*' | head -1)
+  echo "$(basename "$term_bin") $term_ver"
+else
+  echo "$(basename "$term_bin")"
+fi
+`]
+        stdout: SplitParser {
+            onRead: data => root.terminalVersion = data.trim()
+        }
+    }
+
+    Process {
+        id: getShell
+        command: ["bash", "-c", `
+kitty_conf="\${XDG_CONFIG_HOME:-$HOME/.config}/kitty/kitty.conf"
+shell_bin=$(awk '$1 == "shell" { print $2; exit }' "$kitty_conf" 2>/dev/null)
+if [ -z "$shell_bin" ]; then
+  shell_bin="$(getent passwd "$(id -un)" | cut -d: -f7)"
+fi
+if command -v "$shell_bin" >/dev/null 2>&1; then
+  shell_ver=$("$shell_bin" --version 2>/dev/null | head -1 | grep -oE '[0-9]+[.][0-9]+([.][0-9]+)*' | head -1)
+  echo "$(basename "$shell_bin") $shell_ver"
+else
+  echo "$(basename "$shell_bin")"
+fi
+`]
+        stdout: SplitParser {
+            onRead: data => root.shellVersion = data.trim()
+        }
+    }
+
+    Process {
+        id: getCpu
+        command: ["bash", "-c", `
+model=$(awk -F': ' '/^model name/{print $2; exit}' /proc/cpuinfo | sed -E 's/[[:space:]]+CPU[[:space:]]+@.*$//')
+cores=$(nproc)
+freq_khz=$(cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq 2>/dev/null || echo 0)
+if [ "$freq_khz" -gt 0 ] 2>/dev/null; then
+  freq=$(awk -v k="$freq_khz" 'BEGIN { printf "%.2f", k / 1000000 }')
+  echo "$model ($cores) @ $freq GHz"
+else
+  echo "$model ($cores)"
+fi
+`]
+        stdout: SplitParser {
+            onRead: data => root.cpuInfo = data.trim()
         }
     }
 

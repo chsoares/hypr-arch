@@ -203,6 +203,9 @@ reused as a standard, add a named token (for example
     `SidebarCard` title icons use neutral `colOnLayer1`.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector
     height 38, full-width forecast row, no all-caps.
+- **Main right sidebar (Arch)**:
+  - Hero header → quick toggles → notifications card → bottom widget group.
+  - Weather/calendar/todo live in `SidebarLeft`, not here.
 - **Input / selector boxes** (`WeatherPanel` city box and `AudioPanel`
   `DeviceSelector` selected row) are one pattern:
   - Height **38px**, radius `small`, `colSecondaryContainer`.
@@ -247,18 +250,26 @@ reused as a standard, add a named token (for example
     buttons use the same component at 40×40. Do not change button size when
     changing icon size.
 - **Tabs / widget groups:**
-  - **CenterWidgetGroup** (`PrimaryTabBar` + `SwipeView`): horizontal slide
-    (SwipeView `highlightMoveDuration` 250ms), icons `hugeass` 23px, labels
-    `small` 15px, button height 50, min width 160, selected icon `fill: 1` and
-    `colPrimary`; underline indicator animates; hover only changes background
-    to `colLayer1Hover`, never icon weight.
+  - **CenterWidgetGroup** is a single notifications card: `colLayer2`, radius
+    normal, padding 12, title `Notifications` (`large`, `colOnLayer1`),
+    `NotificationList` list, footer pills `Silent`/`Clear`. No tabs or other
+    pages.
   - **BottomWidgetGroup** (`NavigationRailTabArray` + `NavigationRailButton`):
-    vertical rail matching center metrics: icons `hugeass` 23px, labels
-    `small` 15px, `baseSize: 56`, highlight height 32; selected highlight
-    rounded rectangle `radius: min(width, height) / 3` in
-    `colSecondaryContainer`; selected icon `fill: 1`; hover only subtle
-    `colLayer1Hover`; no weight change on hover. Content switches with vertical
-    slide (250ms OutCubic + crossfade) using direction based on tab index.
+    tabs **Updates**, **Resources**, **System** (Updates default). Vertical
+    rail: icons `hugeass` 23px, labels `small` 15px, `baseSize: 56`, highlight
+    height 32; selected highlight rounded rectangle
+    `radius: min(width, height) / 3` in `colSecondaryContainer`; selected icon
+    `fill: 1`; hover only subtle `colLayer1Hover`; no weight change on hover.
+    Content switches with vertical slide (250ms OutCubic + crossfade) using
+    direction based on tab index. Box height fits the resource rows per tab
+    (System a bit taller for wrapped values); collapsed row summarizes the
+    active tab.
+  - **System tab**: MaterialSymbol list rows (no ascii art): leading icon 20px
+    `colAccent`, stacked label (`small`, `colSubtext`) + value (`normal`,
+    `colOnLayer1`, wrapping), trailing 28×28 `content_copy` button copying the
+    value (same pattern as Network copy buttons). Fields: User, Hostname,
+    Uptime, Distro, Kernel, Terminal, Shell, CPU, Network. Memory/disk stay in
+    Resources.
   - All tab labels sentence/title case — no all-caps.
 - **Empty states:** centered icon 44px + descriptive text 16px in
   `colSubtext`; keep compact.
@@ -324,9 +335,9 @@ reused as a standard, add a named token (for example
 Use `Appearance.animation` curves/durations; avoid inventing unrelated
 timings.
 
-- Horizontal tab content: `SwipeView` default slide (`250ms`).
 - Bottom vertical tabs: vertical slide `250ms` `OutCubic` + crossfade,
-  direction follows index movement.
+  direction follows index movement; box height transitions with the shared
+  `elementMove` curve.
 - Media ↔ Resources: crossfade + slight horizontal slide using
   `elementMoveEnter` / `elementMoveExit`; slot width animates with
   `elementMove`.

@@ -17,7 +17,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: statusRow.top
-        anchors.bottomMargin: 5
+        anchors.bottomMargin: 8
 
         clip: true
         layer.enabled: true
@@ -71,7 +71,6 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 5
 
         Layout.fillWidth: true
         implicitHeight: Math.max(

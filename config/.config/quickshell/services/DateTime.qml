@@ -13,6 +13,7 @@ Singleton {
     property string date: Qt.locale().toString(clock.date, Config.options?.time.dateFormat ?? "dddd, dd/MM")
     property string collapsedCalendarFormat: Qt.locale().toString(clock.date, "dd MMMM yyyy")
     property string uptime: "0h, 0m"
+    property string uptimeLong: "0 mins"
 
     property var clock: SystemClock {
         id: clock
@@ -39,6 +40,12 @@ Singleton {
             if (hours > 0) formatted += `${formatted ? ", " : ""}${hours}h`
             if (minutes > 0 || !formatted) formatted += `${formatted ? ", " : ""}${minutes}m`
             uptime = formatted
+
+            const longParts = []
+            if (days > 0) longParts.push(`${days} day${days === 1 ? "" : "s"}`)
+            if (hours > 0) longParts.push(`${hours} hour${hours === 1 ? "" : "s"}`)
+            if (minutes > 0 || longParts.length === 0) longParts.push(`${minutes} min${minutes === 1 ? "" : "s"}`)
+            uptimeLong = longParts.join(", ")
             interval = (Config.options?.resources?.updateInterval ?? 3) * 1000
         }
     }

@@ -17,9 +17,7 @@ Scope {
     readonly property bool open: GlobalStates.activeRightSidebar === "battery"
     property bool hasPowerProfiles: false
     property string currentProfile: ""
-    property string kernelVersion: ""
     property bool profileCollapsed: false
-    property bool systemCollapsed: false
 
     function formatDuration(seconds: real): string {
         if (!isFinite(seconds) || seconds <= 0)
@@ -115,17 +113,6 @@ Scope {
         id: powerProfileSet
         onExited: (exitCode, exitStatus) => {
             root.refreshPowerProfile();
-        }
-    }
-
-    Process {
-        id: kernelProc
-        running: true
-        command: ["uname", "-r"]
-        stdout: StdioCollector { id: kernelStdout }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0)
-                root.kernelVersion = kernelStdout.text.trim();
         }
     }
 
@@ -347,21 +334,6 @@ Scope {
                             }
                         }
                     }
-
-                    // System info
-                    CollapsibleSectionCard {
-                        title: qsTr("System")
-                        iconName: "computer"
-                        collapsed: root.systemCollapsed
-                        contentSpacing: 6
-                        onToggleRequested: root.systemCollapsed = !root.systemCollapsed
-
-                        InfoRow { label: qsTr("Distribution"); value: SystemInfo.distroName }
-                        InfoRow { label: qsTr("Hostname"); value: SystemInfo.hostname }
-                        InfoRow { label: qsTr("User"); value: SystemInfo.username }
-                        InfoRow { label: qsTr("Kernel"); value: root.kernelVersion.length > 0 ? root.kernelVersion : "—" }
-                        InfoRow { label: qsTr("Uptime"); value: DateTime.uptime }
-                    }
                 }
             }
         }
@@ -389,29 +361,6 @@ Scope {
             text: stat.value.length > 0 ? stat.value : "—"
             font.pixelSize: Appearance.font.pixelSize.normal
             color: stat.valueColor
-        }
-    }
-
-    component InfoRow: RowLayout {
-        id: row
-        property string label: ""
-        property string value: ""
-
-        Layout.fillWidth: true
-        spacing: 8
-
-        StyledText {
-            text: row.label
-            font.pixelSize: Appearance.font.pixelSize.small
-            color: Appearance.colors.colSubtext
-            Layout.preferredWidth: 110
-        }
-        StyledText {
-            Layout.fillWidth: true
-            elide: Text.ElideRight
-            font.pixelSize: Appearance.font.pixelSize.normal
-            color: Appearance.colors.colOnLayer2
-            text: row.value
         }
     }
 }
