@@ -14,5 +14,10 @@ hl.env("INPUT_METHOD", "fcitx")
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_QPA_PLATFORMTHEME", "gtk3")
 
+-- GTK4 4.24+ unconditionally creates ext_background_effect_surface_v1 with an
+-- empty blur region, which tells the compositor to stop blurring GTK windows.
+-- Disable the protocol in GTK so Hyprland applies its own blur consistently.
+hl.env("GDK_WAYLAND_DISABLE", "ext_background_effect_manager_v1")
+
 -- Virtual environment
 hl.env("ILLOGICAL_IMPULSE_VIRTUAL_ENV", home_dir .. "/.local/state/quickshell/.venv")
