@@ -8,7 +8,7 @@ local qsIsAlive = qsIpcCall .. " TEST_ALIVE"
 --! 
 ---! Shell
 hl.bind("SUPER + SUPER_L", hl.dsp.global("quickshell:overviewToggleRelease"),
-    { description = "Shell: Toggle overview/launcher", release = true })
+    { description = "Toggle overview/launcher", release = true })
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))
 hl.bind("CTRL + SUPER_L", hl.dsp.global("quickshell:overviewToggleReleaseInterrupt"))
 
@@ -16,13 +16,13 @@ hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
     { ignore_mods = true, transparent = true })
 
 hl.bind("SUPER + N", hl.dsp.global("quickshell:sidebarRightToggle"),
-    { description = "Shell: Toggle right sidebar" })
+    { description = "Toggle right sidebar" })
 hl.bind("SUPER + H", hl.dsp.global("quickshell:cheatsheetToggle"),
-    { description = "Shell: Toggle cheatsheet" })
+    { description = "Toggle cheatsheet" })
 hl.bind("SUPER + K", hl.dsp.global("quickshell:oskToggle"),
-    { description = "Shell: Toggle on-screen keyboard" })
+    { description = "Toggle on-screen keyboard" })
 
-hl.bind("SUPER + I", hl.dsp.exec_cmd(settingsApp), { description = "Shell: Settings app" })
+hl.bind("SUPER + I", hl.dsp.exec_cmd(settingsApp), { description = "Settings app" })
 hl.bind("SHIFT + SUPER + ALT + Slash",
     hl.dsp.exec_cmd("qs -p $HOME/.config/quickshell/welcome.qml"))
 
@@ -52,7 +52,7 @@ hl.bind("SUPER + ALT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SOURCE@ togg
 -- Wallpaper / Color
 hl.bind("SUPER + CTRL + ALT + W",
     hl.dsp.exec_cmd("$HOME/.config/quickshell/scripts/colors/switchwall.sh"),
-    { description = "Shell: Change wallpaper" })
+    { description = "Change wallpaper" })
 hl.bind("SUPER + CTRL + ALT + T",
     hl.dsp.exec_cmd(hyprScripts .. "/random-wallpaper.sh"))
 hl.bind("SUPER + CTRL + ALT + Y",
@@ -60,28 +60,28 @@ hl.bind("SUPER + CTRL + ALT + Y",
 
 hl.bind("SUPER + CTRL + ALT + R",
     hl.dsp.exec_cmd("killall ags agsv1 gjs ydotool qs quickshell; qs &"),
-    { description = "Shell: Restart widgets" })
+    { description = "Restart widgets" })
 
 ---! Utilities
 --# Screenshot
 hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy"),
-    { locked = true, description = "Utilities: Screenshot to clipboard" })
+    { locked = true, description = "Screenshot to clipboard" })
 hl.bind("CTRL + Print",
     hl.dsp.exec_cmd("mkdir -p $(xdg-user-dir PICTURES)/Screenshots && grim $(xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(date '+%Y-%m-%d_%H.%M.%S')\".png"),
-    { locked = true, description = "Utilities: Screenshot to file" })
+    { locked = true, description = "Screenshot to file" })
 hl.bind("SUPER + Print", hl.dsp.exec_cmd(hyprScripts .. "/hypr-snip.sh"),
-    { description = "Utilities: Screen snip editor" })
+    { description = "Screen snip editor" })
 hl.bind("SUPER + SHIFT + Print",
     hl.dsp.exec_cmd("grimblast --freeze save area - | wl-copy"),
-    { description = "Utilities: Screen snip to clipboard" })
+    { description = "Screen snip to clipboard" })
 
 --# Emoji / Clipboard
 hl.bind("SUPER + Period", hl.dsp.global("quickshell:overviewEmojiToggle"),
-    { description = "Utilities: Emoji >> clipboard" })
+    { description = "Emoji" })
 hl.bind("SUPER + Period",
     hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || " .. hyprScripts .. "/fuzzel-emoji.sh copy"))
 hl.bind("SUPER + V", hl.dsp.global("quickshell:overviewClipboardToggle"),
-    { description = "Utilities: Clipboard history >> clipboard" })
+    { description = "Clipboard history" })
 hl.bind("SUPER + V",
     hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || cliphist list | fuzzel --match-mode fzf --dmenu | cliphist decode | wl-copy"))
 
@@ -98,33 +98,34 @@ local function zoomfunction(value)
     end
 end
 hl.bind("SUPER + Minus", function() zoomfunction(-0.1) end,
-    { repeating = true, description = "Screen: Zoom out" })
+    { repeating = true, description = "Zoom out" })
 hl.bind("SUPER + Equal", function() zoomfunction(0.1) end,
-    { repeating = true, description = "Screen: Zoom in" })
+    { repeating = true, description = "Zoom in" })
 
 --! 
 ---! Window
 --# Focusing
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Window: Move" })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move" })
 hl.bind("SUPER + mouse:274", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Window: Resize" })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize" })
 
 hl.bind("ALT + F4", hl.dsp.window.close())
-hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Window: Close" })
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close" })
 hl.bind("SUPER + SHIFT + ALT + CTRL + Q", hl.dsp.exec_cmd("hyprctl kill"))
 
 --# Positioning mode
 hl.bind("SUPER + Space", hl.dsp.window.float({ action = "toggle" }),
-    { description = "Window: Float/Tile" })
+    { description = "Float/Tile" })
 hl.bind("SUPER + Y", hl.dsp.layout("togglesplit"),
-    { description = "Window: Horizontal/Vertical" })
+    { description = "Horizontal/Vertical" })
 hl.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),
-    { description = "Window: Maximize" })
+    { description = "Maximize" })
 hl.bind("SUPER + SHIFT + F",
     hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 hl.bind("SUPER + ALT + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }))
 hl.bind("SUPER + P", hl.dsp.window.pin())
 
+--#/# bind = SUPER, ; or /,, -- Adjust split ratio
 --# Split ratio
 hl.bind("SUPER + Semicolon", hl.dsp.layout("splitratio -0.1"), { repeating = true })
 hl.bind("SUPER + Slash", hl.dsp.layout("splitratio +0.1"), { repeating = true })
@@ -139,7 +140,7 @@ end
 hl.bind("SUPER + BracketLeft", hl.dsp.focus({ direction = "l" }))
 hl.bind("SUPER + BracketRight", hl.dsp.focus({ direction = "r" }))
 
---#/# bind = SUPER + SHIFT, ←/↑/→/↓,, -- Move in direction
+--#/# bind = SUPER + ALT, ←/↑/→/↓,, -- Move in direction
 for i = 1, 4 do
     local arrowkey = { "Left", "Right", "Up", "Down" }
     local focusdir = { "l", "r", "u", "d" }
@@ -174,7 +175,7 @@ hl.bind("SUPER + SHIFT + Page_Up", hl.dsp.window.move({ workspace = "-1" }))
 --# Send to scratchpad
 hl.bind("SUPER + SHIFT + S",
     hl.dsp.window.move({ workspace = "special:special", follow = false }),
-    { description = "Window: Send to scratchpad" })
+    { description = "Send to scratchpad" })
 hl.bind("SUPER + ALT + S",
     hl.dsp.window.move({ workspace = "special:special", follow = false }))
 
@@ -187,15 +188,15 @@ for i = 1, 10 do
         { description = "Workspace: Focus " .. i })
 end
 hl.bind("SUPER + Tab", hl.dsp.focus({ workspace = "previous" }),
-    { description = "Workspace: Focus previous" })
+    { description = "Focus previous" })
 
---#/# bind = CTRL + SUPER, ←/→,, -- Focus left/right
+--#/# bind = SUPER + CTRL, ←/→,, -- Focus left/right
 hl.bind("CTRL + SUPER + Right", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind("CTRL + SUPER + Left", hl.dsp.focus({ workspace = "r-1" }))
 hl.bind("CTRL + SUPER + ALT + Right", hl.dsp.focus({ workspace = "m+1" }))
 hl.bind("CTRL + SUPER + ALT + Left", hl.dsp.focus({ workspace = "m-1" }))
 
---#/# bind = SUPER, Page_↑/↓,, -- Focus left/right
+--#/# bind = SUPER, Page_↑/↓,, -- [hidden] Focus left/right
 hl.bind("CTRL + SUPER + Page_Down", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("CTRL + SUPER + Page_Up", hl.dsp.focus({ workspace = "-1" }))
 hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
@@ -211,7 +212,7 @@ hl.bind("CTRL + SUPER + ALT + mouse_down", hl.dsp.focus({ workspace = "m-1" }))
 
 --## Special
 hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("special"),
-    { description = "Workspace: Toggle scratchpad" })
+    { description = "Toggle scratchpad" })
 hl.bind("SUPER + mouse:275", hl.dsp.workspace.toggle_special("special"))
 
 hl.bind("CTRL + SUPER + BracketLeft", hl.dsp.focus({ workspace = "-1" }))
@@ -222,22 +223,22 @@ hl.bind("CTRL + SUPER + Down", hl.dsp.focus({ workspace = "r+5" }))
 --! 
 ---! Session
 hl.bind("SUPER + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"),
-    { description = "Session: Lock" })
+    { description = "Lock" })
 hl.bind("SUPER + ALT + CTRL + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind("SUPER + CTRL + ALT + L",
     hl.dsp.exec_cmd("sleep 0.1 && systemctl suspend || loginctl suspend"),
-    { locked = true, description = "Session: Sleep" })
+    { locked = true, description = "Sleep" })
 hl.bind("SUPER + CTRL + ALT + Delete",
     hl.dsp.exec_cmd("systemctl poweroff || loginctl poweroff"),
-    { description = "Session: Shut down" })
+    { description = "Shutdown" })
 
 hl.bind("CTRL + ALT + Delete", hl.dsp.global("quickshell:sessionToggle"),
-    { description = "Session: Toggle session menu" })
+    { description = "Toggle session menu" })
 hl.bind("CTRL + ALT + Delete",
     hl.dsp.exec_cmd(qsIsAlive .. " || pkill wlogout || wlogout -p layer-shell"))
 
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager),
-    { description = "Session: Task manager" })
+    { description = "Task manager" })
 
 ---! Media
 local mediaNextCommand =
@@ -250,31 +251,31 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 
 ---! Apps
-hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal), { description = "App: Terminal" })
+hl.bind("SUPER + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
 hl.bind("SUPER + T", hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(terminal))
-hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "App: File manager" })
-hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "App: Browser" })
-hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "App: Code editor" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd(fileManager), { description = "File manager" })
+hl.bind("SUPER + W", hl.dsp.exec_cmd(browser), { description = "Browser" })
+hl.bind("SUPER + C", hl.dsp.exec_cmd(codeEditor), { description = "Code editor" })
 hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd(officeSoftware))
-hl.bind("SUPER + X", hl.dsp.exec_cmd(textEditor), { description = "App: Text editor" })
+hl.bind("SUPER + X", hl.dsp.exec_cmd(textEditor), { description = "Text editor" })
 
 --# Custom apps
 hl.bind("SUPER + B",
     hl.dsp.exec_cmd("pgrep qalculate && hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"calc\")' || qalculate-gtk"),
-    { description = "App: Calculator" })
+    { description = "Calculator" })
 hl.bind("SUPER + O",
     hl.dsp.exec_cmd("obsidian -enable-features=UseOzonePlatform -ozone-platform=wayland"),
-    { description = "App: Obsidian" })
+    { description = "Obsidian" })
 hl.bind("SUPER + A",
     hl.dsp.exec_cmd("claude-desktop-native -enable-features=UseOzonePlatform -ozone-platform=wayland"),
-    { description = "App: Claude" })
+    { description = "Claude" })
 hl.bind("SUPER + M",
     hl.dsp.exec_cmd("pgrep spotify && hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"spotify\")' || spotify --enable-features=UseOzonePlatform --ozone-platform=wayland"),
-    { description = "App: Spotify" })
+    { description = "Spotify" })
 hl.bind("SUPER + Z",
     hl.dsp.exec_cmd("pgrep -f ferdium && hyprctl dispatch 'hl.dsp.workspace.toggle_special(\"ferdium\")' || ferdium --enable-features=UseOzonePlatform --ozone-platform=wayland"),
-    { description = "App: Ferdium" })
+    { description = "Ferdium" })
 
 ---! Testing
 --# Testing

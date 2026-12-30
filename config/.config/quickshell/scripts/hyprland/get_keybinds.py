@@ -16,6 +16,17 @@ args = parser.parse_args()
 
 Variables = {}
 
+MOD_CANONICAL = {
+    "SUPER": "Super",
+    "CTRL": "Ctrl",
+    "ALT": "Alt",
+    "SHIFT": "Shift",
+}
+
+KEY_CANONICAL = {
+    "SUPER_L": "Super_L",
+}
+
 
 class KeyBinding(dict):
     def __init__(self, mods, key, dispatcher, params, comment) -> None:
@@ -191,14 +202,48 @@ def parse_lua_bind_args(dispatcher_str, args_str):
     return (dispatcher, params)
 
 
+def canonicalize_mod(mod):
+    return MOD_CANONICAL.get(mod.strip().upper(), mod.strip())
+
+
+def canonicalize_key(key):
+    key = key.strip()
+    return KEY_CANONICAL.get(key, key)
+
+
 def parse_lua_bind_key(key_str):
     """Parse 'SUPER + Q' or 'CTRL + SUPER + Left' into (mods_list, key)."""
-    parts = [p.strip() for p in re.split(r'[+ ]', key_str) if p.strip()]
+    parts = [p.strip() for p in re.split(r'[+ ,]', key_str) if p.strip()]
     if len(parts) <= 1:
-        return ([], key_str.strip())
-    key = parts[-1]
-    mods = parts[:-1]
+        return ([], canonicalize_key(key_str))
+    key = canonicalize_key(parts[-1])
+    mods = [canonicalize_mod(mod) for mod in parts[:-1]]
     return (mods, key)
+
+
+def parse_lua_comment_binding(stripped):
+    """Parse legacy summary binds like:
+    bind = SUPER + SHIFT, <-/->,, -- Move in direction
+    """
+    body = stripped.strip()
+    if body.startswith("bind"):
+        if "=" not in body:
+            return None
+        body = body.split("=", 1)[1].strip()
+    m = re.search(r',,\s*--\s*(.+)$', body)
+    if not m:
+        return None
+    comment = m.group(1).strip()
+    if comment.startswith(HIDE_COMMENT):
+        return None
+    key_spec = body[:m.start()].strip()
+    if ',' in key_spec:
+        mods_str, key = key_spec.rsplit(',', 1)
+        key = canonicalize_key(key)
+        mods = [canonicalize_mod(p) for p in re.split(r'[+\s]+', mods_str) if p.strip()]
+    else:
+        mods, key = parse_lua_bind_key(key_spec)
+    return KeyBinding(mods, key, "", "", comment)
 
 
 def extract_lua_description(flags_str):
@@ -239,9 +284,9 @@ def parse_lua_keybinds(content):
         # Comment bind pattern --#/#
         if line.lstrip().startswith(LUA_COMMENT_BIND_PATTERN):
             stripped = line.lstrip()[len(LUA_COMMENT_BIND_PATTERN):].strip()
-            if stripped:
-                current_section["keybinds"].append(
-                    KeyBinding([], "", "", "", stripped))
+            keybind = parse_lua_comment_binding(stripped)
+            if keybind is not None:
+                current_section["keybinds"].append(keybind)
             i += 1
             continue
 
@@ -323,7 +368,16 @@ def parse_lua_keybinds(content):
 
         i += 1
 
-    return result
+    def prune_empty(section):
+        kept = []
+        for child in section["children"]:
+            prune_empty(child)
+            if child["keybinds"] or child["children"]:
+                kept.append(child)
+        section["children"] = kept
+        return section
+
+    return prune_empty(result)
 
 
 def get_keybind_at_line(line_number, line_start=0):
