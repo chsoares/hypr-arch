@@ -254,7 +254,12 @@ reused as a standard, add a named token (for example
     Controls: play always centered horizontally in the panel, accent
     background (`colAccent`/`m3onAccent`); reset always left of play and eye
     always last on the right in all modes, white (`colOnLayer1`) when active
-    and gray (`colSubtext`) when eye inactive, eye `fill: 0`.
+    and gray (`colSubtext`) when eye inactive, eye `fill: 0`. Reset is white
+    and clickable only when there is state to reset, otherwise gray
+    (`colSubtext`) and disabled. Pomodoro dots are optically offset upward in
+    their slot so vertical padding matches the number and control slots.
+    Bar counters appear only while running; paused timers/stopwatch/pomodoro
+    are hidden from the bar.
     - Stopwatch: reset / play / eye; no notifications; laps omitted.
     - Timer: single countdown with aligned **H/M/S** input boxes (74×48,
       `colSecondaryContainer`, units `h`/`m`/`s`, monospace) in the same

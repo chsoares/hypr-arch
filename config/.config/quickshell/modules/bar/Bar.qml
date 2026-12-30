@@ -233,7 +233,9 @@ Scope {
                             Item { // Left widget slot | Counters over Media over Resources
                                 id: leftWidgetSlot
                                 readonly property bool countersShown: !barRoot.simplified
-                                    && (Stopwatch.showInBar || (CountdownTimer.active && CountdownTimer.showInBar) || Pomodoro.showInBar)
+                                    && ((Stopwatch.showInBar && Stopwatch.running)
+                                        || (CountdownTimer.running && CountdownTimer.showInBar)
+                                        || (Pomodoro.running && Pomodoro.showInBar))
                                 readonly property bool mediaShown: !barRoot.simplified && !countersShown && barRoot.showMedia
                                 readonly property bool resourcesShown: !barRoot.simplified
                                     && (Config.options?.bar?.resources?.enable ?? true)

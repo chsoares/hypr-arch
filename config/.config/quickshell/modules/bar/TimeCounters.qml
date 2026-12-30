@@ -28,7 +28,7 @@ Item {
         spacing: 12
 
         Item {
-            visible: Stopwatch.showInBar
+            visible: Stopwatch.showInBar && Stopwatch.running
             implicitWidth: stopwatchRow.implicitWidth
             implicitHeight: stopwatchRow.implicitHeight
 
@@ -59,7 +59,7 @@ Item {
         }
 
         Item {
-            visible: CountdownTimer.active && CountdownTimer.showInBar
+            visible: CountdownTimer.running && CountdownTimer.showInBar
             implicitWidth: timerRow.implicitWidth
             implicitHeight: timerRow.implicitHeight
 
@@ -90,7 +90,7 @@ Item {
         }
 
         Item {
-            visible: Pomodoro.showInBar
+            visible: Pomodoro.running && Pomodoro.showInBar
             implicitWidth: pomodoroRow.implicitWidth
             implicitHeight: pomodoroRow.implicitHeight
 

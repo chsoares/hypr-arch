@@ -62,6 +62,7 @@ Item {
         id: controls
         property bool playing: false
         property bool eyeActive: false
+        property bool canReset: true
         signal playClicked()
         signal resetClicked()
         signal eyeClicked()
@@ -98,6 +99,7 @@ Item {
             implicitWidth: 34
             implicitHeight: 34
             buttonRadius: Appearance.rounding.full
+            enabled: controls.canReset
             onClicked: controls.resetClicked()
 
             contentItem: MaterialSymbol {
@@ -105,7 +107,7 @@ Item {
                 iconSize: Appearance.font.pixelSize.larger
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                color: Appearance.colors.colOnLayer1
+                color: controls.canReset ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
             }
         }
 
@@ -326,6 +328,7 @@ Item {
 
                     RowLayout {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -7
                         visible: root.mode === 2
                         spacing: 6
 
@@ -353,6 +356,7 @@ Item {
                         visible: root.mode === 0
                         playing: Stopwatch.running
                         eyeActive: Stopwatch.showInBar
+                        canReset: Stopwatch.running || Stopwatch.elapsedMs > 0
                         onPlayClicked: Stopwatch.toggle()
                         onResetClicked: Stopwatch.reset()
                         onEyeClicked: Stopwatch.toggleBar()
@@ -363,6 +367,7 @@ Item {
                         visible: root.mode === 1
                         playing: CountdownTimer.running
                         eyeActive: CountdownTimer.showInBar
+                        canReset: CountdownTimer.active
                         onPlayClicked: {
                             if (CountdownTimer.active)
                                 CountdownTimer.toggle();
@@ -378,6 +383,7 @@ Item {
                         visible: root.mode === 2
                         playing: Pomodoro.running
                         eyeActive: Pomodoro.showInBar
+                        canReset: Pomodoro.active || Pomodoro.completedFocuses > 0 || Pomodoro.phase !== "focus"
                         onPlayClicked: Pomodoro.toggle()
                         onResetClicked: Pomodoro.reset()
                         onEyeClicked: Pomodoro.toggleBar()
