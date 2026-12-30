@@ -255,19 +255,25 @@ reused as a standard, add a named token (for example
     (`larger`, `colOnLayer1`) + title `Notifications` (`large`,
     `colOnLayer1`), `NotificationList` list, footer pills `Silent`/`Clear`. No
     tabs or other pages.
-  - **BottomWidgetGroup**: horizontal `PrimaryTabBar` + `SwipeView` (same
-    pattern the center widget used): tabs **Updates**, **Resources**,
-    **System** (Updates default); icons `hugeass` 23px, labels `small` 15px,
-    tab button height 50, min width 160, selected icon `fill: 1` and
-    `colPrimary`, underline indicator animates; content switches horizontally
-    with SwipeView 250ms. No vertical rail or collapse.
-  - **System tab**: MaterialSymbol list rows (no ascii art): leading icon 20px
-    `colAccent`, stacked label (`small`, `colSubtext`) + value (`normal`,
-    `colOnLayer1`, wrapping), trailing 28×28 `content_copy` button copying the
-    value (same pattern as Network copy buttons). Fields: User, Hostname,
-    Uptime, Distro, Kernel, Terminal, Shell, CPU, Network. Memory/disk stay in
-    Resources.
-  - All tab labels sentence/title case — no all-caps.
+  - **BottomWidgetGroup**: horizontal `PrimaryTabBar` + `SwipeView`: tabs
+    **System**, **Resources**, **Updates** (System default). Box-widget tabs
+    are **icon-only** (`showLabels: false`, name only in tooltip) — rule for
+    all box widget tabs from now on. Icons `hugeass` 23px, tab button height
+    50, min width 160, selected icon `fill: 1` and `colPrimary`, underline
+    indicator animates; content switches horizontally with SwipeView 250ms.
+    Card padding 12px on every side, same as other panels; no vertical rail
+    or collapse.
+  - **Tab list rows** (`ListValueRow`): compact single-line rows shared by
+    Updates/Resources/System — height 40px, spacing 2px, horizontal inset
+    10px inside the card rail; leading `MaterialSymbol` 20px `colAccent`,
+    label `normal` 16 `colOnLayer1`, right-aligned value `normal` 16
+    `colOnLayer1` (max 260px, elided), optional trailing 28×28
+    `content_copy` button. No second description line, no bold weights, no
+    extra vertical gaps.
+  - **System tab**: same `ListValueRow` with copy action on each field:
+    User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
+    No ascii art; memory/disk stay in Resources.
+  - All tab/tooltip labels sentence/title case — no all-caps.
 - **Empty states:** centered icon 44px + descriptive text 16px in
   `colSubtext`; keep compact.
 - **Popups / suggestions / menus:**

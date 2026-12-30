@@ -17,21 +17,22 @@ Rectangle {
 
     property int selectedTab: 0
     property var tabButtonList: [
-        {"icon": "package_2", "name": qsTr("Updates")},
+        {"icon": "computer", "name": qsTr("System")},
         {"icon": "memory", "name": qsTr("Resources")},
-        {"icon": "computer", "name": qsTr("System")}
+        {"icon": "package_2", "name": qsTr("Updates")}
     ]
 
-    implicitHeight: 470
+    implicitHeight: 462
 
     ColumnLayout {
-        anchors.margins: 5
+        anchors.margins: 12
         anchors.fill: parent
         spacing: 0
 
         PrimaryTabBar {
             id: tabBar
             tabButtonList: root.tabButtonList
+            showLabels: false
             externalTrackedTab: root.selectedTab
 
             function onCurrentIndexChanged(currentIndex) {
@@ -41,7 +42,7 @@ Rectangle {
 
         SwipeView {
             id: swipeView
-            Layout.topMargin: 5
+            Layout.topMargin: 8
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 10
@@ -61,9 +62,9 @@ Rectangle {
                 }
             }
 
-            UpdatesList {}
-            ResourceWidget {}
             SystemWidget {}
+            ResourceWidget {}
+            UpdatesList {}
         }
     }
 }

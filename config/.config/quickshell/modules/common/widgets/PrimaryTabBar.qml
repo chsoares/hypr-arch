@@ -10,6 +10,7 @@ ColumnLayout {
     required property var tabButtonList // Something like [{"icon": "notifications", "name": qsTr("Notifications")}, {"icon": "volume_up", "name": qsTr("Volume mixer")}]
     required property var externalTrackedTab
     property bool enableIndicatorAnimation: false
+    property bool showLabels: true
     property color colIndicator: Appearance?.colors.colPrimary ?? "#65558F"
     signal currentIndexChanged(int index)
 
@@ -44,6 +45,7 @@ ColumnLayout {
                 selected: (index == root.externalTrackedTab)
                 buttonText: modelData.name
                 buttonIcon: modelData.icon
+                showLabel: root.showLabels
                 minimumWidth: 160
             }
         }

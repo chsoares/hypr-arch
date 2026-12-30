@@ -14,6 +14,7 @@ TabButton {
     property string buttonIcon
     property real minimumWidth: 110
     property bool selected: false
+    property bool showLabel: true
     property int tabContentWidth: contentItem.children[0].implicitWidth
     property int rippleDuration: 1200
     height: buttonBackground.height
@@ -159,6 +160,7 @@ TabButton {
             }
             StyledText {
                 id: buttonTextWidget
+                visible: button.showLabel
                 Layout.alignment: Qt.AlignHCenter
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Appearance?.font.pixelSize.small
@@ -169,5 +171,10 @@ TabButton {
                 }
             }
         }
+    }
+
+    StyledToolTip {
+        content: button.buttonText
+        extraVisibleCondition: !button.showLabel && button.buttonText.length > 0
     }
 }

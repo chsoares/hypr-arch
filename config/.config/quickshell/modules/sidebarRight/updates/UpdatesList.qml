@@ -30,53 +30,17 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: statusRow.top
-        anchors.bottomMargin: 5
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        anchors.topMargin: 2
+        anchors.bottomMargin: 8
 
         model: root.packagesList
-        spacing: 3
+        spacing: 2
 
-        delegate: Rectangle {
+        delegate: ListValueRow {
+            required property var modelData
             width: listView.width
-            height: 60
-            color: "transparent"
-            radius: Appearance.rounding.small
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
-
-                MaterialSymbol {
-                    text: "package_2"
-                    iconSize: 20
-                    color: Appearance.colors.colAccent
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 2
-
-                    StyledText {
-                        text: modelData.name
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.weight: Font.Medium
-                        color: Appearance.colors.colOnLayer1
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-
-                    StyledText {
-                        text: modelData.newVersion
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.m3colors.m3outline
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-                }
-            }
+            iconName: "package_2"
+            label: modelData.name
+            value: modelData.newVersion
         }
     }
 
@@ -142,7 +106,6 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 5
 
         Layout.fillWidth: true
         implicitHeight: Math.max(

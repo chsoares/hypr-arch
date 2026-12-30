@@ -52,7 +52,7 @@ Item {
         id: flickable
         anchors.fill: parent
         contentWidth: width
-        contentHeight: systemColumn.implicitHeight + 12
+        contentHeight: systemColumn.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -63,75 +63,19 @@ Item {
         ColumnLayout {
             id: systemColumn
             width: flickable.width
-            spacing: 0
+            spacing: 2
 
             Repeater {
                 model: root.rows
 
-                delegate: Rectangle {
-                    id: row
+                delegate: ListValueRow {
                     required property var modelData
                     width: systemColumn.width
-                    implicitHeight: rowLayout.implicitHeight + 2
-                    height: implicitHeight
-                    color: "transparent"
-
-                    RowLayout {
-                        id: rowLayout
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 10
-
-                        MaterialSymbol {
-                            Layout.alignment: Qt.AlignVCenter
-                            text: row.modelData.icon
-                            iconSize: 20
-                            color: Appearance.colors.colAccent
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 0
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: row.modelData.label
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                elide: Text.ElideRight
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: row.modelData.value
-                                font.pixelSize: Appearance.font.pixelSize.normal
-                                color: row.modelData.value === "—"
-                                    ? Appearance.colors.colSubtext
-                                    : Appearance.colors.colOnLayer1
-                                wrapMode: Text.Wrap
-                            }
-                        }
-
-                        RippleButton {
-                            Layout.alignment: Qt.AlignVCenter
-                            visible: row.modelData.value !== "—"
-                            implicitWidth: 28
-                            implicitHeight: 28
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: root.copyText(row.modelData.value)
-
-                            contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "content_copy"
-                                iconSize: Appearance.font.pixelSize.normal
-                                color: Appearance.colors.colSubtext
-                            }
-                        }
-                    }
+                    iconName: modelData.icon
+                    label: modelData.label
+                    value: modelData.value
+                    showCopy: true
+                    onCopyRequested: root.copyText(modelData.value)
                 }
             }
         }
