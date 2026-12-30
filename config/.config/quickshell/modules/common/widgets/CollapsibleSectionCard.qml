@@ -12,12 +12,14 @@ Rectangle {
 
     property string title: ""
     property string iconName: ""
+    property bool collapsible: true
     property bool collapsed: false
     property real contentSpacing: 4
     property alias headerActions: headerActionsRow.data
 
     readonly property real headerHeight: headerRow.implicitHeight
     readonly property real contentHeight: contentColumn.implicitHeight
+    readonly property bool isCollapsed: card.collapsible && card.collapsed
     signal toggleRequested()
 
     default property alias content: contentColumn.data
@@ -26,7 +28,7 @@ Rectangle {
     color: Appearance.colors.colLayer2
     radius: Appearance.rounding.normal
     clip: true
-    implicitHeight: 24 + headerHeight + (collapsed ? 0 : 8 + contentHeight)
+    implicitHeight: 24 + headerHeight + (isCollapsed ? 0 : 8 + contentHeight)
 
     Behavior on implicitHeight {
         NumberAnimation {
@@ -72,6 +74,7 @@ Rectangle {
 
         RippleButton {
             Layout.alignment: Qt.AlignVCenter
+            visible: card.collapsible
             implicitWidth: 30
             implicitHeight: 30
             buttonRadius: Appearance.rounding.full
@@ -100,7 +103,7 @@ Rectangle {
             rightMargin: 12
         }
         height: contentColumn.implicitHeight
-        opacity: card.collapsed ? 0 : 1
+        opacity: card.isCollapsed ? 0 : 1
 
         Behavior on opacity {
             NumberAnimation {

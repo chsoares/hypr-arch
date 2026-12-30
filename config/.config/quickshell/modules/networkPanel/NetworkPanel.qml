@@ -23,7 +23,6 @@ Scope {
     readonly property string speedtestError: NetworkSpeed.error
     property bool detailsCollapsed: false
     property bool wifiCollapsed: false
-    property bool speedtestCollapsed: false
     readonly property bool speedtestRunning: NetworkSpeed.running
 
     // Live connection stats (while the panel is open).
@@ -214,6 +213,8 @@ Scope {
                 Network.refreshAll();
                 root.closePrompt();
                 root.resetStats();
+                if (Network.connected)
+                    root.runSpeedtest();
             } else {
                 root.resetStats();
             }
@@ -708,108 +709,109 @@ Scope {
                         }
                     }
 
-                    // Speed test
+                    // Speed test: auto-runs when the panel opens. The body has a
+                    // fixed height so running/done/error never resize the card.
                     CollapsibleSectionCard {
                         visible: Network.connected
                         title: qsTr("Speed test")
                         iconName: "speed"
-                        collapsed: root.speedtestCollapsed
-                        contentSpacing: 10
-                        onToggleRequested: root.speedtestCollapsed = !root.speedtestCollapsed
+                        collapsible: false
+                        contentSpacing: 0
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
+                        headerActions: RippleButton {
+                            implicitWidth: 30
+                            implicitHeight: 30
+                            buttonRadius: Appearance.rounding.full
+                            enabled: !root.speedtestRunning
+                            opacity: enabled ? 1 : 0.55
+                            colBackground: Appearance.colors.colLayer3Hover
+                            colBackgroundHover: Appearance.colors.colLayer3Active
+                            colRipple: Appearance.colors.colLayer3Active
+                            onClicked: root.runSpeedtest()
 
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: {
-                                    if (root.speedtestPhase === "download")
-                                        return qsTr("Testing download...");
-                                    if (root.speedtestPhase === "upload")
-                                        return qsTr("Testing upload...");
-                                    if (root.speedtestPhase === "done")
-                                        return qsTr("Last result");
-                                    if (root.speedtestPhase === "error")
-                                        return qsTr("Test failed");
-                                    return qsTr("Measure download and upload speed");
-                                }
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: root.speedtestPhase === "error"
-                                    ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colSubtext
+                            contentItem: MaterialSymbol {
+                                text: root.speedtestRunning ? "hourglass_top" : "play_arrow"
+                                iconSize: Appearance.font.pixelSize.larger
+                                horizontalAlignment: Text.AlignHCenter
+                                color: Appearance.colors.colOnLayer1
                             }
 
-                            PanelPillButton {
-                                iconName: root.speedtestRunning
-                                    ? "hourglass_top"
-                                    : (root.speedtestPhase === "done" || root.speedtestPhase === "error" ? "replay" : "play_arrow")
-                                label: root.speedtestRunning
-                                    ? qsTr("Testing...")
-                                    : (root.speedtestPhase === "done" || root.speedtestPhase === "error" ? qsTr("Run again") : qsTr("Run"))
-                                active: root.speedtestRunning
-                                enabled: !root.speedtestRunning
-                                onClicked: root.runSpeedtest()
+                            StyledToolTip {
+                                content: qsTr("Run speed test")
+                                extraVisibleCondition: !root.speedtestRunning
                             }
                         }
 
-                        Rectangle {
-                            id: speedtestBar
+                        Item {
+                            id: speedtestBody
+                            readonly property real bodyHeight: 46
                             Layout.fillWidth: true
-                            implicitHeight: 6
-                            radius: height / 2
-                            clip: true
-                            visible: root.speedtestRunning
-                            color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
+                            Layout.preferredHeight: bodyHeight
+
+                            Row {
+                                id: speedtestResults
+                                anchors.fill: parent
+                                spacing: 16
+                                visible: root.speedtestPhase === "done"
+
+                                SpeedResult {
+                                    width: (speedtestResults.width - speedtestResults.spacing) / 2
+                                    height: speedtestResults.height
+                                    iconName: "download"
+                                    label: qsTr("Download")
+                                    value: root.speedtestDownload
+                                }
+                                SpeedResult {
+                                    width: (speedtestResults.width - speedtestResults.spacing) / 2
+                                    height: speedtestResults.height
+                                    iconName: "upload"
+                                    label: qsTr("Upload")
+                                    value: root.speedtestUpload
+                                }
+                            }
 
                             Rectangle {
-                                id: speedtestPulse
-                                height: parent.height
-                                width: Math.max(28, speedtestBar.width * 0.32)
+                                id: speedtestBar
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: 6
                                 radius: height / 2
-                                color: Appearance.colors.colAccent
+                                clip: true
+                                visible: root.speedtestRunning
+                                color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
 
-                                SequentialAnimation on x {
-                                    running: root.speedtestRunning
-                                    loops: Animation.Infinite
-                                    alwaysRunToEnd: true
-                                    NumberAnimation {
-                                        from: -speedtestPulse.width
-                                        to: speedtestBar.width
-                                        duration: 1100
-                                        easing.type: Easing.InOutSine
+                                Rectangle {
+                                    id: speedtestPulse
+                                    height: parent.height
+                                    width: Math.max(28, speedtestBar.width * 0.32)
+                                    radius: height / 2
+                                    color: Appearance.colors.colAccent
+
+                                    SequentialAnimation on x {
+                                        running: root.speedtestRunning
+                                        loops: Animation.Infinite
+                                        alwaysRunToEnd: true
+                                        NumberAnimation {
+                                            from: -speedtestPulse.width
+                                            to: speedtestBar.width
+                                            duration: 1100
+                                            easing.type: Easing.InOutSine
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 12
-
-                            SpeedResult {
-                                Layout.fillWidth: true
-                                iconName: "download"
-                                label: qsTr("Download")
-                                value: root.speedtestDownload
-                                active: root.speedtestPhase === "download"
+                            StyledText {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: root.speedtestPhase === "error" && root.speedtestError.length > 0
+                                wrapMode: Text.Wrap
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.m3colors.m3error
+                                text: root.speedtestError
                             }
-                            SpeedResult {
-                                Layout.fillWidth: true
-                                iconName: "upload"
-                                label: qsTr("Upload")
-                                value: root.speedtestUpload
-                                active: root.speedtestPhase === "upload"
-                            }
-                        }
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: root.speedtestError.length > 0
-                            wrapMode: Text.Wrap
-                            font.pixelSize: Appearance.font.pixelSize.small
-                            color: Appearance.m3colors.m3error
-                            text: root.speedtestError
                         }
                     }
                 }
@@ -864,10 +866,8 @@ Scope {
         property string iconName: ""
         property string label: ""
         property string value: ""
-        property bool active: false
 
-        Layout.fillWidth: true
-        spacing: 4
+        spacing: 2
 
         RowLayout {
             Layout.fillWidth: true
@@ -891,10 +891,9 @@ Scope {
         StyledText {
             Layout.fillWidth: true
             elide: Text.ElideRight
-            text: result.value.length > 0 ? result.value : (result.active ? qsTr("Testing...") : "—")
-            font.family: result.value.length > 0 ? Appearance.font.family.title : Appearance.font.family.main
-            font.pixelSize: result.value.length > 0 ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
-            color: result.value.length > 0 || result.active
+            text: result.value.length > 0 ? result.value : "—"
+            font.pixelSize: Appearance.font.pixelSize.normal
+            color: result.value.length > 0
                 ? Appearance.colors.colOnLayer2
                 : Appearance.colors.colSubtext
         }

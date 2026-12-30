@@ -184,7 +184,14 @@ reused as a standard, add a named token (for example
     padding 12.
   - Collapsible sections: shared `CollapsibleSectionCard`; header icon
     `larger` in `colOnLayer1`, title `large`, collapse button 30×30 radius
-    full icon `larger`, `colLayer3Hover` background.
+    full icon `larger`, `colLayer3Hover` background. Set `collapsible: false`
+    for fixed sections whose header action (same 30×30 slot) replaces the
+    chevron; content height stays constant across states.
+  - Network Speed test: non-collapsible card, auto-runs when the panel opens;
+    header action is icon-only (`play_arrow`, `hourglass_top` while running);
+    results only show after completion in a fixed-height result line (labels
+    `small` `colSubtext`, values `normal` `colOnLayer2`), with the progress
+    bar overlaid on that line and errors in the same slot.
   - Never fork a local copy of a shared card component; fix the shared one.
 - **Left sidebar (`SidebarLeft`)**:
   - `colLayer0` window, hero margin 12, full-width `SidebarCard`s with
