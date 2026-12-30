@@ -23,6 +23,7 @@ Singleton {
         property bool darkmode: false
         property bool transparent: false
         property color m3primary_paletteKeyColor: "#91689E"
+        property color m3sourceColor: "#91689E"
         property color m3secondary_paletteKeyColor: "#837186"
         property color m3tertiary_paletteKeyColor: "#9D6A67"
         property color m3neutral_paletteKeyColor: "#7C757B"
@@ -56,6 +57,7 @@ Singleton {
         property color m3onSecondary: "#392C3D"
         property color m3secondaryContainer: "#534457"
         property color m3onSecondaryContainer: "#F2DCF3"
+        property color m3accent: "#89D0EE"
         property color m3tertiary: "#F5B7B3"
         property color m3onTertiary: "#4C2523"
         property color m3tertiaryContainer: "#BA837F"
@@ -127,6 +129,9 @@ Singleton {
         property color colPrimaryContainerHover: ColorUtils.mix(colors.colPrimaryContainer, colLayer1Hover, 0.7)
         property color colPrimaryContainerActive: ColorUtils.mix(colors.colPrimaryContainer, colLayer1Active, 0.6)
         property color colOnPrimaryContainer: m3colors.m3onPrimaryContainer
+        property color colAccent: m3colors.m3accent
+        property color colWarning: "#F5C451"
+        property color colDanger: m3colors.m3error
         property color colSecondary: m3colors.m3secondary
         property color colSecondaryHover: ColorUtils.mix(m3colors.m3secondary, colLayer1Hover, 0.85)
         property color colSecondaryActive: ColorUtils.mix(m3colors.m3secondary, colLayer1Active, 0.4)

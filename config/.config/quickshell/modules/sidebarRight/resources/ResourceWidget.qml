@@ -84,7 +84,7 @@ Rectangle {
                 MaterialSymbol {
                     text: modelData.icon
                     iconSize: 20
-                    color: Appearance.m3colors.m3primary
+                    color: Appearance.colors.colAccent
                 }
 
                 ColumnLayout {

@@ -16,9 +16,9 @@ hl.window_rule({
     border_color = "rgba({{colors.primary.default.hex_stripped}}AA) rgba({{colors.primary.default.hex_stripped}}77)",
 })
 
--- fullscreen windows
+-- fullscreen windows (applycolor.sh replaces this with the shared accent)
 hl.window_rule({
     match        = { fullscreen = 1 },
-    border_color = "rgba({{colors.primary.default.hex_stripped | auto_lightness: 50.0 }}AA)",
+    border_color = "rgba({{colors.primary.default.hex_stripped}}AA)",
     border_size  = 3,
 })

@@ -456,7 +456,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: Weather.getWeatherIcon(forecastDay.modelData.code, false)
                     iconSize: Appearance.font.pixelSize.huge
-                    color: Appearance.colors.colPrimary
+                    color: Appearance.colors.colAccent
                 }
 
                 RowLayout {

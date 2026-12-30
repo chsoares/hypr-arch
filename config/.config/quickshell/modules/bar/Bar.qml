@@ -519,8 +519,8 @@ Scope {
                                         iconSize: Appearance.font.pixelSize.larger
                                         fill: 0
                                         color: PasswordlessSudo.rebootActive
-                                            ? Appearance.m3colors.m3error
-                                            : Appearance.m3colors.m3tertiary
+                                            ? Appearance.colors.colDanger
+                                            : Appearance.colors.colWarning
                                     }
 
                                     StyledText {

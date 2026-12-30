@@ -168,22 +168,22 @@ apply_sddm() {
 }
 
 apply_hypr() {
-  # Update Hyprland colors.lua with term6 value for fullscreen border color
+  # Update Hyprland colors.lua with the shared accent color for fullscreen borders
   HYPR_COLORS_FILE="$HOME/.config/hypr/hyprland/colors.lua"
   
   if [ -f "$HYPR_COLORS_FILE" ]; then
-    # Find term6 value for hyprland border color
-    term6_value=""
+    # Find accent value for hyprland border color
+    accent_value=""
     for i in "${!colorlist[@]}"; do
-      if [[ "${colorlist[$i]}" == "\$term6" ]]; then
-        term6_value="${colorvalues[$i]#\#}"  # Remove # if present
+      if [[ "${colorlist[$i]}" == "\$accent" ]]; then
+        accent_value="${colorvalues[$i]#\#}"  # Remove # if present
         break
       fi
     done
     
-    if [ -n "$term6_value" ]; then
+    if [ -n "$accent_value" ]; then
       # Update the fullscreen window rule border color
-      sed -i --follow-symlinks "/match[[:space:]]*=[[:space:]]*{[[:space:]]*fullscreen/{n;s/border_color = \"rgba([^)]*AA)\"/border_color = \"rgba(${term6_value}AA)\"/}" "$HYPR_COLORS_FILE"
+      sed -i --follow-symlinks "/match[[:space:]]*=[[:space:]]*{[[:space:]]*fullscreen/{n;s/border_color = \"rgba([^)]*AA)\"/border_color = \"rgba(${accent_value}AA)\"/}" "$HYPR_COLORS_FILE"
     fi
     
   fi

@@ -282,7 +282,13 @@ switch() {
     # Wait for both to complete
     wait $MATUGEN_PID
     wait $PYTHON_PID
-    
+
+    # Make matugen's colors.json the source of truth for Material tokens
+    # (and derive the shared accent), keeping material_colors.scss in sync.
+    python3 "$SCRIPT_DIR/sync_matugen_palette.py" \
+        "$STATE_DIR/user/generated/colors.json" \
+        "$STATE_DIR/user/generated/material_colors.scss"
+
     # Apply colors immediately after generation
     "$SCRIPT_DIR"/applycolor.sh
     deactivate

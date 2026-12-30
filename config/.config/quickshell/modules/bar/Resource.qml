@@ -11,8 +11,8 @@ Item {
     property bool shown: true
 
     readonly property bool warningColors: Config.options?.bar?.resources?.warningColors ?? true
-    readonly property color warningColor: "#F5C451"
-    readonly property color dangerColor: Appearance.m3colors.m3error
+    readonly property color warningColor: Appearance.colors.colWarning
+    readonly property color dangerColor: Appearance.colors.colDanger
     clip: true
     visible: width > 0 && height > 0
     implicitWidth: resourceRowLayout.x < 0 ? 0 : childrenRect.width

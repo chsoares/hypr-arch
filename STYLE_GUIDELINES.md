@@ -22,8 +22,19 @@ motion.
     toggle backgrounds. Text and icons on it use `colOnSecondaryContainer`.
   - `colPrimary`: accent: selected tab icon/text, progress fills, active
     indicators, primary action toggles.
+  - `colAccent`: generated contrast accent (primary hue rotated -90° with the
+    same chroma/tone), used for secondary highlights/decorative accents
+    (weather forecast icons, secondary list icons) and the Hyprland
+    fullscreen border. Do not use it for primary selection/active states.
+  - `colWarning` (`#F5C451`) / `colDanger` (`m3error`): warning and danger
+    indicators (resource rings above 70%/90%, passwordless sudo temporary
+    yellow / reboot red).
   - `colSubtext`: secondary/supporting text and informational icons.
   - `m3error`: errors / critical urgency.
+- **Palette source of truth:** matugen's `colors.json` owns all Material 3
+  tokens (including the derived `accent`); `material_colors.scss` M3 tokens
+  must be synced from it by `sync_matugen_palette.py`. The Python generator
+  only supplies the separate terminal `term*` palette plus `success*`.
 - **Transparency is an option, not a default for overlays.** With
   `appearance.transparency` enabled, `colLayer*` colors are translucent.
   Anything that sits on top of other content (dropdowns, autocomplete, footer
