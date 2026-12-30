@@ -7,7 +7,8 @@ import Quickshell.Io
 
 /**
  * Download/upload speed test shared by the Network panel and the periodic
- * resources baseline used by the bar.
+ * resources baseline used by the bar. Uses Ookla's Speedtest CLI
+ * (speedtest.net, package ookla-speedtest-bin).
  */
 Singleton {
     id: root
@@ -30,7 +31,10 @@ Singleton {
         ? root.uploadBytesPerSec / 1024
         : 0
 
-    readonly property int autoIntervalMs: 30 * 60 * 1000
+    // A full Ookla test transfers much more data than the old curl probes,
+    // so keep the automatic resources baseline refresh infrequent. Opening
+    // the Network panel or pressing the play button still runs it on demand.
+    readonly property int autoIntervalMs: 6 * 60 * 60 * 1000
 
     function run() {
         if (root.running)
@@ -40,8 +44,8 @@ Singleton {
         root.uploadText = "";
         root.error = "";
         root.lastRun = Date.now();
-        downloadProcess.running = false;
-        downloadProcess.running = true;
+        speedtestProcess.running = false;
+        speedtestProcess.running = true;
     }
 
     function maybeAutoRun() {
@@ -57,53 +61,49 @@ Singleton {
     }
 
     Process {
-        id: downloadProcess
+        id: speedtestProcess
         running: false
         environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", `
-for url in "https://cachefly.cachefly.net/10mb.test" "https://proof.ovh.net/files/10Mb.dat" "https://speed.cloudflare.com/__down?bytes=10000000"; do
-  out=$(curl -sSL --connect-timeout 5 --max-time 20 -o /dev/null -w '%{http_code} %{size_download} %{speed_download}' "$url" 2>/dev/null) || continue
-  set -- $out
-  if [ "$1" = "200" ] && [ "$2" -ge 5000000 ] 2>/dev/null && [ "$3" != "0" ] 2>/dev/null; then
-    echo "$3"
-    exit 0
-  fi
-done
-exit 1
-`]
-        stdout: StdioCollector { id: downloadStdout }
+        command: ["bash", "-c", "exec speedtest --accept-license --accept-gdpr --format=json --progress=no 2>/dev/null"]
+        stdout: StdioCollector { id: speedtestStdout }
         onExited: (exitCode, exitStatus) => {
-            const bytesPerSecond = Number(String(downloadStdout.text ?? "").trim());
-            if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
+            if (exitCode === 127) {
                 root.phase = "error";
-                root.error = qsTr("Download test failed. Check your connection.");
+                root.error = qsTr("Speedtest CLI not installed (package ookla-speedtest-bin).");
                 return;
             }
-            root.downloadBytesPerSec = bytesPerSecond;
-            root.downloadText = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
-            root.phase = "upload";
-            uploadProcess.running = false;
-            uploadProcess.running = true;
-        }
-    }
-
-    Process {
-        id: uploadProcess
-        running: false
-        environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", "head -c 5000000 /dev/zero | curl -sS --connect-timeout 5 --max-time 20 -o /dev/null -X POST --data-binary @- -w '%{http_code} %{speed_upload}' 'https://speed.cloudflare.com/__up'"]
-        stdout: StdioCollector { id: uploadStdout }
-        onExited: (exitCode, exitStatus) => {
-            const fields = String(uploadStdout.text ?? "").trim().split(/\s+/);
-            const statusCode = fields[0];
-            const bytesPerSecond = Number(fields[1]);
-            if (exitCode !== 0 || statusCode !== "200" || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
+            if (exitCode !== 0) {
                 root.phase = "error";
-                root.error = qsTr("Upload test failed. Check your connection.");
+                root.error = qsTr("Speedtest failed. Check your connection.");
                 return;
             }
-            root.uploadBytesPerSec = bytesPerSecond;
-            root.uploadText = `${(bytesPerSecond * 8 / 1000000).toFixed(1)} Mbps`;
+            let result = null;
+            const lines = String(speedtestStdout.text ?? "").trim().split("\n");
+            for (let i = lines.length - 1; i >= 0; i--) {
+                try {
+                    const parsed = JSON.parse(lines[i]);
+                    if (parsed && parsed.type === "result") {
+                        result = parsed;
+                        break;
+                    }
+                } catch (e) {}
+            }
+            if (!result) {
+                root.phase = "error";
+                root.error = qsTr("Speedtest returned an invalid result.");
+                return;
+            }
+            const downloadBps = Number(result.download?.bandwidth ?? 0);
+            const uploadBps = Number(result.upload?.bandwidth ?? 0);
+            if (!isFinite(downloadBps) || downloadBps <= 0 || !isFinite(uploadBps) || uploadBps <= 0) {
+                root.phase = "error";
+                root.error = qsTr("Speedtest returned invalid speeds.");
+                return;
+            }
+            root.downloadBytesPerSec = downloadBps;
+            root.uploadBytesPerSec = uploadBps;
+            root.downloadText = `${(downloadBps * 8 / 1000000).toFixed(1)} Mbps`;
+            root.uploadText = `${(uploadBps * 8 / 1000000).toFixed(1)} Mbps`;
             root.phase = "done";
         }
     }

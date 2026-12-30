@@ -99,6 +99,7 @@ gnome-keyring
 polkit-gnome
 networkmanager
 nm-connection-editor
+ookla-speedtest-bin
 bluez
 bluez-utils
 openrgb
