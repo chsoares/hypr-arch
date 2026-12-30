@@ -219,10 +219,13 @@ reused as a standard, add a named token (for example
     repeat (button hidden). Unlock triggers also fire on boot/wake. Event
     triggers without repeat are one-shot.
     Snoozing creates a separate list entry at the top, titled `Snooze of
-    <parent>` with `Fires at HH:MM`, in a `colTertiaryContainer` box with
+    <parent>` with a live countdown, in a `colTertiaryContainer` box with
     `colOnTertiaryContainer` content, a toggle (enable/disable) and delete
-    action. Duration reminders show a live `MM:SS` / `H:MM:SS` countdown in the
-    list while enabled instead of the static duration.
+    action. Every reminder/snooze row uses the same rounded box geometry
+    (transparent background for normal reminders, tertiary container for
+    snoozes) and the same inner margins. Duration reminders show a live
+    `MM:SS` / `H:MM:SS` countdown in the list while enabled instead of the
+    static duration.
     Add/edit box (no scrim/title, outer `colSecondaryContainer`): label input
     bar (`m3surfaceContainerHigh`) with white/gray repeat button inline, trigger
     pills (selected `colAccent`), then `HH:MM` time input or separate `HH`

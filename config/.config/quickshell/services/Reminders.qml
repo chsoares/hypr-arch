@@ -167,6 +167,7 @@ Singleton {
             "label": label,
             "detail": detail,
             "at": Date.now() + seconds * 1000,
+            "durationSeconds": seconds,
             "enabled": true
         });
         root.snoozes = next;
@@ -258,7 +259,10 @@ Singleton {
         const snooze = next.find(x => x.id === id);
         if (!snooze)
             return;
-        snooze.enabled = snooze.enabled === false ? true : false;
+        const enabling = snooze.enabled === false;
+        snooze.enabled = enabling;
+        if (enabling && snooze.at <= Date.now())
+            snooze.at = Date.now() + Math.max(1, Number(snooze.durationSeconds) || 900) * 1000;
         root.snoozes = next;
         root.saveState();
     }

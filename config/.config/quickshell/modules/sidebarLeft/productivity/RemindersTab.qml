@@ -28,6 +28,12 @@ Item {
         return Reminders.describe(item);
     }
 
+    function snoozeDetail(snooze, nowMs): string {
+        if (snooze.enabled === false)
+            return Reminders.formatCountdown(Math.max(1, Number(snooze.durationSeconds) || 900) * 1000);
+        return Reminders.formatCountdown(Math.max(0, snooze.at - nowMs));
+    }
+
     readonly property bool canSave: {
         if (root.editType === "time") {
             const parts = timeField.text.trim().split(":");
@@ -188,7 +194,7 @@ Item {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: qsTr("Fires at %1").arg(Reminders.formatClock(snoozeRow.modelData.at))
+                                text: root.snoozeDetail(snoozeRow.modelData, root.now)
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colOnTertiaryContainer
                                 opacity: 0.75
@@ -255,8 +261,8 @@ Item {
                         id: rowLayout
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 4
-                        anchors.rightMargin: 0
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
 
