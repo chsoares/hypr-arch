@@ -13,6 +13,20 @@ Item {
     property int editingId: -1
     property string editType: "time"
     property bool editRepeat: false
+    property double now: Date.now()
+
+    Timer {
+        interval: 500
+        running: true
+        repeat: true
+        onTriggered: root.now = Date.now()
+    }
+
+    function liveDetail(item, nowMs): string {
+        if (item.type === "duration" && item.enabled && item.nextTrigger > 0)
+            return Reminders.formatCountdown(item.nextTrigger - nowMs);
+        return Reminders.describe(item);
+    }
 
     readonly property bool canSave: {
         if (root.editType === "time") {
@@ -128,6 +142,99 @@ Item {
             spacing: 2
 
             Repeater {
+                model: Reminders.snoozes
+
+                delegate: Rectangle {
+                    id: snoozeRow
+                    required property var modelData
+                    width: listColumn.width
+                    implicitHeight: snoozeRowLayout.implicitHeight + 10
+                    height: implicitHeight
+                    radius: Appearance.rounding.small
+                    color: Appearance.colors.colTertiaryContainer
+                    opacity: modelData.enabled === false ? 0.55 : 1
+
+                    RowLayout {
+                        id: snoozeRowLayout
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        MaterialSymbol {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: "snooze"
+                            iconSize: Appearance.font.pixelSize.small
+                            color: Appearance.colors.colOnTertiaryContainer
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: qsTr("Snooze of %1").arg(
+                                    (snoozeRow.modelData.label ?? "").length > 0
+                                        ? snoozeRow.modelData.label
+                                        : qsTr("Reminder"))
+                                font.pixelSize: Appearance.font.pixelSize.normal
+                                color: Appearance.colors.colOnTertiaryContainer
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                text: qsTr("Fires at %1").arg(Reminders.formatClock(snoozeRow.modelData.at))
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                color: Appearance.colors.colOnTertiaryContainer
+                                opacity: 0.75
+                            }
+                        }
+
+                        RippleButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            implicitWidth: 28
+                            implicitHeight: 28
+                            buttonRadius: Appearance.rounding.full
+                            onClicked: Reminders.toggleSnoozeEnabled(snoozeRow.modelData.id)
+                            contentItem: MaterialSymbol {
+                                text: snoozeRow.modelData.enabled === false ? "toggle_off" : "toggle_on"
+                                iconSize: Appearance.font.pixelSize.larger
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                color: Appearance.colors.colOnTertiaryContainer
+                            }
+                            StyledToolTip {
+                                content: snoozeRow.modelData.enabled === false ? qsTr("Enable snooze") : qsTr("Disable snooze")
+                            }
+                        }
+
+                        RippleButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            implicitWidth: 28
+                            implicitHeight: 28
+                            buttonRadius: Appearance.rounding.full
+                            onClicked: Reminders.removeSnooze(snoozeRow.modelData.id)
+                            contentItem: MaterialSymbol {
+                                text: "delete_outline"
+                                iconSize: Appearance.font.pixelSize.normal
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                color: Appearance.colors.colOnTertiaryContainer
+                            }
+                            StyledToolTip {
+                                content: qsTr("Delete snooze")
+                            }
+                        }
+                    }
+                }
+            }
+
+            Repeater {
                 model: Reminders.items
 
                 delegate: Rectangle {
@@ -175,7 +282,7 @@ Item {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: Reminders.describe(reminderRow.modelData)
+                                text: root.liveDetail(reminderRow.modelData, root.now)
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
                             }
@@ -254,7 +361,7 @@ Item {
 
     Item {
         anchors.fill: parent
-        visible: Reminders.items.length === 0
+        visible: Reminders.items.length === 0 && Reminders.snoozes.length === 0
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 5

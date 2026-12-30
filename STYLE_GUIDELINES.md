@@ -213,10 +213,16 @@ reused as a standard, add a named token (for example
     trailing 28×28 check / close buttons.
   - **Alarms/Reminders**: tab icon `reminder`; mixed triggers — Time, Timer
     (duration), Unlock, Restart (boot/wake); no bar presence. Fires a critical
-    notification with actions `15 min` / `1 h` (snooze) and `Dismiss`.
-    Repeat is available for Time (daily), Unlock (every unlock) and Restart
-    (every boot/wake); Timer has no repeat (button hidden). Unlock triggers
-    also fire on boot/wake. Event triggers without repeat are one-shot.
+    notification with the generic `×` first plus clock-icon snooze actions
+    `+15 min` / `+1 h` (Timer uses `+5 min`). Repeat is available for Time
+    (daily), Unlock (every unlock) and Restart (every boot/wake); Timer has no
+    repeat (button hidden). Unlock triggers also fire on boot/wake. Event
+    triggers without repeat are one-shot.
+    Snoozing creates a separate list entry at the top, titled `Snooze of
+    <parent>` with `Fires at HH:MM`, in a `colTertiaryContainer` box with
+    `colOnTertiaryContainer` content, a toggle (enable/disable) and delete
+    action. Duration reminders show a live `MM:SS` / `H:MM:SS` countdown in the
+    list while enabled instead of the static duration.
     Add/edit box (no scrim/title, outer `colSecondaryContainer`): label input
     bar (`m3surfaceContainerHigh`) with white/gray repeat button inline, trigger
     pills (selected `colAccent`), then `HH:MM` time input or separate `HH`
@@ -228,7 +234,7 @@ reused as a standard, add a named token (for example
     - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
       visibility (`visibility` on = shown). Laps intentionally omitted.
     - Timer: one countdown with minutes input; bar shows `timer` + remaining
-      time; completion notification has `Snooze 5 min` / `Dismiss`.
+      time; completion notification has `×` and clock-icon `+5 min`.
     - Pomodoro: UI placeholder only for now (Focus time from config, cycle
       dots, controls); functionality to be defined after visual review.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector

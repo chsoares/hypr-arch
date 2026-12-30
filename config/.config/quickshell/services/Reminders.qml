@@ -36,6 +36,21 @@ Singleton {
         return `${s}s`;
     }
 
+    function formatClock(ms: double): string {
+        const d = new Date(ms);
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function formatCountdown(ms: double): string {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const sec = total % 60;
+        const mm = String(m).padStart(2, "0");
+        const ss = String(sec).padStart(2, "0");
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
     function describe(item): string {
         if (!item)
             return "";
@@ -151,7 +166,8 @@ Singleton {
             "reminderId": reminderId,
             "label": label,
             "detail": detail,
-            "at": Date.now() + seconds * 1000
+            "at": Date.now() + seconds * 1000,
+            "enabled": true
         });
         root.snoozes = next;
         root.saveState();
@@ -195,10 +211,10 @@ Singleton {
                 changed = true;
             }
         }
-        if (root.snoozes.some(snooze => snooze.at <= now)) {
+        if (root.snoozes.some(snooze => snooze.enabled !== false && snooze.at <= now)) {
             const remaining = [];
             for (const snooze of root.snoozes) {
-                if (snooze.at <= now) {
+                if (snooze.enabled !== false && snooze.at <= now) {
                     root.pushNotification(String(snooze.label ?? ""), String(snooze.detail ?? ""), snooze.reminderId);
                 } else {
                     remaining.push(snooze);
@@ -235,6 +251,21 @@ Singleton {
             root.items = next;
             root.saveState();
         }
+    }
+
+    function toggleSnoozeEnabled(id) {
+        const next = root.snoozes.slice();
+        const snooze = next.find(x => x.id === id);
+        if (!snooze)
+            return;
+        snooze.enabled = snooze.enabled === false ? true : false;
+        root.snoozes = next;
+        root.saveState();
+    }
+
+    function removeSnooze(id) {
+        root.snoozes = root.snoozes.filter(snooze => snooze.id !== id);
+        root.saveState();
     }
 
     function addItem(data) {
