@@ -55,10 +55,10 @@ Item {
         root.editType = "time";
         root.editRepeat = false;
         labelField.text = "";
-        timeField.text = "08:00";
-        hoursField.text = "0";
-        minsField.text = "10";
-        secsField.text = "0";
+        timeField.text = "";
+        hoursField.text = "";
+        minsField.text = "";
+        secsField.text = "";
         root.showDialog = true;
         Qt.callLater(() => labelField.forceActiveFocus());
     }
@@ -290,7 +290,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         implicitHeight: editColumn.implicitHeight + 20
-        color: Appearance.m3colors.m3surfaceContainerHigh
+        color: Appearance.colors.colSecondaryContainer
         radius: Appearance.rounding.normal
         z: 10
 
@@ -307,7 +307,7 @@ Item {
                 Layout.fillWidth: true
                 height: 38
                 radius: Appearance.rounding.small
-                color: Appearance.colors.colSecondaryContainer
+                color: Appearance.m3colors.m3surfaceContainerHigh
 
                 RowLayout {
                     anchors.fill: parent
@@ -320,9 +320,9 @@ Item {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         placeholderText: qsTr("Label")
-                        placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
-                        color: Appearance.colors.colOnSecondaryContainer
-                        selectionColor: Appearance.colors.colSecondaryContainerActive
+                        placeholderTextColor: Appearance.colors.colSubtext
+                        color: Appearance.colors.colOnLayer2
+                        selectionColor: Appearance.colors.colSecondaryContainer
                         selectedTextColor: Appearance.colors.colOnSecondaryContainer
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.family: Appearance.font.family.main
@@ -339,14 +339,13 @@ Item {
 
                     RippleButton {
                         Layout.alignment: Qt.AlignVCenter
+                        visible: root.editType === "time"
                         implicitWidth: 28
                         implicitHeight: 28
                         buttonRadius: Appearance.rounding.full
-                        enabled: root.editType === "time"
-                        opacity: enabled ? 1 : 0.35
                         colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                        colRipple: Appearance.colors.colSecondaryContainerActive
+                        colBackgroundHover: Appearance.colors.colLayer3Hover
+                        colRipple: Appearance.colors.colLayer3Active
                         onClicked: root.editRepeat = !root.editRepeat
 
                         contentItem: MaterialSymbol {
@@ -354,8 +353,8 @@ Item {
                             text: "repeat"
                             iconSize: Appearance.font.pixelSize.normal
                             color: root.editRepeat
-                                ? Appearance.colors.colAccent
-                                : Appearance.colors.colOnSecondaryContainer
+                                ? Appearance.colors.colOnLayer2
+                                : Appearance.colors.colSubtext
                         }
                     }
                 }
@@ -379,6 +378,10 @@ Item {
                         iconName: modelData.icon
                         label: modelData.label
                         active: root.editType === modelData.type
+                        activeBackground: Appearance.colors.colAccent
+                        activeBackgroundHover: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.90)
+                        activeBackgroundActive: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.80)
+                        activeForeground: Appearance.m3colors.m3onAccent
                         onClicked: root.setType(modelData.type)
                     }
                 }
@@ -390,7 +393,7 @@ Item {
                 Layout.fillWidth: true
                 height: 38
                 radius: Appearance.rounding.small
-                color: Appearance.colors.colSecondaryContainer
+                color: Appearance.m3colors.m3surfaceContainerHigh
 
                 TextField {
                     id: timeField
@@ -399,9 +402,9 @@ Item {
                     anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
                     placeholderText: qsTr("HH:MM")
-                    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
-                    color: Appearance.colors.colOnSecondaryContainer
-                    selectionColor: Appearance.colors.colSecondaryContainerActive
+                    placeholderTextColor: Appearance.colors.colSubtext
+                    color: Appearance.colors.colOnLayer2
+                    selectionColor: Appearance.colors.colSecondaryContainer
                     selectedTextColor: Appearance.colors.colOnSecondaryContainer
                     font.pixelSize: Appearance.font.pixelSize.normal
                     font.family: Appearance.font.family.main
@@ -429,7 +432,6 @@ Item {
                     unit: qsTr("h")
                     placeholder: "HH"
                     maxValue: 99
-                    text: "0"
                 }
 
                 UnitField {
@@ -437,7 +439,6 @@ Item {
                     unit: qsTr("m")
                     placeholder: "MM"
                     maxValue: 59
-                    text: "10"
                 }
 
                 UnitField {
@@ -445,7 +446,6 @@ Item {
                     unit: qsTr("s")
                     placeholder: "SS"
                     maxValue: 59
-                    text: "0"
                 }
             }
 
@@ -463,7 +463,7 @@ Item {
                         anchors.centerIn: parent
                         text: "close"
                         iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colSubtext
+                        color: Appearance.colors.colOnSecondaryContainer
                     }
                 }
 
@@ -478,7 +478,7 @@ Item {
                         anchors.centerIn: parent
                         text: "check"
                         iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colOnSecondaryContainer
                     }
                 }
             }
@@ -494,7 +494,7 @@ Item {
         Layout.fillWidth: true
         height: 38
         radius: Appearance.rounding.small
-        color: Appearance.colors.colSecondaryContainer
+        color: Appearance.m3colors.m3surfaceContainerHigh
 
         RowLayout {
             anchors.fill: parent
@@ -508,12 +508,12 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 placeholderText: unitRoot.placeholder
-                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
-                color: Appearance.colors.colOnSecondaryContainer
-                selectionColor: Appearance.colors.colSecondaryContainerActive
+                placeholderTextColor: Appearance.colors.colSubtext
+                color: Appearance.colors.colOnLayer2
+                selectionColor: Appearance.colors.colSecondaryContainer
                 selectedTextColor: Appearance.colors.colOnSecondaryContainer
                 font.pixelSize: Appearance.font.pixelSize.normal
-                font.family: Appearance.font.family.monospace
+                font.family: Appearance.font.family.main
                 background: null
                 padding: 0
                 validator: IntValidator { bottom: 0; top: unitRoot.maxValue }
@@ -530,7 +530,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 text: unitRoot.unit
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colOnSecondaryContainer
+                color: Appearance.colors.colSubtext
             }
         }
     }
