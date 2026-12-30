@@ -80,11 +80,13 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: Stopwatch.reset()
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "restart_alt"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: Appearance.colors.colOnLayer1
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Reset stopwatch")
                             }
@@ -99,12 +101,14 @@ Item {
                             colRipple: Appearance.colors.colSecondaryContainerActive
                             onClicked: Stopwatch.toggle()
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: Stopwatch.running ? "pause" : "play_arrow"
                                 iconSize: Appearance.font.pixelSize.huge
                                 fill: 1
                                 color: Appearance.colors.colOnSecondaryContainer
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: Stopwatch.running ? qsTr("Pause") : qsTr("Start")
                             }
@@ -116,11 +120,13 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: Stopwatch.toggleBar()
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: Stopwatch.showInBar ? "visibility" : "visibility_off"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: Stopwatch.showInBar ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: Stopwatch.showInBar ? qsTr("Hide from bar") : qsTr("Show in bar")
                             }
@@ -194,11 +200,13 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: CountdownTimer.reset()
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "restart_alt"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: Appearance.colors.colOnLayer1
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Reset timer")
                             }
@@ -213,12 +221,14 @@ Item {
                             colRipple: Appearance.colors.colSecondaryContainerActive
                             onClicked: CountdownTimer.toggle()
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: CountdownTimer.running ? "pause" : "play_arrow"
                                 iconSize: Appearance.font.pixelSize.huge
                                 fill: 1
                                 color: Appearance.colors.colOnSecondaryContainer
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: CountdownTimer.running ? qsTr("Pause") : qsTr("Resume")
                             }
@@ -277,11 +287,13 @@ Item {
                             implicitHeight: 34
                             buttonRadius: Appearance.rounding.full
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "restart_alt"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: Appearance.colors.colOnLayer1
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Reset (placeholder)")
                             }
@@ -295,12 +307,14 @@ Item {
                             colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                             colRipple: Appearance.colors.colSecondaryContainerActive
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "play_arrow"
                                 iconSize: Appearance.font.pixelSize.huge
                                 fill: 1
                                 color: Appearance.colors.colOnSecondaryContainer
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Start (placeholder)")
                             }
@@ -311,11 +325,13 @@ Item {
                             implicitHeight: 34
                             buttonRadius: Appearance.rounding.full
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "skip_next"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: Appearance.colors.colOnLayer1
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Skip (placeholder)")
                             }

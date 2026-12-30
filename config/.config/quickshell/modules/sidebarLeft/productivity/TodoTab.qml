@@ -98,11 +98,13 @@ Item {
                                     Todo.markDone(index);
                             }
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: modelData.done ? "undo" : "check"
                                 iconSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: modelData.done ? qsTr("Mark as unfinished") : qsTr("Mark as done")
                             }
@@ -115,11 +117,13 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: Todo.deleteItem(index)
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "delete_outline"
                                 iconSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Delete task")
                             }
@@ -230,7 +234,6 @@ Item {
                 colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                 colRipple: Appearance.colors.colSecondaryContainerActive
                 onClicked: root.commitTask()
-
                 contentItem: MaterialSymbol {
                     text: "check"
                     iconSize: Appearance.font.pixelSize.normal
@@ -249,7 +252,6 @@ Item {
                 colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                 colRipple: Appearance.colors.colSecondaryContainerActive
                 onClicked: root.closeAdd()
-
                 contentItem: MaterialSymbol {
                     text: "close"
                     iconSize: Appearance.font.pixelSize.normal

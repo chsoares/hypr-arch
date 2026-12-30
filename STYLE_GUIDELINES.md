@@ -211,15 +211,19 @@ reused as a standard, add a named token (for example
     centered input box (city-box pattern: height 38, radius `small`,
     `colSecondaryContainer`, no scrim/title/extra card) with a text field and
     trailing 28×28 check / close buttons.
-  - **Alarms/Reminders**: tab icon `reminder`; mixed triggers — exact time,
-    duration timer, next unlock, next boot/wake; no bar presence. Fires a
-    critical notification with actions `15 min` / `1 h` (snooze) and
-    `Dismiss`; repeat-daily is a repeat icon toggle on time rows. Unlock
-    triggers also fire on boot/wake. Event triggers are one-shot.
-    Add/edit box (no scrim/title): label box with repeat button inline, trigger
-    pills row, then `HH:MM` time input or separate `HH` `MM` `SS` boxes with
-    `h`/`m`/`s` units for Timer; repeat button is disabled/greyed for
-    non-time triggers; trailing check/x icon buttons.
+  - **Alarms/Reminders**: tab icon `reminder`; mixed triggers — Time, Timer
+    (duration), Unlock, Restart (boot/wake); no bar presence. Fires a critical
+    notification with actions `15 min` / `1 h` (snooze) and `Dismiss`.
+    Repeat is available for Time (daily), Unlock (every unlock) and Restart
+    (every boot/wake); Timer has no repeat (button hidden). Unlock triggers
+    also fire on boot/wake. Event triggers without repeat are one-shot.
+    Add/edit box (no scrim/title, outer `colSecondaryContainer`): label input
+    bar (`m3surfaceContainerHigh`) with white/gray repeat button inline, trigger
+    pills (selected `colAccent`), then `HH:MM` time input or separate `HH`
+    `MM` `SS` bars with `h`/`m`/`s` units for Timer; placeholders gray and
+    fields truly empty; same normal font in Time and Timer; trailing check/x
+    icon buttons using built-in alignment (never `anchors.centerIn` in
+    `contentItem`).
   - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro**.
     - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
       visibility (`visibility` on = shown). Laps intentionally omitted.
@@ -283,7 +287,7 @@ reused as a standard, add a named token (for example
     tabs or other pages.
   - **BottomWidgetGroup**: horizontal `PrimaryTabBar` + `SwipeView`: tabs
     **System**, **Resources**, **Updates** (System default). Box-widget tabs
-    are **icon-only** (`showLabels: false`, name only in tooltip) — rule for
+    are **icon-only** (`showLabels: false`, no label and no tooltip) — rule for
     all box widget tabs from now on. Unselected icons stay `hugeass` 23px
     fill 0 in `colInactive`; selected icons are **not bold** (`fill: 0`) and
     use `colPrimary`; the underline is `colAccent`, 56px wide (wider than the

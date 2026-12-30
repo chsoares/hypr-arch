@@ -40,13 +40,13 @@ Item {
         if (type === "time") return "schedule";
         if (type === "duration") return "hourglass_empty";
         if (type === "unlock") return "lock_open";
-        if (type === "bootwake") return "restart_alt";
+        if (type === "restart") return "restart_alt";
         return "reminder";
     }
 
     function setType(type: string) {
         root.editType = type;
-        if (type !== "time")
+        if (type === "duration")
             root.editRepeat = false;
     }
 
@@ -66,7 +66,7 @@ Item {
     function openEdit(item) {
         root.editingId = item.id;
         root.editType = item.type;
-        root.editRepeat = item.type === "time" ? !!item.repeatDaily : false;
+        root.editRepeat = item.type === "duration" ? false : !!item.repeatDaily;
         labelField.text = item.label ?? "";
         timeField.text = item.type === "time" ? (item.time ?? "08:00") : "08:00";
         const total = Math.max(0, Math.round(Number(item.durationSeconds) || 0));
@@ -96,7 +96,7 @@ Item {
         const data = {
             "label": labelField.text.trim(),
             "type": root.editType,
-            "repeatDaily": isTime ? root.editRepeat : false,
+            "repeatDaily": isDuration ? false : root.editRepeat,
             "time": isTime ? timeField.text.trim() : "08:00",
             "durationSeconds": isDuration ? root.durationSeconds() : 600
         };
@@ -175,10 +175,7 @@ Item {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: {
-                                    const detail = Reminders.describe(reminderRow.modelData);
-                                    return reminderRow.modelData.repeatDaily ? `${detail} • ${qsTr("Daily")}` : detail;
-                                }
+                                text: Reminders.describe(reminderRow.modelData)
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colSubtext
                             }
@@ -186,21 +183,23 @@ Item {
 
                         RippleButton {
                             Layout.alignment: Qt.AlignVCenter
-                            visible: reminderRow.modelData.type === "time"
+                            visible: reminderRow.modelData.type !== "duration"
                             implicitWidth: 28
                             implicitHeight: 28
                             buttonRadius: Appearance.rounding.full
                             onClicked: Reminders.toggleRepeatDaily(reminderRow.modelData.id)
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "repeat"
                                 iconSize: Appearance.font.pixelSize.normal
                                 color: reminderRow.modelData.repeatDaily
                                     ? Appearance.colors.colAccent
                                     : Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
-                                content: qsTr("Repeat daily")
+                                content: qsTr("Repeat")
                             }
                         }
 
@@ -211,13 +210,15 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: Reminders.toggleEnabled(reminderRow.modelData.id)
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: reminderRow.modelData.enabled ? "toggle_on" : "toggle_off"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: reminderRow.modelData.enabled
                                     ? Appearance.colors.colPrimary
                                     : Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: reminderRow.modelData.enabled ? qsTr("Disable") : qsTr("Enable")
                             }
@@ -230,11 +231,13 @@ Item {
                             buttonRadius: Appearance.rounding.full
                             onClicked: Reminders.removeItem(reminderRow.modelData.id)
                             contentItem: MaterialSymbol {
-                                anchors.centerIn: parent
                                 text: "delete_outline"
                                 iconSize: Appearance.font.pixelSize.normal
                                 color: Appearance.colors.colSubtext
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                             }
+
                             StyledToolTip {
                                 content: qsTr("Delete reminder")
                             }
@@ -339,7 +342,7 @@ Item {
 
                     RippleButton {
                         Layout.alignment: Qt.AlignVCenter
-                        visible: root.editType === "time"
+                        visible: root.editType !== "duration"
                         implicitWidth: 28
                         implicitHeight: 28
                         buttonRadius: Appearance.rounding.full
@@ -347,14 +350,14 @@ Item {
                         colBackgroundHover: Appearance.colors.colLayer3Hover
                         colRipple: Appearance.colors.colLayer3Active
                         onClicked: root.editRepeat = !root.editRepeat
-
                         contentItem: MaterialSymbol {
-                            anchors.centerIn: parent
                             text: "repeat"
                             iconSize: Appearance.font.pixelSize.normal
                             color: root.editRepeat
                                 ? Appearance.colors.colOnLayer2
                                 : Appearance.colors.colSubtext
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
                 }
@@ -370,7 +373,7 @@ Item {
                         {"type": "time", "label": qsTr("Time"), "icon": "schedule"},
                         {"type": "duration", "label": qsTr("Timer"), "icon": "hourglass_empty"},
                         {"type": "unlock", "label": qsTr("Unlock"), "icon": "lock_open"},
-                        {"type": "bootwake", "label": qsTr("Boot/wake"), "icon": "restart_alt"}
+                        {"type": "restart", "label": qsTr("Restart"), "icon": "restart_alt"}
                     ]
                     delegate: PanelPillButton {
                         required property var modelData
@@ -460,10 +463,11 @@ Item {
                     buttonRadius: Appearance.rounding.full
                     onClicked: root.closeDialog()
                     contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
                         text: "close"
                         iconSize: Appearance.font.pixelSize.normal
                         color: Appearance.colors.colOnSecondaryContainer
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
 
@@ -475,10 +479,11 @@ Item {
                     opacity: enabled ? 1 : 0.35
                     onClicked: root.saveDialog()
                     contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
                         text: "check"
                         iconSize: Appearance.font.pixelSize.normal
                         color: Appearance.colors.colOnSecondaryContainer
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }

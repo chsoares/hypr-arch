@@ -40,13 +40,13 @@ Singleton {
         if (!item)
             return "";
         if (item.type === "time")
-            return item.time;
+            return item.repeatDaily ? `${item.time} • ${qsTr("Daily")}` : item.time;
         if (item.type === "duration")
             return formatDuration(item.durationSeconds);
         if (item.type === "unlock")
-            return qsTr("Next unlock");
-        if (item.type === "bootwake")
-            return qsTr("Next boot/wake");
+            return item.repeatDaily ? qsTr("Every unlock") : qsTr("Next unlock");
+        if (item.type === "restart")
+            return item.repeatDaily ? qsTr("Every restart") : qsTr("Next restart");
         return "";
     }
 
@@ -94,6 +94,10 @@ Singleton {
             data = {};
         }
         root.items = Array.isArray(data.items) ? data.items : [];
+        for (const item of root.items) {
+            if (item.type === "bootwake")
+                item.type = "restart";
+        }
         root.snoozes = Array.isArray(data.snoozes) ? data.snoozes : [];
         root.loadedBootId = data.bootId ?? "";
         let maxId = 0;
@@ -217,14 +221,15 @@ Singleton {
         let changed = false;
         const next = root.items.slice();
         for (const item of next) {
-            if (!item.enabled || (item.type !== "unlock" && item.type !== "bootwake"))
+            if (!item.enabled || (item.type !== "unlock" && item.type !== "restart"))
                 continue;
             const matches = kind === "unlock"
                 ? item.type === "unlock"
-                : (item.type === "unlock" || item.type === "bootwake");
+                : (item.type === "unlock" || item.type === "restart");
             if (!matches)
                 continue;
-            item.enabled = false;
+            if (!item.repeatDaily)
+                item.enabled = false;
             root.triggerReminder(item);
             changed = true;
         }
