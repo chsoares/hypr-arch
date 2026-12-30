@@ -17,6 +17,8 @@ hl.bind("SUPER_L", hl.dsp.global("quickshell:workspaceNumber"),
 
 hl.bind("SUPER + N", hl.dsp.global("quickshell:sidebarRightToggle"),
     { description = "Toggle right sidebar" })
+hl.bind("SUPER + SHIFT + N", hl.dsp.global("quickshell:sidebarLeftToggle"),
+    { description = "Toggle left sidebar" })
 hl.bind("SUPER + H", hl.dsp.global("quickshell:cheatsheetToggle"),
     { description = "Toggle cheatsheet" })
 hl.bind("SUPER + K", hl.dsp.global("quickshell:oskToggle"),
