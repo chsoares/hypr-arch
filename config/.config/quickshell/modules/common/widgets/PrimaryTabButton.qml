@@ -15,6 +15,7 @@ TabButton {
     property real minimumWidth: 110
     property bool selected: false
     property bool showLabel: true
+    focusPolicy: Qt.NoFocus
     property int tabContentWidth: contentItem.children[0].implicitWidth
     property int rippleDuration: 1200
     height: button.showLabel ? 50 : 34
