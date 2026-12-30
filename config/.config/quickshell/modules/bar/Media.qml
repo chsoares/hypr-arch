@@ -105,7 +105,6 @@ Item {
 
             SequentialAnimation {
                 id: marqueeAnimation
-                running: marquee.overflow > 0
                 loops: Animation.Infinite
 
                 NumberAnimation {
@@ -118,24 +117,31 @@ Item {
                 }
             }
 
+            function syncMarquee() {
+                if (marquee.overflow > 0) {
+                    marqueeRow.x = 0;
+                    marqueeAnimation.restart();
+                } else {
+                    marqueeAnimation.stop();
+                    marqueeRow.x = 0;
+                }
+            }
+
             Connections {
                 target: titleText
                 function onTextChanged() {
-                    marqueeRow.x = 0;
-                    marqueeAnimation.restart();
+                    marquee.syncMarquee();
                 }
             }
 
             Connections {
                 target: marquee
                 function onOverflowChanged() {
-                    if (marquee.overflow <= 0) {
-                        marqueeRow.x = 0;
-                    } else {
-                        marqueeAnimation.restart();
-                    }
+                    marquee.syncMarquee();
                 }
             }
+
+            Component.onCompleted: marquee.syncMarquee()
         }
     }
 }
