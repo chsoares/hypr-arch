@@ -1,6 +1,7 @@
 import "root:/"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
+import "root:/modules/common/functions/color_utils.js" as ColorUtils
 import "root:/services"
 import QtQuick
 import QtQuick.Controls
@@ -10,6 +11,7 @@ Item {
     id: root
 
     property int mode: GlobalStates.leftSidebarTimerMode
+    property bool pomodoroShowInBar: false
     readonly property var modes: [
         {"id": 0, "label": qsTr("Stopwatch"), "icon": "timer"},
         {"id": 1, "label": qsTr("Timer"), "icon": "hourglass_empty"},
@@ -28,6 +30,106 @@ Item {
         return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
     }
 
+    component TimerControls: Item {
+        id: controls
+        property bool playing: false
+        property bool showReset: true
+        property bool showSkip: false
+        property bool eyeActive: false
+        signal playClicked()
+        signal resetClicked()
+        signal skipClicked()
+        signal eyeClicked()
+
+        implicitHeight: 44
+        height: 44
+
+        RippleButton {
+            id: playButton
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            implicitWidth: 44
+            implicitHeight: 44
+            buttonRadius: Appearance.rounding.full
+            colBackground: Appearance.colors.colAccent
+            colBackgroundHover: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.90)
+            colRipple: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.80)
+            onClicked: controls.playClicked()
+
+            contentItem: MaterialSymbol {
+                text: controls.playing ? "pause" : "play_arrow"
+                iconSize: Appearance.font.pixelSize.huge
+                fill: 1
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Appearance.m3colors.m3onAccent
+            }
+
+        }
+
+        RippleButton {
+            id: resetButton
+            visible: controls.showReset
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: playButton.left
+            anchors.rightMargin: 16
+            implicitWidth: 34
+            implicitHeight: 34
+            buttonRadius: Appearance.rounding.full
+            onClicked: controls.resetClicked()
+
+            contentItem: MaterialSymbol {
+                text: "restart_alt"
+                iconSize: Appearance.font.pixelSize.larger
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Appearance.colors.colOnLayer1
+            }
+
+        }
+
+        RippleButton {
+            id: skipButton
+            visible: controls.showSkip
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: playButton.right
+            anchors.leftMargin: 16
+            implicitWidth: 34
+            implicitHeight: 34
+            buttonRadius: Appearance.rounding.full
+            onClicked: controls.skipClicked()
+
+            contentItem: MaterialSymbol {
+                text: "skip_next"
+                iconSize: Appearance.font.pixelSize.larger
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: Appearance.colors.colOnLayer1
+            }
+
+        }
+
+        RippleButton {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: controls.showSkip ? skipButton.right : playButton.right
+            anchors.leftMargin: controls.showSkip ? 12 : 16
+            implicitWidth: 34
+            implicitHeight: 34
+            buttonRadius: Appearance.rounding.full
+            onClicked: controls.eyeClicked()
+
+            contentItem: MaterialSymbol {
+                text: controls.eyeActive ? "visibility" : "visibility_off"
+                iconSize: Appearance.font.pixelSize.larger
+                fill: 0
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                color: controls.eyeActive ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+            }
+
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 8
@@ -41,9 +143,14 @@ Item {
                 delegate: PanelPillButton {
                     required property var modelData
                     Layout.fillWidth: true
+                    focusPolicy: Qt.NoFocus
                     iconName: modelData.icon
                     label: modelData.label
                     active: root.mode === modelData.id
+                    activeBackground: Appearance.colors.colPrimary
+                    activeBackgroundHover: Appearance.colors.colPrimaryHover
+                    activeBackgroundActive: Appearance.colors.colPrimaryActive
+                    activeForeground: Appearance.m3colors.m3onPrimary
                     onClicked: root.mode = modelData.id
                 }
             }
@@ -59,7 +166,9 @@ Item {
                 visible: root.mode === 0
 
                 ColumnLayout {
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
                     StyledText {
@@ -70,67 +179,15 @@ Item {
                         color: Appearance.colors.colOnLayer1
                     }
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 10
-
-                        RippleButton {
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: Stopwatch.reset()
-                            contentItem: MaterialSymbol {
-                                text: "restart_alt"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: qsTr("Reset stopwatch")
-                            }
-                        }
-
-                        RippleButton {
-                            implicitWidth: 44
-                            implicitHeight: 44
-                            buttonRadius: Appearance.rounding.full
-                            colBackground: Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                            colRipple: Appearance.colors.colSecondaryContainerActive
-                            onClicked: Stopwatch.toggle()
-                            contentItem: MaterialSymbol {
-                                text: Stopwatch.running ? "pause" : "play_arrow"
-                                iconSize: Appearance.font.pixelSize.huge
-                                fill: 1
-                                color: Appearance.colors.colOnSecondaryContainer
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: Stopwatch.running ? qsTr("Pause") : qsTr("Start")
-                            }
-                        }
-
-                        RippleButton {
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: Stopwatch.toggleBar()
-                            contentItem: MaterialSymbol {
-                                text: Stopwatch.showInBar ? "visibility" : "visibility_off"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Stopwatch.showInBar ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: Stopwatch.showInBar ? qsTr("Hide from bar") : qsTr("Show in bar")
-                            }
-                        }
+                    TimerControls {
+                        Layout.fillWidth: true
+                        playing: Stopwatch.running
+                        showReset: true
+                        showSkip: false
+                        eyeActive: Stopwatch.showInBar
+                        onPlayClicked: Stopwatch.toggle()
+                        onResetClicked: Stopwatch.reset()
+                        onEyeClicked: Stopwatch.toggleBar()
                     }
                 }
             }
@@ -141,7 +198,9 @@ Item {
                 visible: root.mode === 1
 
                 ColumnLayout {
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
                     StyledText {
@@ -153,86 +212,49 @@ Item {
                         color: Appearance.colors.colOnLayer1
                     }
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
+                    TextField {
+                        id: minutesField
                         visible: !CountdownTimer.active
-                        spacing: 8
-
-                        TextField {
-                            id: minutesField
-                            Layout.preferredWidth: 96
-                            implicitHeight: 38
-                            padding: 10
-                            color: Appearance.m3colors.m3onSurface
-                            placeholderText: qsTr("Minutes")
-                            placeholderTextColor: Appearance.m3colors.m3outline
-                            validator: IntValidator { bottom: 1 }
-                            text: String(Math.max(1, Math.round(CountdownTimer.configuredSeconds / 60)))
-                            background: Rectangle {
-                                anchors.fill: parent
-                                radius: Appearance.rounding.small
-                                border.width: 2
-                                border.color: minutesField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                                color: "transparent"
-                            }
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.preferredWidth: 96
+                        implicitHeight: 38
+                        padding: 10
+                        color: Appearance.m3colors.m3onSurface
+                        placeholderText: qsTr("Minutes")
+                        placeholderTextColor: Appearance.m3colors.m3outline
+                        validator: IntValidator { bottom: 1 }
+                        text: String(Math.max(1, Math.round(CountdownTimer.configuredSeconds / 60)))
+                        onAccepted: {
+                            const minutes = Number(minutesField.text);
+                            if (isFinite(minutes) && minutes > 0)
+                                CountdownTimer.start(minutes * 60);
                         }
+                        background: Rectangle {
+                            anchors.fill: parent
+                            radius: Appearance.rounding.small
+                            border.width: 2
+                            border.color: minutesField.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
+                            color: "transparent"
+                        }
+                    }
 
-                        PanelPillButton {
-                            iconName: "play_arrow"
-                            label: qsTr("Start")
-                            active: true
-                            onClicked: {
+                    TimerControls {
+                        Layout.fillWidth: true
+                        playing: CountdownTimer.running
+                        showReset: CountdownTimer.active
+                        showSkip: false
+                        eyeActive: CountdownTimer.showInBar
+                        onPlayClicked: {
+                            if (CountdownTimer.active) {
+                                CountdownTimer.toggle();
+                            } else {
                                 const minutes = Number(minutesField.text);
                                 if (isFinite(minutes) && minutes > 0)
                                     CountdownTimer.start(minutes * 60);
                             }
                         }
-                    }
-
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        visible: CountdownTimer.active
-                        spacing: 10
-
-                        RippleButton {
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: CountdownTimer.reset()
-                            contentItem: MaterialSymbol {
-                                text: "restart_alt"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: qsTr("Reset timer")
-                            }
-                        }
-
-                        RippleButton {
-                            implicitWidth: 44
-                            implicitHeight: 44
-                            buttonRadius: Appearance.rounding.full
-                            colBackground: Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                            colRipple: Appearance.colors.colSecondaryContainerActive
-                            onClicked: CountdownTimer.toggle()
-                            contentItem: MaterialSymbol {
-                                text: CountdownTimer.running ? "pause" : "play_arrow"
-                                iconSize: Appearance.font.pixelSize.huge
-                                fill: 1
-                                color: Appearance.colors.colOnSecondaryContainer
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: CountdownTimer.running ? qsTr("Pause") : qsTr("Resume")
-                            }
-                        }
+                        onResetClicked: CountdownTimer.reset()
+                        onEyeClicked: CountdownTimer.toggleBar()
                     }
                 }
             }
@@ -243,7 +265,9 @@ Item {
                 visible: root.mode === 2
 
                 ColumnLayout {
-                    anchors.centerIn: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 10
 
                     StyledText {
@@ -278,64 +302,13 @@ Item {
                         }
                     }
 
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 10
-
-                        RippleButton {
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            contentItem: MaterialSymbol {
-                                text: "restart_alt"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: qsTr("Reset (placeholder)")
-                            }
-                        }
-
-                        RippleButton {
-                            implicitWidth: 44
-                            implicitHeight: 44
-                            buttonRadius: Appearance.rounding.full
-                            colBackground: Appearance.colors.colSecondaryContainer
-                            colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                            colRipple: Appearance.colors.colSecondaryContainerActive
-                            contentItem: MaterialSymbol {
-                                text: "play_arrow"
-                                iconSize: Appearance.font.pixelSize.huge
-                                fill: 1
-                                color: Appearance.colors.colOnSecondaryContainer
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: qsTr("Start (placeholder)")
-                            }
-                        }
-
-                        RippleButton {
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            buttonRadius: Appearance.rounding.full
-                            contentItem: MaterialSymbol {
-                                text: "skip_next"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
-                            StyledToolTip {
-                                content: qsTr("Skip (placeholder)")
-                            }
-                        }
+                    TimerControls {
+                        Layout.fillWidth: true
+                        playing: false
+                        showReset: true
+                        showSkip: true
+                        eyeActive: root.pomodoroShowInBar
+                        onEyeClicked: root.pomodoroShowInBar = !root.pomodoroShowInBar
                     }
                 }
             }

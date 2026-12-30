@@ -21,9 +21,6 @@ ContentPage {
                 onCheckedChanged: {
                     Config.options.bar.multiMonitorMode = checked;
                 }
-                StyledToolTip {
-                    content: "Hide resources, media, extra buttons and right-side indicators on secondary monitors"
-                }
             }
             
             MaterialTextField {
@@ -107,9 +104,6 @@ ContentPage {
                 checked: Config.options.bar.resources.warningColors
                 onCheckedChanged: {
                     Config.options.bar.resources.warningColors = checked;
-                }
-                StyledToolTip {
-                    content: "Color resource rings yellow above 70% and red above 90%"
                 }
             }
             RippleButton {
@@ -255,9 +249,6 @@ ContentPage {
                 onCheckedChanged: {
                     Config.options.bar.media.enable = checked;
                 }
-                StyledToolTip {
-                    content: "Show the active media player in place of resources while something is playing"
-                }
             }
         }
 
@@ -269,15 +260,11 @@ ContentPage {
                 onCheckedChanged: {
                     Config.options.bar.tray.enabled = checked;
                 }
-                StyledToolTip {
-                    content: "Show the system tray drawer on the bar"
-                }
             }
         }
 
         ContentSubsection {
             title: "Workspaces"
-            tooltip: "Tip: Hide icons and always show numbers for\nthe classic illogical-impulse experience"
 
             ConfigRow {
                 uniform: true

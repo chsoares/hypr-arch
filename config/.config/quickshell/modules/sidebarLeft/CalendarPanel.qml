@@ -77,7 +77,6 @@ ColumnLayout {
         CalendarHeaderButton {
             clip: true
             buttonText: `${root.monthShift != 0 ? "• " : ""}${root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")}`
-            tooltipText: (root.monthShift === 0) ? "" : qsTr("Jump to current month")
             colBackground: "transparent"
             colBackgroundHover: root.monthShift !== 0 ? Appearance.colors.colLayer3Hover : "transparent"
             colRipple: root.monthShift !== 0 ? Appearance.colors.colLayer3Active : "transparent"

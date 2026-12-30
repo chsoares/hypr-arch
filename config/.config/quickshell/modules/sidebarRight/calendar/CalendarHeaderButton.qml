@@ -7,7 +7,6 @@ import QtQuick.Layouts
 RippleButton {
     id: button
     property string buttonText: ""
-    property string tooltipText: ""
     property bool forceCircle: false
 
     implicitHeight: 30
@@ -31,8 +30,4 @@ RippleButton {
         color: Appearance.colors.colOnLayer1
     }
 
-    StyledToolTip {
-        content: tooltipText
-        extraVisibleCondition: tooltipText.length > 0
-    }
 }

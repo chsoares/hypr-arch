@@ -372,9 +372,6 @@ Scope {
                                     color: Appearance.colors.colOnLayer0
                                 }
 
-                                StyledToolTip {
-                                    content: qsTr("Open NetworkManager")
-                                }
                             }
 
                             Item {
@@ -395,12 +392,6 @@ Scope {
                                     onClicked: Network.setNetworkingEnabled(!Network.networkingEnabled)
                                 }
 
-                                StyledToolTip {
-                                    content: Network.networkingEnabled
-                                        ? qsTr("Disable all networking")
-                                        : qsTr("Enable networking")
-                                    extraVisibleCondition: networkingHover.hovered
-                                }
                             }
                         }
                     }
@@ -736,10 +727,6 @@ Scope {
                                 color: Appearance.colors.colOnLayer1
                             }
 
-                            StyledToolTip {
-                                content: qsTr("Run speed test")
-                                extraVisibleCondition: !root.speedtestRunning
-                            }
                         }
 
                         Item {

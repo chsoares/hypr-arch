@@ -113,9 +113,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            StyledToolTip {
-                                content: modelData.done ? qsTr("Mark as unfinished") : qsTr("Mark as done")
-                            }
                         }
 
                         RippleButton {
@@ -132,9 +129,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            StyledToolTip {
-                                content: qsTr("Delete task")
-                            }
                         }
                     }
                 }

@@ -55,8 +55,5 @@ RippleButton {
         text: buttonIcon
     }
 
-    StyledToolTip {
-        content: buttonText
-    }
 
 }

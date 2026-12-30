@@ -64,6 +64,8 @@ motion.
 - **Icons over text labels.** Informational details use icon + value instead
   of all-caps captions. Do not label metrics (`FEELS`, `WIND`, `SUNRISE`,
   etc.) when a recognized icon exists.
+- **No tooltips.** Do not add hover tooltips anywhere in the shell; use
+  visible labels/icons and surrounding context instead.
 - **No ALL CAPS text.** Not in headings, table labels, weekday names, weather
   metrics, forecast day names, or pill labels. Use sentence/title case
   (including `Today`, `Wed`, `Su Mo Tu…`). Only preserve real acronyms and
@@ -243,13 +245,26 @@ reused as a standard, add a named token (for example
     between label, trigger selector and time/timer fields, arrows on the
     trigger selector (and Up/Down in fields) cycle Time/Timer/Unlock/Restart,
     Enter saves and Esc closes.
-  - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro**.
-    - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
-      visibility (`visibility` on = shown). Laps intentionally omitted.
-    - Timer: one countdown with minutes input; bar shows `timer` + remaining
-      time; completion notification has `×` and clock-icon `+5 min`.
-    - Pomodoro: UI placeholder only for now (Focus time from config, cycle
-      dots, controls); functionality to be defined after visual review.
+  - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro** with
+    selected pills in `colPrimary`/`m3onPrimary` and centered icon+label content.
+    Bottom controls: play is always centered horizontally in the panel,
+    accent background (`colAccent`/`m3onAccent`), other controls white
+    (`colOnLayer1`) distributed around it; the eye is always the last button
+    in all three modes, white when active and gray (`colSubtext`) when
+    inactive, never filled (`fill: 0`).
+    - Stopwatch: reset left, play center, eye right; no notifications; laps
+      omitted.
+    - Timer: single countdown with minutes input; reset left, play center,
+      eye right; eye toggles bar visibility (`showInBar`, default on); bar
+      shows the same icon (`hourglass_empty`) + remaining time; completion
+      notification has `×` and clock-icon `+5 min`.
+    - Pomodoro: UI placeholder only (Focus time from config, cycle dots,
+      reset left / play center / skip and eye right); eye toggles a local
+      placeholder visibility state; functionality defined later.
+    - Bar counters use the same icons as their panel modes (`timer` for
+      Stopwatch, `hourglass_empty` for Timer, future `self_improvement` for
+      Pomodoro), `colOnLayer0` icons/text matching the right bar info group,
+      `fill: 0`, and monospace text for now.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector
     height 38, full-width forecast row, no all-caps.
 - **Main right sidebar (Arch)**:
@@ -323,7 +338,7 @@ reused as a standard, add a named token (for example
   - **System tab**: same `ListValueRow` with copy action on each field:
     User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
     No ascii art; memory/disk stay in Resources.
-  - All tab/tooltip labels sentence/title case — no all-caps.
+  - All tab labels sentence/title case — no all-caps.
 - **Empty states:** centered icon 44px + descriptive text 16px in
   `colSubtext`; keep compact.
 - **Popups / suggestions / menus:**

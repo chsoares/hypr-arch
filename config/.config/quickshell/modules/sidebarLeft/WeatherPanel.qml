@@ -240,9 +240,6 @@ ColumnLayout {
                         color: Appearance.colors.colOnSecondaryContainer
                     }
 
-                    StyledToolTip {
-                        content: qsTr("Use automatic IP location")
-                    }
                 }
             }
         }

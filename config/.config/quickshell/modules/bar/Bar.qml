@@ -194,7 +194,6 @@ Scope {
                         ScrollHint {
                             reveal: barLeftSideMouseArea.hovered
                             icon: "light_mode"
-                            tooltipText: qsTr("Scroll to change brightness")
                             side: "left"
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
@@ -234,7 +233,7 @@ Scope {
                             Item { // Left widget slot | Counters over Media over Resources
                                 id: leftWidgetSlot
                                 readonly property bool countersShown: !barRoot.simplified
-                                    && (Stopwatch.showInBar || CountdownTimer.active)
+                                    && (Stopwatch.showInBar || (CountdownTimer.active && CountdownTimer.showInBar))
                                 readonly property bool mediaShown: !barRoot.simplified && !countersShown && barRoot.showMedia
                                 readonly property bool resourcesShown: !barRoot.simplified
                                     && (Config.options?.bar?.resources?.enable ?? true)
@@ -463,7 +462,6 @@ Scope {
                         ScrollHint {
                             reveal: barRightSideMouseArea.hovered
                             icon: "volume_up"
-                            tooltipText: qsTr("Scroll to change volume")
                             side: "right"
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter

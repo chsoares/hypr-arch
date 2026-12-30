@@ -25,7 +25,6 @@ Slider {
     property real unsharpenRadius: Appearance.rounding.unsharpen
 
     property real limitedHandleRangeWidth: (root.availableWidth - handleWidth - root.handleLimit * 2)
-    property string tooltipContent: `${Math.round(value * 100)}%`
     Layout.fillWidth: true
     from: 0
     to: 1
@@ -105,9 +104,5 @@ Slider {
             animation: Appearance?.animation.elementMoveFast.numberAnimation.createObject(this)
         }
 
-        StyledToolTip {
-            extraVisibleCondition: root.pressed
-            content: root.tooltipContent
-        }
     }
 }

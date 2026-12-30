@@ -37,16 +37,17 @@ Item {
                 spacing: 4
 
                 MaterialSymbol {
-                    text: "av_timer"
+                    text: "timer"
                     iconSize: Appearance.font.pixelSize.larger
-                    color: Appearance.colors.colSubtext
+                    fill: 0
+                    color: Appearance.colors.colOnLayer0
                 }
 
                 StyledText {
                     text: Stopwatch.formattedShort
                     font.family: Appearance.font.family.monospace
                     font.pixelSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnLayer1
+                    color: Appearance.colors.colOnLayer0
                 }
             }
 
@@ -58,7 +59,7 @@ Item {
         }
 
         Item {
-            visible: CountdownTimer.active
+            visible: CountdownTimer.active && CountdownTimer.showInBar
             implicitWidth: timerRow.implicitWidth
             implicitHeight: timerRow.implicitHeight
 
@@ -67,16 +68,17 @@ Item {
                 spacing: 4
 
                 MaterialSymbol {
-                    text: "timer"
+                    text: "hourglass_empty"
                     iconSize: Appearance.font.pixelSize.larger
-                    color: Appearance.colors.colSubtext
+                    fill: 0
+                    color: Appearance.colors.colOnLayer0
                 }
 
                 StyledText {
                     text: CountdownTimer.formattedRemaining
                     font.family: Appearance.font.family.monospace
                     font.pixelSize: Appearance.font.pixelSize.normal
-                    color: Appearance.colors.colOnLayer1
+                    color: Appearance.colors.colOnLayer0
                 }
             }
 

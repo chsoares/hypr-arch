@@ -25,21 +25,27 @@ RippleButton {
     colBackgroundHover: active ? activeBackgroundHover : Appearance.colors.colLayer1Hover
     colRipple: active ? activeBackgroundActive : Appearance.colors.colLayer1Active
 
-    contentItem: RowLayout {
-        id: row
-        spacing: 6
+    contentItem: Item {
+        implicitWidth: row.implicitWidth
+        implicitHeight: row.implicitHeight
 
-        MaterialSymbol {
-            visible: button.iconName.length > 0
-            text: button.iconName
-            iconSize: Appearance.font.pixelSize.normal
-            color: button.active ? button.activeForeground : Appearance.colors.colOnLayer2
-        }
+        RowLayout {
+            id: row
+            anchors.centerIn: parent
+            spacing: 6
 
-        StyledText {
-            text: button.label
-            font.pixelSize: Appearance.font.pixelSize.small
-            color: button.active ? button.activeForeground : Appearance.colors.colOnLayer2
+            MaterialSymbol {
+                visible: button.iconName.length > 0
+                text: button.iconName
+                iconSize: Appearance.font.pixelSize.normal
+                color: button.active ? button.activeForeground : Appearance.colors.colOnLayer2
+            }
+
+            StyledText {
+                text: button.label
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: button.active ? button.activeForeground : Appearance.colors.colOnLayer2
+            }
         }
     }
 }

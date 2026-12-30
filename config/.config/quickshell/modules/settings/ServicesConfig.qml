@@ -13,7 +13,6 @@ ContentPage {
 
         ContentSubsection {
             title: "Format"
-            tooltip: ""
 
             ConfigSelectionArray {
                 currentValue: Config.options.time.format
@@ -50,9 +49,6 @@ ContentPage {
                 onCheckedChanged: {
                     Config.options.bar.weather.enable = checked;
                 }
-                StyledToolTip {
-                    content: "Enables weather data fetching for the clock widget"
-                }
             }
             ConfigSwitch {
                 text: "Imperial units"
@@ -61,9 +57,6 @@ ContentPage {
                     Config.options.bar.weather.useUSCS = checked;
                 }
                 enabled: Config.options.bar.weather.enable
-                StyledToolTip {
-                    content: "Use Fahrenheit and mph instead of Celsius and km/h"
-                }
             }
         }
 
@@ -100,9 +93,6 @@ ContentPage {
             onCheckedChanged: {
                 Config.options.light.night.automatic = checked;
             }
-            StyledToolTip {
-                content: "Automatically enables night light based on time schedule"
-            }
         }
 
         ConfigRow {
@@ -117,9 +107,6 @@ ContentPage {
                     }
                 }
                 enabled: Config.options.light.night.automatic
-                StyledToolTip {
-                    content: "Start time for night light (24h format: HH:MM)"
-                }
             }
             MaterialTextField {
                 Layout.preferredWidth: 120
@@ -131,9 +118,6 @@ ContentPage {
                     }
                 }
                 enabled: Config.options.light.night.automatic
-                StyledToolTip {
-                    content: "End time for night light (24h format: HH:MM)"
-                }
             }
         }
 
@@ -159,9 +143,6 @@ ContentPage {
             checked: Config.options.audio.protection.enable
             onCheckedChanged: {
                 Config.options.audio.protection.enable = checked;
-            }
-            StyledToolTip {
-                content: "Prevents abrupt increments and restricts volume limit"
             }
         }
         ConfigRow {
@@ -222,9 +203,6 @@ ContentPage {
                 checked: Config.options.battery.automaticSuspend
                 onCheckedChanged: {
                     Config.options.battery.automaticSuspend = checked;
-                }
-                StyledToolTip {
-                    content: "Automatically suspends the system when battery is low"
                 }
             }
             ConfigSpinBox {

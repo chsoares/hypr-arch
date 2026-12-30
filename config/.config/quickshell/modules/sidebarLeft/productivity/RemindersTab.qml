@@ -290,9 +290,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                                 color: Appearance.colors.colOnTertiaryContainer
                             }
-                            StyledToolTip {
-                                content: snoozeRow.modelData.enabled === false ? qsTr("Enable snooze") : qsTr("Disable snooze")
-                            }
                         }
 
                         RippleButton {
@@ -307,9 +304,6 @@ Item {
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                                 color: Appearance.colors.colOnTertiaryContainer
-                            }
-                            StyledToolTip {
-                                content: qsTr("Delete snooze")
                             }
                         }
                     }
@@ -387,9 +381,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            StyledToolTip {
-                                content: qsTr("Repeat")
-                            }
                         }
 
                         RippleButton {
@@ -408,9 +399,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            StyledToolTip {
-                                content: reminderRow.modelData.enabled ? qsTr("Disable") : qsTr("Enable")
-                            }
                         }
 
                         RippleButton {
@@ -427,9 +415,6 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            StyledToolTip {
-                                content: qsTr("Delete reminder")
-                            }
                         }
                     }
                 }

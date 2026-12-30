@@ -17,6 +17,7 @@ Singleton {
     property double remaining: 0
     property double endAt: 0
     property bool running: false
+    property bool showInBar: true
     property bool loaded: false
 
     readonly property bool active: running || remaining > 0
@@ -40,7 +41,8 @@ Singleton {
             "configuredSeconds": root.configuredSeconds,
             "remaining": root.remaining,
             "endAt": root.endAt,
-            "running": root.running
+            "running": root.running,
+            "showInBar": root.showInBar
         }, null, 2));
     }
 
@@ -48,6 +50,7 @@ Singleton {
         let data = {};
         try { data = JSON.parse(text || "{}"); } catch (e) { data = {}; }
         root.configuredSeconds = Number(data.configuredSeconds) > 0 ? Number(data.configuredSeconds) : 300;
+        root.showInBar = data.showInBar !== false;
         root.running = !!data.running;
         root.endAt = Number(data.endAt) || 0;
         if (root.running && root.endAt > 0) {
@@ -99,6 +102,11 @@ Singleton {
             root.resume();
         else
             root.start(root.configuredSeconds);
+    }
+
+    function toggleBar() {
+        root.showInBar = !root.showInBar;
+        root.saveState();
     }
 
     function reset() {

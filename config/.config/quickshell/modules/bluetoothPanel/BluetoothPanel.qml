@@ -259,9 +259,6 @@ Scope {
                                     color: Appearance.colors.colOnLayer0
                                 }
 
-                                StyledToolTip {
-                                    content: qsTr("Scan for devices")
-                                }
                             }
 
                             Item {
@@ -280,12 +277,6 @@ Scope {
                                     onClicked: BluetoothStatus.toggle()
                                 }
 
-                                StyledToolTip {
-                                    content: BluetoothStatus.bluetoothEnabled
-                                        ? qsTr("Turn Bluetooth off")
-                                        : qsTr("Turn Bluetooth on")
-                                    extraVisibleCondition: bluetoothHover.hovered
-                                }
                             }
                         }
                     }

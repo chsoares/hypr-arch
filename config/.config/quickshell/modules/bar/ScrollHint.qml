@@ -9,7 +9,6 @@ Revealer { // Scroll hint
     id: root
     property string icon
     property string side: "left"
-    property string tooltipText: ""
     
     MouseArea {
         anchors.right: root.side === "left" ? parent.right : undefined
@@ -23,10 +22,6 @@ Revealer { // Scroll hint
         onExited: hovered = false
         acceptedButtons: Qt.NoButton
 
-        // StyledToolTip {
-        //     extraVisibleCondition: tooltipText.length > 0
-        //     content: tooltipText
-        // }
 
         ColumnLayout {
             id: contentColumnLayout

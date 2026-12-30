@@ -68,9 +68,6 @@ ContentPage {
                 RippleButtonWithIcon {
                     materialIcon: "image"
                     mainText: "Choose file"
-                    StyledToolTip {
-                        content: "Pick wallpaper image on your system"
-                    }
                     onClicked: {
                         Quickshell.execDetached(`${Directories.wallpaperSwitchScriptPath}`)
                     }
@@ -82,9 +79,6 @@ ContentPage {
                     mainText: "Random"
                     onClicked: {
                         Quickshell.execDetached(["bash", "-c", "~/.config/hypr/hyprland/scripts/random-wallpaper.sh"]);
-                    }
-                    StyledToolTip {
-                        content: "Random wallpaper from ~/Pictures/Wallpapers"
                     }
                 }
             }
