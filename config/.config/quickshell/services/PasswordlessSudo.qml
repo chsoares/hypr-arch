@@ -64,6 +64,12 @@ Singleton {
         }
         try {
             const parsed = JSON.parse(text);
+            // Grants tied to a process (e.g. the housekeeping update window)
+            // are ephemeral implementation details and shouldn't show in the UI.
+            if (parsed.ownerPid !== undefined && parsed.ownerPid !== null) {
+                root.clearState();
+                return;
+            }
             root.mode = typeof parsed.mode === "string" ? parsed.mode : "";
             root.expiresAt = Number(parsed.expiresAt ?? 0);
             root.stateBootId = typeof parsed.bootId === "string" ? parsed.bootId : "";

@@ -3,6 +3,9 @@
 # Arch Linux Housekeeping Script
 # Compatible with Fish shell, Hyprland, and common tools
 
+# Keep gum/ANSI colors working even if the launcher exports NO_COLOR
+set -e NO_COLOR
+
 set -lx RED '\033[0;31m'
 set -lx CYAN '\033[0;36m'
 set -lx YELLOW '\033[1;33m'
