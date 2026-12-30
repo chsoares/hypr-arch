@@ -18,11 +18,23 @@ Rectangle {
         anchors.margins: 12
         spacing: 8
 
-        StyledText {
+        RowLayout {
             Layout.fillWidth: true
-            text: qsTr("Notifications")
-            font.pixelSize: Appearance.font.pixelSize.large
-            color: Appearance.colors.colOnLayer1
+            spacing: 8
+
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignVCenter
+                text: "notifications"
+                iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colOnLayer1
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: qsTr("Notifications")
+                font.pixelSize: Appearance.font.pixelSize.large
+                color: Appearance.colors.colOnLayer1
+            }
         }
 
         NotificationList {

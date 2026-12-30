@@ -72,7 +72,7 @@ Item {
                     id: row
                     required property var modelData
                     width: systemColumn.width
-                    implicitHeight: rowLayout.implicitHeight + 4
+                    implicitHeight: rowLayout.implicitHeight + 2
                     height: implicitHeight
                     color: "transparent"
 

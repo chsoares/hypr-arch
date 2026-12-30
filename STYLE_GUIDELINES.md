@@ -251,19 +251,16 @@ reused as a standard, add a named token (for example
     changing icon size.
 - **Tabs / widget groups:**
   - **CenterWidgetGroup** is a single notifications card: `colLayer2`, radius
-    normal, padding 12, title `Notifications` (`large`, `colOnLayer1`),
-    `NotificationList` list, footer pills `Silent`/`Clear`. No tabs or other
-    pages.
-  - **BottomWidgetGroup** (`NavigationRailTabArray` + `NavigationRailButton`):
-    tabs **Updates**, **Resources**, **System** (Updates default). Vertical
-    rail: icons `hugeass` 23px, labels `small` 15px, `baseSize: 56`, highlight
-    height 32; selected highlight rounded rectangle
-    `radius: min(width, height) / 3` in `colSecondaryContainer`; selected icon
-    `fill: 1`; hover only subtle `colLayer1Hover`; no weight change on hover.
-    Content switches with vertical slide (250ms OutCubic + crossfade) using
-    direction based on tab index. Box height fits the resource rows per tab
-    (System a bit taller for wrapped values); collapsed row summarizes the
-    active tab.
+    normal, padding 12, header row with neutral `notifications` icon
+    (`larger`, `colOnLayer1`) + title `Notifications` (`large`,
+    `colOnLayer1`), `NotificationList` list, footer pills `Silent`/`Clear`. No
+    tabs or other pages.
+  - **BottomWidgetGroup**: horizontal `PrimaryTabBar` + `SwipeView` (same
+    pattern the center widget used): tabs **Updates**, **Resources**,
+    **System** (Updates default); icons `hugeass` 23px, labels `small` 15px,
+    tab button height 50, min width 160, selected icon `fill: 1` and
+    `colPrimary`, underline indicator animates; content switches horizontally
+    with SwipeView 250ms. No vertical rail or collapse.
   - **System tab**: MaterialSymbol list rows (no ascii art): leading icon 20px
     `colAccent`, stacked label (`small`, `colSubtext`) + value (`normal`,
     `colOnLayer1`, wrapping), trailing 28×28 `content_copy` button copying the
@@ -335,9 +332,8 @@ reused as a standard, add a named token (for example
 Use `Appearance.animation` curves/durations; avoid inventing unrelated
 timings.
 
-- Bottom vertical tabs: vertical slide `250ms` `OutCubic` + crossfade,
-  direction follows index movement; box height transitions with the shared
-  `elementMove` curve.
+- Bottom widget tabs: horizontal `SwipeView` slide (`250ms`), matching the
+  former center widget motion.
 - Media ↔ Resources: crossfade + slight horizontal slide using
   `elementMoveEnter` / `elementMoveExit`; slot width animates with
   `elementMove`.
