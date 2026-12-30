@@ -101,8 +101,8 @@ Singleton {
             "urgency": options.urgency ?? "1",
         });
         root.list = [...root.list, notif];
-        if (!root.silent)
-            notif.popup = true;
+        // Module notifications always popup, even in Silent mode.
+        notif.popup = true;
         root.notify(notif);
         return notif.id;
     }
