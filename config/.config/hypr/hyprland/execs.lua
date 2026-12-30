@@ -1,6 +1,6 @@
 hl.on("hyprland.start", function ()
     -- Cursor & initial workspace
-    hl.exec_cmd("hyprctl dispatch workspace 1")
+    hl.exec_cmd("hyprctl dispatch 'hl.dsp.focus({ workspace = \"1\" })'")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
 
     -- Bar, wallpaper
