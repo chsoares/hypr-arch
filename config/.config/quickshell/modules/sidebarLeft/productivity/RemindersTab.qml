@@ -136,6 +136,7 @@ Item {
 
     Flickable {
         id: flickable
+        visible: !root.showDialog
         anchors.fill: parent
         contentWidth: width
         contentHeight: listColumn.implicitHeight
@@ -367,7 +368,7 @@ Item {
 
     Item {
         anchors.fill: parent
-        visible: Reminders.items.length === 0 && Reminders.snoozes.length === 0
+        visible: Reminders.items.length === 0 && Reminders.snoozes.length === 0 && !root.showDialog
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 5
@@ -398,24 +399,26 @@ Item {
         onClicked: root.openAdd()
     }
 
-    // Simple centered add/edit box, no scrim.
+    // Full-tab cover with the add/edit fields; no extra translucent box.
     Rectangle {
-        id: editBox
+        id: editOverlay
         visible: root.showDialog
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        implicitHeight: editColumn.implicitHeight + 20
-        color: Appearance.colors.colSecondaryContainer
-        radius: Appearance.rounding.normal
+        anchors.fill: parent
+        color: "transparent"
         z: 10
+
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            onWheel: (event) => { event.accepted = true; }
+        }
 
         ColumnLayout {
             id: editColumn
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 10
+            anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
             // Label + repeat button in the same box
@@ -423,7 +426,7 @@ Item {
                 Layout.fillWidth: true
                 height: 38
                 radius: Appearance.rounding.small
-                color: Appearance.m3colors.m3surfaceContainerHigh
+                color: Appearance.colors.colSecondaryContainer
 
                 RowLayout {
                     anchors.fill: parent
@@ -436,9 +439,9 @@ Item {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
                         placeholderText: qsTr("Label")
-                        placeholderTextColor: Appearance.colors.colSubtext
-                        color: Appearance.colors.colOnLayer2
-                        selectionColor: Appearance.colors.colSecondaryContainer
+                        placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                        color: Appearance.colors.colOnSecondaryContainer
+                        selectionColor: Appearance.colors.colSecondaryContainerActive
                         selectedTextColor: Appearance.colors.colOnSecondaryContainer
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.family: Appearance.font.family.main
@@ -460,14 +463,15 @@ Item {
                         implicitHeight: 28
                         buttonRadius: Appearance.rounding.full
                         colBackground: "transparent"
-                        colBackgroundHover: Appearance.colors.colLayer3Hover
-                        colRipple: Appearance.colors.colLayer3Active
+                        colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                        colRipple: Appearance.colors.colSecondaryContainerActive
                         onClicked: root.editRepeat = !root.editRepeat
+
                         contentItem: MaterialSymbol {
                             text: "repeat"
                             iconSize: Appearance.font.pixelSize.normal
                             color: root.editRepeat
-                                ? Appearance.colors.colOnLayer2
+                                ? Appearance.colors.colOnSecondaryContainer
                                 : Appearance.colors.colSubtext
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
@@ -509,7 +513,7 @@ Item {
                 Layout.fillWidth: true
                 height: 38
                 radius: Appearance.rounding.small
-                color: Appearance.m3colors.m3surfaceContainerHigh
+                color: Appearance.colors.colSecondaryContainer
 
                 TextField {
                     id: timeField
@@ -518,9 +522,9 @@ Item {
                     anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
                     placeholderText: qsTr("HH:MM")
-                    placeholderTextColor: Appearance.colors.colSubtext
-                    color: Appearance.colors.colOnLayer2
-                    selectionColor: Appearance.colors.colSecondaryContainer
+                    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                    color: Appearance.colors.colOnSecondaryContainer
+                    selectionColor: Appearance.colors.colSecondaryContainerActive
                     selectedTextColor: Appearance.colors.colOnSecondaryContainer
                     font.pixelSize: Appearance.font.pixelSize.normal
                     font.family: Appearance.font.family.main
@@ -578,7 +582,7 @@ Item {
                     contentItem: MaterialSymbol {
                         text: "close"
                         iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colOnSecondaryContainer
+                        color: Appearance.colors.colSubtext
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -594,7 +598,7 @@ Item {
                     contentItem: MaterialSymbol {
                         text: "check"
                         iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colOnSecondaryContainer
+                        color: Appearance.colors.colPrimary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -612,7 +616,7 @@ Item {
         Layout.fillWidth: true
         height: 38
         radius: Appearance.rounding.small
-        color: Appearance.m3colors.m3surfaceContainerHigh
+        color: Appearance.colors.colSecondaryContainer
 
         RowLayout {
             anchors.fill: parent
@@ -626,9 +630,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 horizontalAlignment: Text.AlignHCenter
                 placeholderText: unitRoot.placeholder
-                placeholderTextColor: Appearance.colors.colSubtext
-                color: Appearance.colors.colOnLayer2
-                selectionColor: Appearance.colors.colSecondaryContainer
+                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                color: Appearance.colors.colOnSecondaryContainer
+                selectionColor: Appearance.colors.colSecondaryContainerActive
                 selectedTextColor: Appearance.colors.colOnSecondaryContainer
                 font.pixelSize: Appearance.font.pixelSize.normal
                 font.family: Appearance.font.family.main
@@ -648,7 +652,7 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 text: unitRoot.unit
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colSubtext
+                color: Appearance.colors.colOnSecondaryContainer
             }
         }
     }

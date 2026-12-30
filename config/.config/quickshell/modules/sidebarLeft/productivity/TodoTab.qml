@@ -43,6 +43,7 @@ Item {
 
     Flickable {
         id: flickable
+        visible: !root.showAddDialog
         anchors.fill: parent
         contentWidth: width
         contentHeight: listColumn.implicitHeight
@@ -140,7 +141,7 @@ Item {
 
     Item {
         anchors.fill: parent
-        visible: Todo.list.length === 0
+        visible: Todo.list.length === 0 && !root.showAddDialog
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 5
@@ -178,86 +179,99 @@ Item {
         onClicked: root.openAdd()
     }
 
-    // Simple add-task input, same pattern as the Weather city box.
+    // Full-tab cover + simple add-task input, same pattern as the Weather city box.
     Rectangle {
-        id: addBox
+        id: addOverlay
         visible: root.showAddDialog
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        height: 38
-        radius: Appearance.rounding.small
-        color: Appearance.colors.colSecondaryContainer
+        anchors.fill: parent
+        color: "transparent"
         z: 10
 
-        RowLayout {
+        MouseArea {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 8
+            hoverEnabled: true
+            acceptedButtons: Qt.AllButtons
+            onWheel: (event) => { event.accepted = true; }
+        }
 
-            TextField {
-                id: taskInput
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                placeholderText: qsTr("Task description")
-                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
-                color: Appearance.colors.colOnSecondaryContainer
-                selectionColor: Appearance.colors.colSecondaryContainerActive
-                selectedTextColor: Appearance.colors.colOnSecondaryContainer
-                font.pixelSize: Appearance.font.pixelSize.normal
-                font.family: Appearance.font.family.main
-                background: null
-                padding: 0
-                leftPadding: 0
-                rightPadding: 0
-                topPadding: 0
-                bottomPadding: 0
-                selectByMouse: true
-                onAccepted: root.commitTask()
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Escape) {
-                        root.closeAdd();
-                        event.accepted = true;
+        Rectangle {
+            id: addBox
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            height: 38
+            radius: Appearance.rounding.small
+            color: Appearance.colors.colSecondaryContainer
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 8
+
+                TextField {
+                    id: taskInput
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    placeholderText: qsTr("Task description")
+                    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                    color: Appearance.colors.colOnSecondaryContainer
+                    selectionColor: Appearance.colors.colSecondaryContainerActive
+                    selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    font.family: Appearance.font.family.main
+                    background: null
+                    padding: 0
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: 0
+                    bottomPadding: 0
+                    selectByMouse: true
+                    onAccepted: root.commitTask()
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Escape) {
+                            root.closeAdd();
+                            event.accepted = true;
+                        }
                     }
                 }
-            }
 
-            RippleButton {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 28
-                implicitHeight: 28
-                buttonRadius: Appearance.rounding.full
-                enabled: taskInput.text.trim().length > 0
-                opacity: enabled ? 1 : 0.55
-                colBackground: "transparent"
-                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                colRipple: Appearance.colors.colSecondaryContainerActive
-                onClicked: root.commitTask()
-                contentItem: MaterialSymbol {
-                    text: "check"
-                    iconSize: Appearance.font.pixelSize.normal
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    color: Appearance.colors.colOnSecondaryContainer
+                RippleButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    buttonRadius: Appearance.rounding.full
+                    enabled: taskInput.text.trim().length > 0
+                    opacity: enabled ? 1 : 0.55
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                    colRipple: Appearance.colors.colSecondaryContainerActive
+                    onClicked: root.commitTask()
+                    contentItem: MaterialSymbol {
+                        text: "check"
+                        iconSize: Appearance.font.pixelSize.normal
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
                 }
-            }
 
-            RippleButton {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 28
-                implicitHeight: 28
-                buttonRadius: Appearance.rounding.full
-                colBackground: "transparent"
-                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-                colRipple: Appearance.colors.colSecondaryContainerActive
-                onClicked: root.closeAdd()
-                contentItem: MaterialSymbol {
-                    text: "close"
-                    iconSize: Appearance.font.pixelSize.normal
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    color: Appearance.colors.colOnSecondaryContainer
+                RippleButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: 28
+                    implicitHeight: 28
+                    buttonRadius: Appearance.rounding.full
+                    colBackground: "transparent"
+                    colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                    colRipple: Appearance.colors.colSecondaryContainerActive
+                    onClicked: root.closeAdd()
+                    contentItem: MaterialSymbol {
+                        text: "close"
+                        iconSize: Appearance.font.pixelSize.normal
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
                 }
             }
         }
