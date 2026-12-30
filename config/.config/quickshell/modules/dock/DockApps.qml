@@ -168,6 +168,7 @@ Item {
                 clip: true
                 color: Appearance.colors.colSurfaceContainer
                 radius: Appearance.rounding.normal
+                PanelBorder {}
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Appearance.sizes.elevationMargin
                 anchors.horizontalCenter: parent.horizontalCenter

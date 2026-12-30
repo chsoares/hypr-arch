@@ -126,6 +126,10 @@ Item { // Player instance
         color: blendedColors.colLayer0
         radius: playerController.effectiveRounding
 
+        PanelBorder {
+            visible: !playerController.embedded
+        }
+
         layer.enabled: true
         layer.effect: OpacityMask {
             maskSource: Rectangle {

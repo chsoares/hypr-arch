@@ -151,6 +151,9 @@ Item { // Notification group area
         }
         
         clip: true
+        PanelBorder {
+            visible: root.popup && !root.internal
+        }
         implicitHeight: expanded ? 
             row.implicitHeight + padding * 2 :
             Math.min(80, row.implicitHeight + padding * 2)

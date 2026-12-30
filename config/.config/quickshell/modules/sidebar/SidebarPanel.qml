@@ -135,6 +135,8 @@ PanelWindow {
             color: Appearance.colors.colLayer0
             radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
 
+            PanelBorder {}
+
             Item {
                 id: contentArea
                 anchors.fill: parent

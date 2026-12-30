@@ -1,3 +1,5 @@
+import "root:/modules/common"
+import "root:/modules/common/widgets"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -51,6 +53,7 @@ Scope {
 				implicitHeight: layout.implicitHeight + 30
 				implicitWidth: layout.implicitWidth + 30
 				radius: 12
+				PanelBorder {}
 
 				// Fills the whole area of the rectangle, making any clicks go to it,
 				// which dismiss the popup.

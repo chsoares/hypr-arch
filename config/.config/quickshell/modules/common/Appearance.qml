@@ -162,6 +162,7 @@ Singleton {
         property color colScrim: ColorUtils.transparentize(m3colors.m3scrim, 0.5)
         property color colShadow: ColorUtils.transparentize(m3colors.m3shadow, 0.7)
         property color colOutlineVariant: m3colors.m3outlineVariant
+        property color colPanelBorder: ColorUtils.transparentize(m3colors.m3outline, 1 - 0xAA / 255)
     }
 
     rounding: QtObject {
@@ -322,6 +323,7 @@ Singleton {
         property real searchWidthCollapsed: 260
         property real searchWidth: 450
         property real hyprlandGapsOut: 5
+        property real hyprlandBorderSize: 2
         property real elevationMargin: 10
         property real fabShadowRadius: 5
         property real fabHoveredShadowRadius: 7

@@ -64,6 +64,8 @@ Item {
         radius: Appearance.rounding.screenRounding * root.scale + padding
         color: Appearance.colors.colLayer0
 
+        PanelBorder {}
+
         ColumnLayout { // Workspaces
             id: workspaceColumnLayout
 

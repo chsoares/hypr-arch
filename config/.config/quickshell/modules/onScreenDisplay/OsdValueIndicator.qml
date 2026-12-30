@@ -98,4 +98,9 @@ Item {
             }
         }
     }
+
+    PanelBorder {
+        anchors.fill: valueIndicator
+        radius: valueIndicator.radius
+    }
 }

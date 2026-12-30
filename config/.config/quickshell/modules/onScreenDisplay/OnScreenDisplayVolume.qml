@@ -142,6 +142,7 @@ Scope {
                                 implicitHeight: protectionMessageRowLayout.implicitHeight + padding * 2
                                 implicitWidth: protectionMessageRowLayout.implicitWidth + padding * 2
                                 radius: Appearance.rounding.normal
+                                PanelBorder {}
 
                                 RowLayout {
                                     id: protectionMessageRowLayout

@@ -180,6 +180,8 @@ Item { // Wrapper
         radius: Appearance.rounding.large
         color: Appearance.colors.colLayer0
 
+        PanelBorder {}
+
         ColumnLayout {
             id: columnLayout
             anchors.centerIn: parent

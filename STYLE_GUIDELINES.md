@@ -178,6 +178,13 @@ reused as a standard, add a named token (for example
 ### Panels (sidebars)
 
 - Use `SidebarPanel` with `side: "right"` or `side: "left"`, fixed width 460.
+- **Panel border**: every QuickShell panel surface carries an inner
+  `PanelBorder` overlay (`Appearance.sizes.hyprlandBorderSize`: 2px, matching
+  Hyprland window borders) using `Appearance.colors.colPanelBorder` (the
+  current `m3outline` at 67% alpha, i.e. Hyprland's active window border
+  color). The border is drawn inside the surface so rounded corners stay
+  aligned. Exceptions: the bar has no border, and internal/time notifications
+  have no border.
 - **Hero header** (all panels):
   - 48×48 tile, `radius: 16`, `colSecondaryContainer`.
   - 32px icon, `colOnSecondaryContainer` (distro logo uses `CustomIcon` 32px
