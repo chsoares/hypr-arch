@@ -69,9 +69,11 @@ Scope {
         Persistent.states.sidebar.audio.mediaCollapsed = !Persistent.states.sidebar.audio.mediaCollapsed;
     }
     readonly property real playersSpacing: 10
+    readonly property real appsCardHeight: root.appPwNodes.length > 0 ? appsCard.implicitHeight : 0
+    readonly property int contentBaseCount: 3 + (root.appPwNodes.length > 0 ? 1 : 0)
     readonly property real mediaAvailableHeight: Math.max(0, flickable.height - (
-        heroRow.implicitHeight + outputCard.implicitHeight + inputCard.implicitHeight + appsCard.implicitHeight
-        + contentColumn.spacing * 4 + 16
+        heroRow.implicitHeight + outputCard.implicitHeight + inputCard.implicitHeight + root.appsCardHeight
+        + contentColumn.spacing * root.contentBaseCount + 16
     ))
     readonly property real minMediaPlayerHeight: 92
     readonly property real expandedOutputCardHeight: 24
@@ -88,8 +90,9 @@ Scope {
         return 24 + 8 + mediaCard.headerHeight + playersSpacing * (playerCount - 1) + playerCount * minMediaPlayerHeight;
     }
     readonly property real expandedListsRequiredHeight: heroRow.implicitHeight
-        + expandedOutputCardHeight + expandedInputCardHeight + appsCard.implicitHeight
-        + minMediaCardHeight + contentColumn.spacing * (playerCount > 0 ? 4 : 3) + 16
+        + expandedOutputCardHeight + expandedInputCardHeight + root.appsCardHeight
+        + minMediaCardHeight
+        + contentColumn.spacing * (root.contentBaseCount + (playerCount > 0 ? 1 : 0) - 1) + 16
     readonly property bool listsAutoExpanded: expandedListsRequiredHeight <= flickable.height
     readonly property real playerHeight: {
         if (playerCount <= 0 || mediaCollapsed)
@@ -443,9 +446,10 @@ Scope {
                         }
                     }
 
-                    // Per-app mixer
+                    // Per-app mixer (hidden when no app is playing audio)
                     CollapsibleSectionCard {
                         id: appsCard
+                        visible: root.appPwNodes.length > 0
                         title: qsTr("Applications")
                         iconName: "apps"
                         collapsed: root.appsCollapsed
@@ -463,28 +467,6 @@ Scope {
                                     Layout.fillWidth: true
                                     required property var modelData
                                     node: modelData
-                                }
-                            }
-
-                            ColumnLayout {
-                                visible: root.appPwNodes.length === 0
-                                Layout.fillWidth: true
-                                Layout.topMargin: 8
-                                Layout.bottomMargin: 8
-                                spacing: 5
-
-                                MaterialSymbol {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    iconSize: Appearance.font.pixelSize.huge * 2
-                                    color: Appearance.colors.colSubtext
-                                    text: "brand_awareness"
-                                }
-                                StyledText {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    font.pixelSize: Appearance.font.pixelSize.normal
-                                    color: Appearance.colors.colSubtext
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: qsTr("No applications playing audio")
                                 }
                             }
                         }

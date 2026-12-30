@@ -304,6 +304,8 @@ reused as a standard, add a named token (for example
     (`small` `colSubtext`), and the right-side action pill. Connected devices
     use the `colLayer1` card; active list rows use `colSecondaryContainer`.
 - **Audio specifics:**
+  - Optional cards are hidden when empty (Applications with no app audio
+    streams, Media with no players) instead of showing empty-state boxes.
   - Output/Input main sliders use a slimmer scale (`0.7` via named local
     `mainVolumeSliderScale`); per-app sliders stay `0.4`.
   - Main output/input mute buttons are 32×32 with `huge` 22px icon.
