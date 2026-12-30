@@ -60,7 +60,7 @@ Item {
             value: activePlayer?.position / activePlayer?.length
             size: root.iconSize
             secondaryColor: Appearance.colors.colSecondaryContainer
-            primaryColor: Appearance.colors.colAccent
+            primaryColor: Appearance.m3colors.m3onSecondaryContainer
 
             MaterialSymbol {
                 anchors.centerIn: parent

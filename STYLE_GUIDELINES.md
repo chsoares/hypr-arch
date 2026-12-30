@@ -22,23 +22,25 @@ motion.
     toggle backgrounds. Text and icons on it use `colOnSecondaryContainer`.
   - `colPrimary`: primary selection/active state: selected tab icon/text,
     active indicators (tab underlines, workspace indicators), primary action
-    toggles and the focused control (play/pause active button, hero/current
-    weather condition icon). Do not use it for progress fills or list icons.
+    toggles and focused controls (play/pause active button, volume sliders,
+    hero/current weather condition icon). Do not use it for list icons.
   - `colAccent`: second color of the generated analogous triad (primary hue
     +60° with the same chroma/tone — the most distinct accent). Used for:
-    - **list leading icons** (Resources, Updates, Wi-Fi, Bluetooth, audio
-      device rows, weather location suggestions);
-    - **progress/level fills** (sliders, progress bars, level meters, year and
-      battery progress bars, and bar resource/media/battery rings unless
-      overridden by warning/danger colors);
+    - **list leading icons** (Resources, Updates, Wi-Fi, Bluetooth, weather
+      location suggestions — not audio input/output device rows, which keep
+      their box identity and neutral icon colors);
+    - **progress/level fills** (progress bars, audio level meters, year and
+      battery progress bars, network traffic/speedtest bars, player progress
+      bars). Volume adjustment sliders stay `colPrimary`. The bar's circular
+      resource/battery/media rings stay neutral (`colOnSecondaryContainer`)
+      with `colWarning`/`colDanger` only past thresholds or low battery;
     - weather forecast (other days) icons as the single-panel-element
       exception;
     - the Hyprland fullscreen border.
     Do not use it for primary selection/active states or box title icons.
   - `colTertiary`: third color of the analogous triad (primary hue -45° with
-    the same chroma/tone — the closer companion), used for **box/section
-    title icons** (`SidebarCard` and `CollapsibleSectionCard` headers) and
-    other supporting title/accent layers without competing with primary.
+    the same chroma/tone — the closer companion). Currently reserved/unused
+    in panels; box/section title icons use neutral `colOnLayer1`.
   - `colWarning` (`#F5C451`) / `colDanger` (`m3error`): warning and danger
     indicators (resource rings above 70%/90%, passwordless sudo temporary
     yellow / reboot red).
@@ -181,7 +183,7 @@ reused as a standard, add a named token (for example
   - `SectionCard` / primary info card: `colLayer1`, radius `normal`,
     padding 12.
   - Collapsible sections: shared `CollapsibleSectionCard`; header icon
-    `larger` in `colTertiary`, title `large`, collapse button 30×30 radius
+    `larger` in `colOnLayer1`, title `large`, collapse button 30×30 radius
     full icon `larger`, `colLayer3Hover` background.
   - Never fork a local copy of a shared card component; fix the shared one.
 - **Left sidebar (`SidebarLeft`)**:
@@ -189,7 +191,7 @@ reused as a standard, add a named token (for example
     padding 12, title 17, optional header.
   - Order: hero clock → weather → calendar → todo. Todo fills remaining
     vertical height with scrolling inside; no page scrollbar when content fits.
-    `SidebarCard` title icons use `colTertiary`.
+    `SidebarCard` title icons use neutral `colOnLayer1`.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector
     height 38, full-width forecast row, no all-caps.
 - **Input / selector boxes** (`WeatherPanel` city box and `AudioPanel`

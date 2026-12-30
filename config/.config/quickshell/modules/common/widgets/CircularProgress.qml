@@ -13,7 +13,7 @@ Item {
     property int size: 30
     property int lineWidth: 2
     property real value: 0
-    property color primaryColor: Appearance.colors.colAccent
+    property color primaryColor: Appearance.m3colors.m3onSecondaryContainer
     property color secondaryColor: Appearance.colors.colSecondaryContainer
     property real gapAngle: Math.PI / 9
     property bool fill: false

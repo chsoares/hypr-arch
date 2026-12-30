@@ -36,7 +36,7 @@ Item {
                     if (root.percentage > 0.70)
                         return root.warningColor;
                 }
-                return Appearance.colors.colAccent;
+                return Appearance.m3colors.m3onSecondaryContainer;
             }
 
             MaterialSymbol {

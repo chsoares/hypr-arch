@@ -741,7 +741,7 @@ Scope {
                 text: root.deviceIcon(row.node, row.isInput)
                 iconSize: Appearance.font.pixelSize.larger
                 fill: 0
-                color: Appearance.colors.colAccent
+                color: row.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
             }
 
             StyledText {

@@ -877,14 +877,14 @@ Scope {
                 Layout.alignment: Qt.AlignVCenter
                 text: result.iconName
                 iconSize: Appearance.font.pixelSize.small
-                color: result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                color: Appearance.colors.colSubtext
             }
 
             StyledText {
                 Layout.fillWidth: true
                 text: result.label
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                color: Appearance.colors.colSubtext
             }
         }
 
@@ -894,9 +894,9 @@ Scope {
             text: result.value.length > 0 ? result.value : (result.active ? qsTr("Testing...") : "—")
             font.family: result.value.length > 0 ? Appearance.font.family.title : Appearance.font.family.main
             font.pixelSize: result.value.length > 0 ? Appearance.font.pixelSize.huge : Appearance.font.pixelSize.normal
-            color: result.value.length > 0
+            color: result.value.length > 0 || result.active
                 ? Appearance.colors.colOnLayer2
-                : (result.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext)
+                : Appearance.colors.colSubtext
         }
     }
 
