@@ -136,7 +136,9 @@ Item { // Notification group area
         anchors.left: parent.left
         width: parent.width
         color: root.internal ? Appearance.colors.colAccent : (root.popup ? Appearance.colors.colLayer0 : "transparent")
-        radius: Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
+        radius: root.popup
+            ? Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+            : Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
         anchors.leftMargin: root.xOffset
 
         Behavior on anchors.leftMargin {

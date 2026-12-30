@@ -32,16 +32,18 @@ Scope {
         }
 
         color: "transparent"
-        implicitWidth: Appearance.sizes.notificationPopupWidth
+        implicitWidth: Appearance.sizes.sidebarWidth
 
         NotificationListView {
             id: listview
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
             anchors.topMargin: Appearance.sizes.hyprlandGapsOut
             anchors.bottomMargin: Appearance.sizes.hyprlandGapsOut
-            implicitWidth: parent.width - Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut
+            anchors.leftMargin: Appearance.sizes.elevationMargin
+            anchors.rightMargin: Appearance.sizes.hyprlandGapsOut
             popup: true
         }
     }
