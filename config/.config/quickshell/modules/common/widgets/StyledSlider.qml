@@ -18,7 +18,7 @@ Slider {
     property real handleHeight: 44 * scale
     property real handleLimit: root.backgroundDotMargins
     property real trackHeight: 30 * scale
-    property color highlightColor: Appearance.colors.colPrimary
+    property color highlightColor: Appearance.colors.colAccent
     property color trackColor: Appearance.colors.colSecondaryContainer
     property color handleColor: Appearance.m3colors.m3onSecondaryContainer
     property real trackRadius: Appearance.rounding.verysmall * scale

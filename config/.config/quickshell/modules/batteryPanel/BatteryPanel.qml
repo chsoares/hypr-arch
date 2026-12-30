@@ -243,7 +243,7 @@ Scope {
                                 height: parent.height
                                 width: Math.max(height, parent.width * Math.max(0, Math.min(1, Battery.percentage)))
                                 radius: height / 2
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colAccent
 
                                 Behavior on width {
                                     NumberAnimation { duration: 320; easing.type: Easing.OutCubic }

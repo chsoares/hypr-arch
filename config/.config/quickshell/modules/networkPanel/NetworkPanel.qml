@@ -486,7 +486,7 @@ Scope {
                                     height: parent.height
                                     width: parent.width / 3
                                     radius: height / 2
-                                    color: Appearance.colors.colPrimary
+                                    color: Appearance.colors.colAccent
 
                                     SequentialAnimation on x {
                                         running: root.open && Network.connected
@@ -767,7 +767,7 @@ Scope {
                                 height: parent.height
                                 width: Math.max(28, speedtestBar.width * 0.32)
                                 radius: height / 2
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colAccent
 
                                 SequentialAnimation on x {
                                     running: root.speedtestRunning
@@ -1007,7 +1007,7 @@ Scope {
                     text: root.signalIcon(wifiRow.network.strength ?? 0)
                     iconSize: Appearance.font.pixelSize.larger
                     fill: wifiRow.active ? 1 : 0
-                    color: wifiRow.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
+                    color: Appearance.colors.colAccent
                 }
 
                 StyledText {

@@ -16,7 +16,7 @@ ProgressBar {
     property real valueBarWidth: 120
     property real valueBarHeight: 4
     property real valueBarGap: 4
-    property color highlightColor: Appearance?.colors.colPrimary ?? "#685496"
+    property color highlightColor: Appearance?.colors.colAccent ?? "#685496"
     property color trackColor: Appearance?.m3colors.m3secondaryContainer ?? "#F1D3F9"
     property bool sperm: false // If true, the progress bar will have a wavy fill effect
     property bool animateSperm: true

@@ -52,7 +52,7 @@ Rectangle {
                 MaterialSymbol {
                     text: "package_2"
                     iconSize: 20
-                    color: Appearance.colors.colTertiary
+                    color: Appearance.colors.colAccent
                 }
 
                 ColumnLayout {

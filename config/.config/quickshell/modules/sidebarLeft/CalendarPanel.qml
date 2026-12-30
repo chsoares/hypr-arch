@@ -145,7 +145,7 @@ ColumnLayout {
                 width: parent.width * root.yearProgress
                 height: parent.height
                 radius: parent.radius
-                color: Appearance.colors.colPrimary
+                color: Appearance.colors.colAccent
 
                 Behavior on width {
                     NumberAnimation {

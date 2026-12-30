@@ -296,9 +296,7 @@ ColumnLayout {
                                 text: "location_on"
                                 iconSize: Appearance.font.pixelSize.normal
                                 fill: 0
-                                color: suggestionRow.selected
-                                    ? Appearance.m3colors.m3onSecondaryContainer
-                                    : Appearance.colors.colSubtext
+                                color: Appearance.colors.colAccent
                             }
 
                             ColumnLayout {

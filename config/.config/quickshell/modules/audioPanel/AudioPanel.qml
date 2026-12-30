@@ -558,7 +558,7 @@ Scope {
                 height: parent.height
                 radius: height / 2
                 width: parent.width * Math.max(0, Math.min(1, meter.value))
-                color: ColorUtils.mix(Appearance.colors.colPrimary, Appearance.colors.colLayer1, 0.5)
+                color: Appearance.colors.colAccent
 
                 Behavior on width {
                     NumberAnimation { duration: 60 }
@@ -741,7 +741,7 @@ Scope {
                 text: root.deviceIcon(row.node, row.isInput)
                 iconSize: Appearance.font.pixelSize.larger
                 fill: 0
-                color: row.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
+                color: Appearance.colors.colAccent
             }
 
             StyledText {

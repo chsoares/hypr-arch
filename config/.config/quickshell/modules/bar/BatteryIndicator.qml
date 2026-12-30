@@ -34,7 +34,7 @@ Item {
             value: percentage
             size: 26
             secondaryColor: (isLow && !isCharging) ? batteryLowBackground : Appearance.colors.colSecondaryContainer
-            primaryColor: (isLow && !isCharging) ? batteryLowOnBackground : Appearance.m3colors.m3onSecondaryContainer
+            primaryColor: (isLow && !isCharging) ? batteryLowOnBackground : Appearance.colors.colAccent
             fill: (isLow && !isCharging)
 
             MaterialSymbol {

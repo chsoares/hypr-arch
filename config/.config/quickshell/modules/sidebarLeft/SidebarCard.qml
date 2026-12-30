@@ -38,7 +38,7 @@ Rectangle {
                 visible: card.iconName.length > 0
                 text: card.iconName
                 iconSize: Appearance.font.pixelSize.larger
-                color: Appearance.colors.colOnLayer1
+                color: Appearance.colors.colTertiary
             }
 
             StyledText {
