@@ -214,7 +214,7 @@ Scope {
                 root.closePrompt();
                 root.resetStats();
                 if (Network.connected)
-                    root.runSpeedtest();
+                    NetworkSpeed.runIfDue(NetworkSpeed.panelOpenIntervalMs);
             } else {
                 root.resetStats();
             }
@@ -769,22 +769,21 @@ Scope {
                                 color: ColorUtils.transparentize(Appearance.colors.colSecondaryContainer, 0.7)
 
                                 Rectangle {
-                                    id: speedtestPulse
+                                    id: speedtestFill
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
                                     height: parent.height
-                                    width: Math.max(28, speedtestBar.width * 0.32)
+                                    width: 0
                                     radius: height / 2
                                     color: Appearance.colors.colAccent
 
-                                    SequentialAnimation on x {
+                                    NumberAnimation on width {
                                         running: root.speedtestRunning
+                                        from: 0
+                                        to: speedtestBar.width
+                                        duration: 1400
                                         loops: Animation.Infinite
-                                        alwaysRunToEnd: true
-                                        NumberAnimation {
-                                            from: -speedtestPulse.width
-                                            to: speedtestBar.width
-                                            duration: 1100
-                                            easing.type: Easing.InOutSine
-                                        }
+                                        easing.type: Easing.InOutSine
                                     }
                                 }
                             }
