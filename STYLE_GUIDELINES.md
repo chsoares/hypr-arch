@@ -320,9 +320,9 @@ reused as a standard, add a named token (for example
   - Image masks use rounded rectangle radius `size / 3`.
   - **Internal module notifications** (Reminders, Timer, future Pomodoro):
     never auto-timeout — they stay until the user acts; always popup even in
-    Silent mode; open expanded with action buttons visible; omit the generic
-    close `×` when a `Dismiss` action is present (no duplicate dismiss);
-    accent background
+    Silent mode; open expanded with action buttons visible; the generic `×`
+    stays first (no extra `Dismiss` action); snooze actions show a clock icon
+    plus `+15 min` / `+1 h` / `+5 min` labels; accent background
     (`colAccent`) with `m3onAccent` text/icons; the notification icon identifies
     the source (`reminder`, `timer`, etc.); action buttons use a slightly
     darker accent mix with `m3onAccent` foreground. External notifications keep

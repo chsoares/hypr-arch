@@ -134,14 +134,12 @@ Singleton {
             "body": detail,
             "urgency": "2",
             "actions": [
-                {"identifier": "snooze15", "text": qsTr("15 min")},
-                {"identifier": "snooze60", "text": qsTr("1 h")},
-                {"identifier": "dismiss", "text": qsTr("Dismiss")}
+                {"identifier": "snooze15", "text": qsTr("+15 min"), "icon": "schedule"},
+                {"identifier": "snooze60", "text": qsTr("+1 h"), "icon": "schedule"}
             ],
             "handlers": {
                 "snooze15": () => root.scheduleSnooze(id, label, detail, 15 * 60),
-                "snooze60": () => root.scheduleSnooze(id, label, detail, 60 * 60),
-                "dismiss": () => {}
+                "snooze60": () => root.scheduleSnooze(id, label, detail, 60 * 60)
             }
         });
     }

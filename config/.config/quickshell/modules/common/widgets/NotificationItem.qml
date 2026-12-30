@@ -256,8 +256,6 @@ Item { // Notification item area
 
                         NotificationActionButton {
                             Layout.fillWidth: true
-                            visible: !(root.notificationObject.internal
-                                && root.notificationObject.actions.some(action => action.identifier === "dismiss"))
                             buttonText: qsTr("Close")
                             urgency: notificationObject.urgency
                             onAccent: !!root.notificationObject.internal
@@ -285,6 +283,7 @@ Item { // Notification item area
                             NotificationActionButton {
                                 Layout.fillWidth: true
                                 buttonText: modelData.text
+                                iconName: modelData.icon ?? ""
                                 urgency: notificationObject.urgency
                                 onAccent: !!root.notificationObject.internal
                                 onClicked: {

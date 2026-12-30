@@ -10,6 +10,7 @@ import Quickshell.Services.Notifications
 RippleButton {
     id: button
     property string buttonText
+    property string iconName: ""
     property string urgency
     property bool onAccent: false
 
@@ -27,11 +28,30 @@ RippleButton {
         ? ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.70)
         : ((urgency == NotificationUrgency.Critical) ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colSurfaceContainerHighestActive)
 
-    contentItem: StyledText {
-        horizontalAlignment: Text.AlignHCenter
-        text: buttonText
-        color: onAccent
-            ? Appearance.m3colors.m3onAccent
-            : ((urgency == NotificationUrgency.Critical) ? Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface)
+    contentItem: Item {
+        implicitWidth: actionRow.implicitWidth
+        implicitHeight: actionRow.implicitHeight
+
+        RowLayout {
+            id: actionRow
+            anchors.centerIn: parent
+            spacing: 5
+
+            MaterialSymbol {
+                visible: button.iconName.length > 0
+                text: button.iconName
+                iconSize: Appearance.font.pixelSize.normal
+                color: button.onAccent
+                    ? Appearance.m3colors.m3onAccent
+                    : ((button.urgency == NotificationUrgency.Critical) ? Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface)
+            }
+
+            StyledText {
+                text: button.buttonText
+                color: button.onAccent
+                    ? Appearance.m3colors.m3onAccent
+                    : ((button.urgency == NotificationUrgency.Critical) ? Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface)
+            }
+        }
     }
 }

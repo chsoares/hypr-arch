@@ -128,12 +128,10 @@ Singleton {
                 "body": qsTr("Time is up"),
                 "urgency": "2",
                     "actions": [
-                    {"identifier": "snooze", "text": qsTr("Snooze 5 min")},
-                    {"identifier": "dismiss", "text": qsTr("Dismiss")}
+                    {"identifier": "snooze", "text": qsTr("+5 min"), "icon": "schedule"}
                 ],
                 "handlers": {
-                    "snooze": () => root.snooze(300),
-                    "dismiss": () => {}
+                    "snooze": () => root.snooze(300)
                 }
             });
         } else {
