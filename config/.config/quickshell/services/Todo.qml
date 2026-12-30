@@ -2,87 +2,114 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import "root:/modules/common"
-import Quickshell;
-import Quickshell.Io;
-import Qt.labs.platform
-import QtQuick;
+import Quickshell
+import Quickshell.Io
+import QtQuick
 
 /**
- * Simple to-do list manager.
- * Each item is an object with "content" and "done" properties.
+ * To-do list manager.
+ * Done tasks stay visible (checked) until the next boot; then they disappear.
  */
 Singleton {
     id: root
-    property var filePath: Directories.todoPath
+    property string filePath: Directories.todoPath
+    property string bootId: ""
     property var list: []
-    
+
+    function persist() {
+        todoFileView.setText(JSON.stringify(root.list, null, 2))
+    }
+
+    function pruneDoneForBoot() {
+        if (!root.bootId)
+            return;
+        const filtered = root.list.filter(item => !item.done || item.doneBootId === root.bootId);
+        if (filtered.length !== root.list.length) {
+            root.list = filtered;
+            persist();
+        }
+    }
+
     function addItem(item) {
-        list.push(item)
-        // Reassign to trigger onListChanged
-        root.list = list.slice(0)
-        todoFileView.setText(JSON.stringify(root.list))
+        const next = root.list.slice();
+        next.push(item);
+        root.list = next;
+        persist();
     }
 
     function addTask(desc) {
-        const item = {
+        addItem({
             "content": desc,
-            "done": false,
-        }
-        addItem(item)
+            "done": false
+        });
     }
 
     function markDone(index) {
-        if (index >= 0 && index < list.length) {
-            list[index].done = true
-            // Reassign to trigger onListChanged
-            root.list = list.slice(0)
-            todoFileView.setText(JSON.stringify(root.list))
-        }
+        if (index < 0 || index >= root.list.length)
+            return;
+        const next = root.list.slice();
+        next[index] = Object.assign({}, next[index], {
+            "done": true,
+            "doneBootId": root.bootId
+        });
+        root.list = next;
+        persist();
     }
 
     function markUnfinished(index) {
-        if (index >= 0 && index < list.length) {
-            list[index].done = false
-            // Reassign to trigger onListChanged
-            root.list = list.slice(0)
-            todoFileView.setText(JSON.stringify(root.list))
-        }
+        if (index < 0 || index >= root.list.length)
+            return;
+        const next = root.list.slice();
+        const item = Object.assign({}, next[index], {"done": false});
+        delete item.doneBootId;
+        next[index] = item;
+        root.list = next;
+        persist();
     }
 
     function deleteItem(index) {
-        if (index >= 0 && index < list.length) {
-            list.splice(index, 1)
-            // Reassign to trigger onListChanged
-            root.list = list.slice(0)
-            todoFileView.setText(JSON.stringify(root.list))
-        }
+        if (index < 0 || index >= root.list.length)
+            return;
+        const next = root.list.slice();
+        next.splice(index, 1);
+        root.list = next;
+        persist();
     }
 
     function refresh() {
-        todoFileView.reload()
+        todoFileView.reload();
     }
 
     Component.onCompleted: {
-        refresh()
+        refresh();
+    }
+
+    FileView {
+        id: bootIdFile
+        path: "/proc/sys/kernel/random/boot_id"
+        onLoaded: {
+            root.bootId = bootIdFile.text().trim();
+            root.pruneDoneForBoot();
+        }
     }
 
     FileView {
         id: todoFileView
-        path: Qt.resolvedUrl(root.filePath)
+        path: root.filePath
         onLoaded: {
-            const fileContents = todoFileView.text()
-            root.list = JSON.parse(fileContents)
+            const fileContents = todoFileView.text();
+            root.list = fileContents.trim().length > 0 ? JSON.parse(fileContents) : [];
+            root.pruneDoneForBoot();
             console.log("[To Do] File loaded")
         }
         onLoadFailed: (error) => {
-            if(error == FileViewError.FileNotFound) {
+            if (error == FileViewError.FileNotFound) {
                 console.log("[To Do] File not found, creating new file.")
                 root.list = []
-                todoFileView.setText(JSON.stringify(root.list))
+                root.persist()
             } else {
                 console.log("[To Do] Error loading file: " + error)
             }
         }
     }
 }
-

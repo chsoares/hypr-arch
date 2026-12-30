@@ -3,7 +3,6 @@ import "root:/services"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/sidebar"
-import "root:/modules/sidebarRight/todo"
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -113,25 +112,11 @@ Scope {
                 }
             }
 
-            // To Do: takes the remaining vertical space
-            SidebarCard {
+            // Productivity: To Do / Alarms / Timers, takes remaining space
+            ProductivityPanel {
+                Layout.fillWidth: true
                 Layout.fillHeight: true
-                title: qsTr("To Do")
-                iconName: "checklist"
-                trailingText: {
-                    const remaining = Todo.list.filter(task => !task.done).length;
-                    return remaining === 0 ? qsTr("All done") : `${remaining} ${qsTr("open")}`;
-                }
-
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.preferredHeight: 180
-
-                    TodoWidget {
-                        anchors.fill: parent
-                    }
-                }
+                Layout.preferredHeight: 220
             }
         }
     }

@@ -199,9 +199,27 @@ reused as a standard, add a named token (for example
 - **Left sidebar (`SidebarLeft`)**:
   - `colLayer0` window, hero margin 12, full-width `SidebarCard`s with
     padding 12, title 17, optional header.
-  - Order: hero clock → weather → calendar → todo. Todo fills remaining
-    vertical height with scrolling inside; no page scrollbar when content fits.
-    `SidebarCard` title icons use neutral `colOnLayer1`.
+  - Order: hero clock → weather → calendar → productivity panel. The
+    productivity panel fills remaining vertical height; no page scrollbar when
+    content fits. `SidebarCard` title icons use neutral `colOnLayer1`.
+  - **Productivity panel**: card with horizontal icon-only tabs (same
+    `PrimaryTabBar` rules: selected `colPrimary` fill 0, accent underline 56px)
+    in order **To Do**, **Alarms**, **Timers**; card padding 12.
+  - **To Do**: single list (no done tab); done tasks stay in place with
+    strikethrough and `colSubtext`, can be unchecked/deleted until reboot; on
+    a new boot (`boot_id`) completed tasks are pruned. Add FAB/dialog.
+  - **Alarms/Reminders**: mixed triggers — exact time, duration timer, next
+    unlock, next boot/wake; no bar presence. Fires a critical notification
+    with actions `15 min` / `1 h` (snooze) and `Dismiss`; repeat-daily is a
+    repeat icon toggle on time/duration rows. Unlock triggers also fire on
+    boot/wake. Event triggers are one-shot.
+  - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro**.
+    - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
+      visibility (`visibility` on = shown). Laps intentionally omitted.
+    - Timer: one countdown with minutes input; bar shows `timer` + remaining
+      time; completion notification has `Snooze 5 min` / `Dismiss`.
+    - Pomodoro: UI placeholder only for now (Focus time from config, cycle
+      dots, controls); functionality to be defined after visual review.
   - Weather uses icon-only metrics (15px icon + 15px value), location selector
     height 38, full-width forecast row, no all-caps.
 - **Main right sidebar (Arch)**:
@@ -314,7 +332,12 @@ reused as a standard, add a named token (for example
   - Output/input selected device rows follow the shared selector pattern.
 - **Bar specifics:**
   - Left: clickable `ClockWidget` (RippleButton highlight, radius
-    `min(w,h)/3`, toggled `colSecondaryContainer`) → media/resources slot.
+    `min(w,h)/3`, toggled `colSecondaryContainer`) → counters/media/resources
+    slot. Priority: visible time counters (stopwatch via eye toggle, countdown
+    timer, future pomodoro) side-by-side each with its own icon + monospace
+    time, no priority among counters; then media; then resources. Alarms/
+    reminders never appear in the bar. Clicking a counter opens the left
+    sidebar on Timers with the matching mode.
   - Media/resources crossfade in place; media only while playing, uses
     `music_note` `fill: 0` inside the progress ring.
   - Panel bar buttons: 30×30, radius `min(w,h)/3`, icon `larger` 19px `fill: 1`

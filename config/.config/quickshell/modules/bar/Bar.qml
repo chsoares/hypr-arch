@@ -231,20 +231,24 @@ Scope {
                                 }
                             }
 
-                            Item { // Left widget slot | Media overlays Resources
+                            Item { // Left widget slot | Counters over Media over Resources
                                 id: leftWidgetSlot
-                                readonly property bool mediaShown: !barRoot.simplified && barRoot.showMedia
+                                readonly property bool countersShown: !barRoot.simplified
+                                    && (Stopwatch.showInBar || CountdownTimer.active)
+                                readonly property bool mediaShown: !barRoot.simplified && !countersShown && barRoot.showMedia
                                 readonly property bool resourcesShown: !barRoot.simplified
                                     && (Config.options?.bar?.resources?.enable ?? true)
+                                    && !countersShown
                                     && !barRoot.showMedia
                                     && resourcesWidget.anyConfigured
+                                readonly property real countersWidth: timeCounters.implicitWidth
                                 readonly property real mediaWidth: mediaLoader.item ? mediaLoader.item.implicitWidth : 0
                                 readonly property real resourcesWidth: resourcesWidget.implicitWidth
 
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 Layout.rightMargin: Appearance.rounding.screenRounding
                                 Layout.preferredWidth: implicitWidth
-                                implicitWidth: mediaShown ? mediaWidth : (resourcesShown ? resourcesWidth : 0)
+                                implicitWidth: countersShown ? countersWidth : (mediaShown ? mediaWidth : (resourcesShown ? resourcesWidth : 0))
                                 implicitHeight: Appearance.sizes.barHeight
 
                                 Behavior on implicitWidth {
@@ -252,6 +256,28 @@ Scope {
                                         duration: Appearance.animation.elementMove.duration
                                         easing.type: Appearance.animation.elementMove.type
                                         easing.bezierCurve: Appearance.animation.elementMove.bezierCurve
+                                    }
+                                }
+
+                                TimeCounters {
+                                    id: timeCounters
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    opacity: leftWidgetSlot.countersShown ? 1 : 0
+                                    visible: opacity > 0
+
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: leftWidgetSlot.countersShown
+                                                ? Appearance.animation.elementMoveEnter.duration
+                                                : Appearance.animation.elementMoveExit.duration
+                                            easing.type: leftWidgetSlot.countersShown
+                                                ? Appearance.animation.elementMoveEnter.type
+                                                : Appearance.animation.elementMoveExit.type
+                                            easing.bezierCurve: leftWidgetSlot.countersShown
+                                                ? Appearance.animation.elementMoveEnter.bezierCurve
+                                                : Appearance.animation.elementMoveExit.bezierCurve
+                                        }
                                     }
                                 }
 

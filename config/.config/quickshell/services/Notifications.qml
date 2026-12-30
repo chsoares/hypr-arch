@@ -32,6 +32,8 @@ Singleton {
         property double time
         property string urgency: notification?.urgency.toString() ?? "normal"
         property Timer timer
+        property bool internal: false
+        property var actionHandlers: ({})
     }
 
     function notifToJSON(notif) {
@@ -77,7 +79,35 @@ Singleton {
     }
 
     function stringifyList(list) {
-        return JSON.stringify(list.map((notif) => notifToJSON(notif)), null, 2);
+        return JSON.stringify(list.filter((notif) => !notif.internal).map((notif) => notifToJSON(notif)), null, 2);
+    }
+
+    property int nextInternalId: -1
+    function pushInternal(options) {
+        const id = root.nextInternalId--;
+        const notif = notifComponent.createObject(root, {
+            "id": id,
+            "time": Date.now(),
+            "internal": true,
+            "actions": options.actions ?? [],
+            "actionHandlers": options.handlers ?? ({}),
+            "appIcon": options.appIcon ?? "",
+            "appName": options.appName ?? "",
+            "body": options.body ?? "",
+            "image": options.image ?? "",
+            "summary": options.summary ?? "",
+            "urgency": options.urgency ?? "1",
+        });
+        root.list = [...root.list, notif];
+        if (!root.popupInhibited) {
+            notif.popup = true;
+            notif.timer = notifTimerComponent.createObject(root, {
+                "id": notif.id,
+                "interval": options.expireTimeout ?? 8000,
+            });
+        }
+        root.notify(notif);
+        return notif.id;
     }
     
     onListChanged: {
@@ -220,6 +250,14 @@ Singleton {
     }
 
     function attemptInvokeAction(id, notifIdentifier) {
+        const internalNotif = root.list.find((notif) => notif.id === id && notif.internal);
+        if (internalNotif) {
+            const handler = internalNotif.actionHandlers?.[notifIdentifier];
+            root.discardNotification(id);
+            if (typeof handler === "function")
+                handler();
+            return;
+        }
         const notifServerIndex = notifServer.trackedNotifications.values.findIndex((notif) => notif.id + root.idOffset === id);
         if (notifServerIndex !== -1) {
             const notifServerNotif = notifServer.trackedNotifications.values[notifServerIndex];
