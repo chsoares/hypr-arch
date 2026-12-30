@@ -58,6 +58,13 @@ Singleton {
         property color m3secondaryContainer: "#534457"
         property color m3onSecondaryContainer: "#F2DCF3"
         property color m3accent: "#89D0EE"
+        property color m3onAccent: "#003640"
+        property color m3accentContainer: "#004E60"
+        property color m3onAccentContainer: "#BFE9FF"
+        property color m3accentFixed: "#BFE9FF"
+        property color m3accentFixedDim: "#89D0EE"
+        property color m3onAccentFixed: "#001F28"
+        property color m3onAccentFixedVariant: "#004E60"
         property color m3tertiary: "#F5B7B3"
         property color m3onTertiary: "#4C2523"
         property color m3tertiaryContainer: "#BA837F"
@@ -130,6 +137,11 @@ Singleton {
         property color colPrimaryContainerActive: ColorUtils.mix(colors.colPrimaryContainer, colLayer1Active, 0.6)
         property color colOnPrimaryContainer: m3colors.m3onPrimaryContainer
         property color colAccent: m3colors.m3accent
+        property color colAccentContainer: m3colors.m3accentContainer
+        property color colOnAccentContainer: m3colors.m3onAccentContainer
+        property color colTertiary: m3colors.m3tertiary
+        property color colTertiaryContainer: m3colors.m3tertiaryContainer
+        property color colOnTertiaryContainer: m3colors.m3onTertiaryContainer
         property color colWarning: "#F5C451"
         property color colDanger: m3colors.m3error
         property color colSecondary: m3colors.m3secondary
