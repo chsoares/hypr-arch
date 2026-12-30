@@ -23,7 +23,7 @@ motion.
   - `colPrimary`: primary selection/active state: selected tab icon/text,
     active indicators (tab underlines, workspace indicators), primary action
     toggles and focused controls (play/pause active button, volume sliders,
-    hero/current weather condition icon). Do not use it for list icons.
+    weather forecast day icons). Do not use it for list icons.
   - `colAccent`: second color of the generated analogous triad (primary hue
     +60° with the same chroma/tone — the most distinct accent). Used for:
     - **list leading icons** (Resources, Updates, Wi-Fi, Bluetooth, weather
@@ -36,8 +36,8 @@ motion.
       (`colOnLayer2`). The bar's circular resource/battery/media rings stay
       neutral (`colOnSecondaryContainer`) with `colWarning`/`colDanger` only
       past thresholds or low battery;
-    - weather forecast (other days) icons as the single-panel-element
-      exception;
+    - the current/today weather condition icon in `WeatherPanel` as the
+      single-panel-element exception;
     - the Hyprland fullscreen border.
     Do not use it for primary selection/active states or box title icons.
   - `colTertiary`: third color of the analogous triad (primary hue -45° with

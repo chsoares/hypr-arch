@@ -361,7 +361,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
                 text: Weather.getWeatherIcon(Weather.data.condition)
                 iconSize: Appearance.font.pixelSize.huge * 2
-                color: Appearance.colors.colPrimary
+                color: Appearance.colors.colAccent
             }
 
             StyledText {
@@ -454,7 +454,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignHCenter
                     text: Weather.getWeatherIcon(forecastDay.modelData.code, false)
                     iconSize: Appearance.font.pixelSize.huge
-                    color: Appearance.colors.colAccent
+                    color: Appearance.colors.colPrimary
                 }
 
                 RowLayout {
