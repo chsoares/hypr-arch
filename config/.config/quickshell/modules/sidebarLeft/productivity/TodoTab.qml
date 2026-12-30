@@ -1,3 +1,4 @@
+import "root:/"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/common/functions/color_utils.js" as ColorUtils
@@ -10,6 +11,12 @@ import QtQuick.Layouts
 Item {
     id: root
     property bool showAddDialog: false
+
+    onShowAddDialogChanged: GlobalStates.leftSidebarInputOpen = root.showAddDialog
+    onVisibleChanged: {
+        if (!visible && root.showAddDialog)
+            root.closeAdd();
+    }
 
     function openAdd() {
         taskInput.text = "";
@@ -241,14 +248,12 @@ Item {
                     implicitWidth: 28
                     implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
-                    enabled: taskInput.text.trim().length > 0
-                    opacity: enabled ? 1 : 0.55
                     colBackground: "transparent"
                     colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                     colRipple: Appearance.colors.colSecondaryContainerActive
-                    onClicked: root.commitTask()
+                    onClicked: root.closeAdd()
                     contentItem: MaterialSymbol {
-                        text: "check"
+                        text: "close"
                         iconSize: Appearance.font.pixelSize.normal
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -261,12 +266,14 @@ Item {
                     implicitWidth: 28
                     implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
+                    enabled: taskInput.text.trim().length > 0
+                    opacity: enabled ? 1 : 0.55
                     colBackground: "transparent"
                     colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                     colRipple: Appearance.colors.colSecondaryContainerActive
-                    onClicked: root.closeAdd()
+                    onClicked: root.commitTask()
                     contentItem: MaterialSymbol {
-                        text: "close"
+                        text: "check"
                         iconSize: Appearance.font.pixelSize.normal
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

@@ -14,6 +14,7 @@ Singleton {
     property string activeLeftSidebar: "" // "" | "clock"
     property int leftSidebarTab: 0 // 0: To Do, 1: Alarms, 2: Timers
     property int leftSidebarTimerMode: 0 // 0: Stopwatch, 1: Timer, 2: Pomodoro
+    property bool leftSidebarInputOpen: false
     readonly property bool sidebarLeftOpen: activeLeftSidebar !== ""
     property var barWindows: []
     property bool overviewOpen: false

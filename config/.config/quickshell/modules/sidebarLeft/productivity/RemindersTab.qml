@@ -1,3 +1,4 @@
+import "root:/"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/modules/common/functions/color_utils.js" as ColorUtils
@@ -14,6 +15,13 @@ Item {
     property string editType: "time"
     property bool editRepeat: false
     property double now: Date.now()
+    readonly property var typeOrder: ["time", "duration", "unlock", "restart"]
+
+    onShowDialogChanged: GlobalStates.leftSidebarInputOpen = root.showDialog
+    onVisibleChanged: {
+        if (!visible && root.showDialog)
+            root.closeDialog();
+    }
 
     Timer {
         interval: 500
@@ -64,6 +72,73 @@ Item {
         return "reminder";
     }
 
+    function handleDialogKey(event) {
+        if (event.key === Qt.Key_Escape) {
+            root.closeDialog();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Tab) {
+            root.cycleFocus((event.modifiers & Qt.ShiftModifier) ? -1 : 1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Backtab) {
+            root.cycleFocus(-1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Up) {
+            root.cycleType(-1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Down) {
+            root.cycleType(1);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            root.saveDialog();
+            event.accepted = true;
+        }
+    }
+
+    function focusableFields() {
+        const fields = [labelField, typeSelector];
+        if (root.editType === "time")
+            fields.push(timeField);
+        else if (root.editType === "duration")
+            fields.push(hoursField.input, minsField.input, secsField.input);
+        return fields;
+    }
+
+    function cycleFocus(delta) {
+        const fields = root.focusableFields();
+        let index = fields.findIndex(field => field && field.activeFocus);
+        if (index < 0)
+            index = 0;
+        else
+            index = (index + delta + fields.length) % fields.length;
+        const next = fields[index];
+        if (next && next.forceActiveFocus)
+            next.forceActiveFocus();
+    }
+
+    function cycleType(delta) {
+        const current = Math.max(0, root.typeOrder.indexOf(root.editType));
+        const next = root.typeOrder[(current + delta + root.typeOrder.length) % root.typeOrder.length];
+        const keepLabel = labelField.activeFocus;
+        const keepSelector = typeSelector.activeFocus;
+        root.setType(next);
+        Qt.callLater(() => {
+            if (keepSelector) {
+                typeSelector.forceActiveFocus();
+                return;
+            }
+            if (keepLabel) {
+                labelField.forceActiveFocus();
+                return;
+            }
+            if (root.editType === "duration")
+                hoursField.input.forceActiveFocus();
+            else if (root.editType === "time")
+                timeField.forceActiveFocus();
+            else
+                labelField.forceActiveFocus();
+        });
+    }
+
     function setType(type: string) {
         root.editType = type;
         if (type === "duration")
@@ -109,7 +184,7 @@ Item {
     }
 
     function saveDialog() {
-        if (!root.canSave)
+        if (!root.showDialog || !root.canSave)
             return;
         const isTime = root.editType === "time";
         const isDuration = root.editType === "duration";
@@ -407,6 +482,28 @@ Item {
         color: "transparent"
         z: 10
 
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Escape) {
+                root.closeDialog();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                root.saveDialog();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Tab) {
+                root.cycleFocus((event.modifiers & Qt.ShiftModifier) ? -1 : 1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Backtab) {
+                root.cycleFocus(-1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Up) {
+                root.cycleType(-1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Down) {
+                root.cycleType(1);
+                event.accepted = true;
+            }
+        }
+
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
@@ -448,12 +545,8 @@ Item {
                         background: null
                         padding: 0
                         selectByMouse: true
-                        Keys.onPressed: (event) => {
-                            if (event.key === Qt.Key_Escape) {
-                                root.closeDialog();
-                                event.accepted = true;
-                            }
-                        }
+                        onAccepted: root.saveDialog()
+                        Keys.onPressed: (event) => root.handleDialogKey(event)
                     }
 
                     RippleButton {
@@ -480,29 +573,59 @@ Item {
                 }
             }
 
-            // Trigger pills
-            RowLayout {
+            // Trigger pills (keyboard focusable; arrows change the mode)
+            Rectangle {
+                id: typeSelector
                 Layout.fillWidth: true
-                spacing: 4
+                height: 36
+                radius: Appearance.rounding.small
+                color: "transparent"
+                border.width: activeFocus ? 1 : 0
+                border.color: Appearance.colors.colPrimary
+                activeFocusOnTab: true
 
-                Repeater {
-                    model: [
-                        {"type": "time", "label": qsTr("Time"), "icon": "schedule"},
-                        {"type": "duration", "label": qsTr("Timer"), "icon": "hourglass_empty"},
-                        {"type": "unlock", "label": qsTr("Unlock"), "icon": "lock_open"},
-                        {"type": "restart", "label": qsTr("Restart"), "icon": "restart_alt"}
-                    ]
-                    delegate: PanelPillButton {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        iconName: modelData.icon
-                        label: modelData.label
-                        active: root.editType === modelData.type
-                        activeBackground: Appearance.colors.colAccent
-                        activeBackgroundHover: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.90)
-                        activeBackgroundActive: ColorUtils.mix(Appearance.colors.colAccent, Appearance.m3colors.m3onAccent, 0.80)
-                        activeForeground: Appearance.m3colors.m3onAccent
-                        onClicked: root.setType(modelData.type)
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                        root.cycleType(-1);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                        root.cycleType(1);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        root.saveDialog();
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Escape) {
+                        root.closeDialog();
+                        event.accepted = true;
+                    }
+                }
+
+                RowLayout {
+                    id: pillsRow
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    spacing: 4
+
+                    Repeater {
+                        model: [
+                            {"type": "time", "label": qsTr("Time"), "icon": "schedule"},
+                            {"type": "duration", "label": qsTr("Timer"), "icon": "hourglass_empty"},
+                            {"type": "unlock", "label": qsTr("Unlock"), "icon": "lock_open"},
+                            {"type": "restart", "label": qsTr("Restart"), "icon": "restart_alt"}
+                        ]
+                        delegate: PanelPillButton {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            focusPolicy: Qt.NoFocus
+                            iconName: modelData.icon
+                            label: modelData.label
+                            active: root.editType === modelData.type
+                            activeBackground: Appearance.colors.colPrimary
+                            activeBackgroundHover: Appearance.colors.colPrimaryHover
+                            activeBackgroundActive: Appearance.colors.colPrimaryActive
+                            activeForeground: Appearance.m3colors.m3onPrimary
+                            onClicked: root.setType(modelData.type)
+                        }
                     }
                 }
             }
@@ -532,12 +655,7 @@ Item {
                     padding: 0
                     selectByMouse: true
                     onAccepted: root.saveDialog()
-                    Keys.onPressed: (event) => {
-                        if (event.key === Qt.Key_Escape) {
-                            root.closeDialog();
-                            event.accepted = true;
-                        }
-                    }
+                    Keys.onPressed: (event) => root.handleDialogKey(event)
                 }
             }
 
@@ -613,6 +731,7 @@ Item {
         property string placeholder: ""
         property int maxValue: 59
         property alias text: field.text
+        property alias input: field
         Layout.fillWidth: true
         height: 38
         radius: Appearance.rounding.small
@@ -640,12 +759,7 @@ Item {
                 padding: 0
                 validator: IntValidator { bottom: 0; top: unitRoot.maxValue }
                 onAccepted: root.saveDialog()
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Escape) {
-                        root.closeDialog();
-                        event.accepted = true;
-                    }
-                }
+                Keys.onPressed: (event) => root.handleDialogKey(event)
             }
 
             StyledText {

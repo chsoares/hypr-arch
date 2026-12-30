@@ -142,6 +142,8 @@ PanelWindow {
                 focus: root.open
 
                 Keys.onPressed: (event) => {
+                    if (root.isLeft && GlobalStates.leftSidebarInputOpen)
+                        return;
                     if (event.key === Qt.Key_Escape) {
                         root.close();
                         event.accepted = true;

@@ -230,12 +230,17 @@ reused as a standard, add a named token (for example
     Add/edit hides the list behind a full-tab cover in the card background
     color (no outer card/title): label input bar in `colSecondaryContainer`
     with inline gray/white repeat button (hidden for Timer), trigger pills
-    (selected `colAccent`), then `HH:MM` time input or separate `HH` `MM`
-    `SS` bars with `h`/`m`/`s` units for Timer — all input bars use
-    `colSecondaryContainer` with `colOnSecondaryContainer` text; placeholders
-    gray and fields truly empty; same normal font in Time and Timer; trailing
-    check/x icon buttons using built-in alignment (never `anchors.centerIn`
-    in `contentItem`).
+    (selected uses `colPrimary` / `m3onPrimary`), then `HH:MM` time input or
+    separate `HH` `MM` `SS` bars with `h`/`m`/`s` units for Timer — all input
+    bars use `colSecondaryContainer` with `colOnSecondaryContainer` text;
+    placeholders gray and fields truly empty; same normal font in Time and
+    Timer; trailing `×` then `✓` icon buttons (same order as To Do) using
+    built-in alignment (never `anchors.centerIn` in `contentItem`).
+    While an input box is open, calendar arrow-key navigation is suspended:
+    To Do uses Enter to confirm / Esc to cancel; Alarms uses Tab/Backtab
+    between label, trigger selector and time/timer fields, arrows on the
+    trigger selector (and Up/Down in fields) cycle Time/Timer/Unlock/Restart,
+    Enter saves and Esc closes.
   - **Timers**: inner pill selector **Stopwatch / Timer / Pomodoro**.
     - Stopwatch: start/pause/reset, no notifications; eye icon toggles bar
       visibility (`visibility` on = shown). Laps intentionally omitted.
