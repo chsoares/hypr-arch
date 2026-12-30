@@ -716,7 +716,7 @@ Item {
                     contentItem: MaterialSymbol {
                         text: "check"
                         iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colOnSecondaryContainer
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
