@@ -11,12 +11,32 @@ Item {
     id: root
     property bool showAddDialog: false
 
+    function openAdd() {
+        taskInput.text = "";
+        root.showAddDialog = true;
+        Qt.callLater(() => taskInput.forceActiveFocus());
+    }
+
+    function closeAdd() {
+        root.showAddDialog = false;
+        taskInput.text = "";
+        fabButton.focus = true;
+    }
+
+    function commitTask() {
+        const text = taskInput.text.trim();
+        if (text.length === 0)
+            return;
+        Todo.addTask(text);
+        root.closeAdd();
+    }
+
     Keys.onPressed: (event) => {
-        if (event.key === Qt.Key_N) {
-            root.showAddDialog = true;
+        if (event.key === Qt.Key_N && !root.showAddDialog) {
+            root.openAdd();
             event.accepted = true;
         } else if (event.key === Qt.Key_Escape && root.showAddDialog) {
-            root.showAddDialog = false;
+            root.closeAdd();
             event.accepted = true;
         }
     }
@@ -138,6 +158,7 @@ Item {
 
     StyledRectangularShadow {
         target: fabButton
+        visible: !root.showAddDialog
         radius: fabButton.buttonRadius
         blur: 0.6 * Appearance.sizes.elevationMargin
     }
@@ -149,113 +170,92 @@ Item {
         anchors.bottomMargin: 4
         baseSize: 44
         iconText: "add"
-        onClicked: root.showAddDialog = true
+        visible: !root.showAddDialog
+        onClicked: root.openAdd()
     }
 
-    Item {
-        anchors.fill: parent
-        z: 9999
-        visible: opacity > 0
-        opacity: root.showAddDialog ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Appearance.animation.elementMoveFast.duration
-                easing.type: Appearance.animation.elementMoveFast.type
-                easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve
-            }
-        }
-        onVisibleChanged: {
-            if (!visible) {
-                todoInput.text = "";
-                fabButton.focus = true;
-            }
-        }
+    // Simple add-task input, same pattern as the Weather city box.
+    Rectangle {
+        id: addBox
+        visible: root.showAddDialog
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: 38
+        radius: Appearance.rounding.small
+        color: Appearance.colors.colSecondaryContainer
+        z: 10
 
-        Rectangle {
+        RowLayout {
             anchors.fill: parent
-            radius: Appearance.rounding.small
-            color: Appearance.colors.colScrim
-            MouseArea {
-                hoverEnabled: true
-                anchors.fill: parent
-                preventStealing: true
-                propagateComposedEvents: false
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 8
+
+            TextField {
+                id: taskInput
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                placeholderText: qsTr("Task description")
+                placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSecondaryContainer, 0.5)
+                color: Appearance.colors.colOnSecondaryContainer
+                selectionColor: Appearance.colors.colSecondaryContainerActive
+                selectedTextColor: Appearance.colors.colOnSecondaryContainer
+                font.pixelSize: Appearance.font.pixelSize.normal
+                font.family: Appearance.font.family.main
+                background: null
+                padding: 0
+                leftPadding: 0
+                rightPadding: 0
+                topPadding: 0
+                bottomPadding: 0
+                selectByMouse: true
+                onAccepted: root.commitTask()
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Escape) {
+                        root.closeAdd();
+                        event.accepted = true;
+                    }
+                }
             }
-        }
 
-        Rectangle {
-            id: dialog
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: 8
-            implicitHeight: dialogColumnLayout.implicitHeight
-            color: Appearance.colors.colSurfaceContainerHigh
-            radius: Appearance.rounding.normal
+            RippleButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 28
+                implicitHeight: 28
+                buttonRadius: Appearance.rounding.full
+                enabled: taskInput.text.trim().length > 0
+                opacity: enabled ? 1 : 0.55
+                colBackground: "transparent"
+                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                colRipple: Appearance.colors.colSecondaryContainerActive
+                onClicked: root.commitTask()
 
-            function addTask() {
-                if (todoInput.text.length > 0) {
-                    Todo.addTask(todoInput.text);
-                    todoInput.text = "";
-                    root.showAddDialog = false;
+                contentItem: MaterialSymbol {
+                    text: "check"
+                    iconSize: Appearance.font.pixelSize.normal
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: Appearance.colors.colOnSecondaryContainer
                 }
             }
 
-            ColumnLayout {
-                id: dialogColumnLayout
-                anchors.fill: parent
-                spacing: 12
+            RippleButton {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 28
+                implicitHeight: 28
+                buttonRadius: Appearance.rounding.full
+                colBackground: "transparent"
+                colBackgroundHover: Appearance.colors.colSecondaryContainerHover
+                colRipple: Appearance.colors.colSecondaryContainerActive
+                onClicked: root.closeAdd()
 
-                StyledText {
-                    Layout.topMargin: 12
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    Layout.alignment: Qt.AlignLeft
-                    color: Appearance.m3colors.m3onSurface
-                    font.pixelSize: Appearance.font.pixelSize.larger
-                    text: qsTr("Add task")
-                }
-
-                TextField {
-                    id: todoInput
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    padding: 10
-                    color: activeFocus ? Appearance.m3colors.m3onSurface : Appearance.m3colors.m3onSurfaceVariant
-                    renderType: Text.NativeRendering
-                    selectedTextColor: Appearance.m3colors.m3onSecondaryContainer
-                    selectionColor: Appearance.colors.colSecondaryContainer
-                    placeholderText: qsTr("Task description")
-                    placeholderTextColor: Appearance.m3colors.m3outline
-                    focus: root.showAddDialog
-                    onAccepted: dialog.addTask()
-
-                    background: Rectangle {
-                        anchors.fill: parent
-                        radius: Appearance.rounding.verysmall
-                        border.width: 2
-                        border.color: todoInput.activeFocus ? Appearance.colors.colPrimary : Appearance.m3colors.m3outline
-                        color: "transparent"
-                    }
-                }
-
-                RowLayout {
-                    Layout.bottomMargin: 12
-                    Layout.leftMargin: 12
-                    Layout.rightMargin: 12
-                    Layout.alignment: Qt.AlignRight
-                    spacing: 5
-
-                    DialogButton {
-                        buttonText: qsTr("Cancel")
-                        onClicked: root.showAddDialog = false
-                    }
-                    DialogButton {
-                        buttonText: qsTr("Add")
-                        enabled: todoInput.text.length > 0
-                        onClicked: dialog.addTask()
-                    }
+                contentItem: MaterialSymbol {
+                    text: "close"
+                    iconSize: Appearance.font.pixelSize.normal
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    color: Appearance.colors.colOnSecondaryContainer
                 }
             }
         }

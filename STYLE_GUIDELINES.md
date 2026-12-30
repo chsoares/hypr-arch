@@ -207,7 +207,10 @@ reused as a standard, add a named token (for example
     in order **To Do**, **Alarms**, **Timers**; card padding 12.
   - **To Do**: single list (no done tab); done tasks stay in place with
     strikethrough and `colSubtext`, can be unchecked/deleted until reboot; on
-    a new boot (`boot_id`) completed tasks are pruned. Add FAB/dialog.
+    a new boot (`boot_id`) completed tasks are pruned. Add FAB opens a simple
+    centered input box (city-box pattern: height 38, radius `small`,
+    `colSecondaryContainer`, no scrim/title/extra card) with a text field and
+    trailing 28×28 check / close buttons.
   - **Alarms/Reminders**: mixed triggers — exact time, duration timer, next
     unlock, next boot/wake; no bar presence. Fires a critical notification
     with actions `15 min` / `1 h` (snooze) and `Dismiss`; repeat-daily is a
