@@ -33,7 +33,7 @@ Rectangle {
         anchors.bottomMargin: 8
 
         model: root.packagesList
-        spacing: 2
+        spacing: 0
 
         delegate: ListValueRow {
             required property var modelData

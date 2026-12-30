@@ -11,6 +11,7 @@ ColumnLayout {
     required property var externalTrackedTab
     property bool enableIndicatorAnimation: false
     property bool showLabels: true
+    property real indicatorMinWidth: 0
     property color colIndicator: Appearance?.colors.colPrimary ?? "#65558F"
     signal currentIndexChanged(int index)
 
@@ -67,14 +68,15 @@ ColumnLayout {
             property int tabCount: root.tabButtonList.length
             property real fullTabSize: root.width / tabCount;
             property real targetWidth: tabBar.contentItem.children[0].children[tabBar.currentIndex].tabContentWidth
+            property real effectiveWidth: Math.max(root.indicatorMinWidth, targetWidth)
 
-            implicitWidth: targetWidth
+            implicitWidth: effectiveWidth
             anchors {
                 top: parent.top
                 bottom: parent.bottom
             }
 
-            x: tabBar.currentIndex * fullTabSize + (fullTabSize - targetWidth) / 2
+            x: tabBar.currentIndex * fullTabSize + (fullTabSize - effectiveWidth) / 2
 
             color: root.colIndicator
             radius: Appearance?.rounding.full ?? 9999

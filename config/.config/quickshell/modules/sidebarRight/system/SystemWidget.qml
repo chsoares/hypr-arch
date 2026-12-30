@@ -63,7 +63,7 @@ Item {
         ColumnLayout {
             id: systemColumn
             width: flickable.width
-            spacing: 2
+            spacing: 0
 
             Repeater {
                 model: root.rows

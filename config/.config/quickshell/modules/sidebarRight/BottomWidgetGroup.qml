@@ -22,7 +22,7 @@ Rectangle {
         {"icon": "package_2", "name": qsTr("Updates")}
     ]
 
-    implicitHeight: 462
+    implicitHeight: 338
 
     ColumnLayout {
         anchors.margins: 12
@@ -33,6 +33,8 @@ Rectangle {
             id: tabBar
             tabButtonList: root.tabButtonList
             showLabels: false
+            indicatorMinWidth: 56
+            colIndicator: Appearance.colors.colAccent
             externalTrackedTab: root.selectedTab
 
             function onCurrentIndexChanged(currentIndex) {
@@ -42,7 +44,7 @@ Rectangle {
 
         SwipeView {
             id: swipeView
-            Layout.topMargin: 8
+            Layout.topMargin: 6
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 10

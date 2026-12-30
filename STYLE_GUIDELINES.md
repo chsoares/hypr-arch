@@ -146,7 +146,8 @@ reused as a standard, add a named token (for example
   - Wi-Fi rows: active/connected `fill: 1`; other `fill: 0`.
   - Bluetooth device rows show only device name + status/battery + action;
     do not guess category icons from names.
-  - Tabs: selected icon `fill: 1`, unselected `fill: 0`.
+  - Tabs: selected icon uses `colPrimary`, unselected `fill: 0`; box-widget
+    icon-only tabs stay `fill: 0` (no bold selected state).
 - **Hover must not change icon weight, fill, or size.** Hover only changes the
   background subtly (`colLayer1Hover` / `colLayer3Hover` /
   `colSecondaryContainerHover` depending on context). Selection changes fill
@@ -258,18 +259,19 @@ reused as a standard, add a named token (for example
   - **BottomWidgetGroup**: horizontal `PrimaryTabBar` + `SwipeView`: tabs
     **System**, **Resources**, **Updates** (System default). Box-widget tabs
     are **icon-only** (`showLabels: false`, name only in tooltip) — rule for
-    all box widget tabs from now on. Icons `hugeass` 23px, tab button height
-    50, min width 160, selected icon `fill: 1` and `colPrimary`, underline
-    indicator animates; content switches horizontally with SwipeView 250ms.
-    Card padding 12px on every side, same as other panels; no vertical rail
-    or collapse.
-  - **Tab list rows** (`ListValueRow`): compact single-line rows shared by
-    Updates/Resources/System — height 40px, spacing 2px, horizontal inset
-    10px inside the card rail; leading `MaterialSymbol` 20px `colAccent`,
-    label `normal` 16 `colOnLayer1`, right-aligned value `normal` 16
-    `colOnLayer1` (max 260px, elided), optional trailing 28×28
-    `content_copy` button. No second description line, no bold weights, no
-    extra vertical gaps.
+    all box widget tabs from now on. Unselected icons stay `hugeass` 23px
+    fill 0 in `colInactive`; selected icons are **not bold** (`fill: 0`) and
+    use `colPrimary`; the underline is `colAccent`, 56px wide (wider than the
+    icon), with a compact 34px icon-only tab height so it sits close under
+    the icon. Content switches horizontally with SwipeView 250ms. Card
+    padding 12px, same as other panels; no vertical rail or collapse.
+  - **Tab list rows** (`ListValueRow`): simple compact single-line rows
+    shared by Updates/Resources/System — height 30px, spacing 0px, no extra
+    horizontal inset inside the card rail; leading neutral
+    `MaterialSymbol` 15px `colSubtext`, label `normal` 16 `colOnLayer1`,
+    right-aligned value `normal` 16 `colOnLayer1` (max 240px, elided),
+    optional trailing 28×28 `content_copy` button. No colored icons, no
+    second description line, no bold weights, no extra vertical gaps.
   - **System tab**: same `ListValueRow` with copy action on each field:
     User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
     No ascii art; memory/disk stay in Resources.

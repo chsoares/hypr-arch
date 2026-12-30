@@ -17,21 +17,19 @@ Rectangle {
     readonly property bool copyable: showCopy && value.length > 0 && value !== "—"
     signal copyRequested()
 
-    implicitHeight: 40
+    implicitHeight: 30
     radius: Appearance.rounding.small
     color: "transparent"
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        spacing: 10
+        spacing: 8
 
         MaterialSymbol {
             Layout.alignment: Qt.AlignVCenter
             text: root.iconName
-            iconSize: 20
-            color: Appearance.colors.colAccent
+            iconSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
         }
 
         StyledText {

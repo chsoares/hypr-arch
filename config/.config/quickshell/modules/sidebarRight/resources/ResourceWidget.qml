@@ -54,7 +54,7 @@ Rectangle {
         id: listView
         anchors.fill: parent
         model: root.resourceItems
-        spacing: 2
+        spacing: 0
 
         delegate: ListValueRow {
             required property var modelData

@@ -17,7 +17,7 @@ TabButton {
     property bool showLabel: true
     property int tabContentWidth: contentItem.children[0].implicitWidth
     property int rippleDuration: 1200
-    height: buttonBackground.height
+    height: button.showLabel ? 50 : 34
     implicitWidth: Math.max(tabContentWidth, buttonBackground.implicitWidth, minimumWidth)
 
     property color colBackground: ColorUtils.transparentize(Appearance?.colors.colLayer1Hover, 1) || "transparent"
@@ -96,7 +96,7 @@ TabButton {
     background: Rectangle {
         id: buttonBackground
         radius: Appearance?.rounding.small
-        implicitHeight: 50
+        implicitHeight: button.showLabel ? 50 : 34
         color: (button.hovered ? button.colBackgroundHover : button.colBackground)
         layer.enabled: true
         layer.effect: OpacityMask {
@@ -152,7 +152,7 @@ TabButton {
                 horizontalAlignment: Text.AlignHCenter
                 text: buttonIcon
                 iconSize: Appearance?.font.pixelSize.hugeass ?? 25
-                fill: selected ? 1 : 0
+                fill: 0
                 color: selected ? button.colActive : button.colInactive
                 Behavior on color {
                     animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)
