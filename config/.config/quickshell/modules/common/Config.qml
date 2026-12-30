@@ -123,6 +123,7 @@ Singleton {
                 property bool verbose: true
                 property JsonObject resources: JsonObject {
                     property bool enable: true
+                    property bool warningColors: true
                     property string cpu: "always" // always | threshold | off
                     property string memory: "always"
                     property string disk: "always"

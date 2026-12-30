@@ -9,6 +9,10 @@ Item {
     required property string iconName
     required property double percentage
     property bool shown: true
+
+    readonly property bool warningColors: Config.options?.bar?.resources?.warningColors ?? true
+    readonly property color warningColor: "#F5C451"
+    readonly property color dangerColor: "#FF5C5C"
     clip: true
     visible: width > 0 && height > 0
     implicitWidth: resourceRowLayout.x < 0 ? 0 : childrenRect.width
@@ -25,7 +29,15 @@ Item {
             value: percentage
             size: 26
             secondaryColor: Appearance.colors.colSecondaryContainer
-            primaryColor: Appearance.m3colors.m3onSecondaryContainer
+            primaryColor: {
+                if (root.warningColors) {
+                    if (root.percentage > 0.90)
+                        return root.dangerColor;
+                    if (root.percentage > 0.70)
+                        return root.warningColor;
+                }
+                return Appearance.m3colors.m3onSecondaryContainer;
+            }
 
             MaterialSymbol {
                 anchors.centerIn: parent

@@ -101,6 +101,17 @@ ContentPage {
                         root.resourcesAdvanced = false;
                 }
             }
+            ConfigSwitch {
+                visible: Config.options.bar.resources.enable
+                text: "Warning colors"
+                checked: Config.options.bar.resources.warningColors
+                onCheckedChanged: {
+                    Config.options.bar.resources.warningColors = checked;
+                }
+                StyledToolTip {
+                    content: "Color resource rings yellow above 70% and red above 90%"
+                }
+            }
             RippleButton {
                 visible: Config.options.bar.resources.enable
                 Layout.fillWidth: true
