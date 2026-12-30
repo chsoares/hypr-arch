@@ -60,7 +60,17 @@ Singleton {
         id: downloadProcess
         running: false
         environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", "curl -sS -o /dev/null --max-time 20 -w '%{speed_download}' 'https://speed.cloudflare.com/__down?bytes=10000000'"]
+        command: ["bash", "-c", `
+for url in "https://cachefly.cachefly.net/10mb.test" "https://proof.ovh.net/files/10Mb.dat" "https://speed.cloudflare.com/__down?bytes=10000000"; do
+  out=$(curl -sSL --connect-timeout 5 --max-time 20 -o /dev/null -w '%{http_code} %{size_download} %{speed_download}' "$url" 2>/dev/null) || continue
+  set -- $out
+  if [ "$1" = "200" ] && [ "$2" -ge 5000000 ] 2>/dev/null && [ "$3" != "0" ] 2>/dev/null; then
+    echo "$3"
+    exit 0
+  fi
+done
+exit 1
+`]
         stdout: StdioCollector { id: downloadStdout }
         onExited: (exitCode, exitStatus) => {
             const bytesPerSecond = Number(String(downloadStdout.text ?? "").trim());
@@ -81,11 +91,13 @@ Singleton {
         id: uploadProcess
         running: false
         environment: ({ LANG: "C", LC_ALL: "C" })
-        command: ["bash", "-c", "head -c 5000000 /dev/zero | curl -sS -o /dev/null --max-time 20 -X POST --data-binary @- -w '%{speed_upload}' 'https://speed.cloudflare.com/__up'"]
+        command: ["bash", "-c", "head -c 5000000 /dev/zero | curl -sS --connect-timeout 5 --max-time 20 -o /dev/null -X POST --data-binary @- -w '%{http_code} %{speed_upload}' 'https://speed.cloudflare.com/__up'"]
         stdout: StdioCollector { id: uploadStdout }
         onExited: (exitCode, exitStatus) => {
-            const bytesPerSecond = Number(String(uploadStdout.text ?? "").trim());
-            if (exitCode !== 0 || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
+            const fields = String(uploadStdout.text ?? "").trim().split(/\s+/);
+            const statusCode = fields[0];
+            const bytesPerSecond = Number(fields[1]);
+            if (exitCode !== 0 || statusCode !== "200" || !isFinite(bytesPerSecond) || bytesPerSecond <= 0) {
                 root.phase = "error";
                 root.error = qsTr("Upload test failed. Check your connection.");
                 return;

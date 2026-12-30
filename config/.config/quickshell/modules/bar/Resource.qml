@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 Item {
+    id: root
     required property string iconName
     required property double percentage
     property bool shown: true
@@ -13,6 +14,15 @@ Item {
     readonly property bool warningColors: Config.options?.bar?.resources?.warningColors ?? true
     readonly property color warningColor: Appearance.colors.colWarning
     readonly property color dangerColor: Appearance.colors.colDanger
+    readonly property color progressColor: {
+        if (root.warningColors) {
+            if (root.percentage > 0.90)
+                return root.dangerColor;
+            if (root.percentage > 0.70)
+                return root.warningColor;
+        }
+        return Appearance.m3colors.m3onSecondaryContainer;
+    }
     clip: true
     visible: width > 0 && height > 0
     implicitWidth: resourceRowLayout.x < 0 ? 0 : childrenRect.width
@@ -29,15 +39,7 @@ Item {
             value: percentage
             size: 26
             secondaryColor: Appearance.colors.colSecondaryContainer
-            primaryColor: {
-                if (root.warningColors) {
-                    if (root.percentage > 0.90)
-                        return root.dangerColor;
-                    if (root.percentage > 0.70)
-                        return root.warningColor;
-                }
-                return Appearance.m3colors.m3onSecondaryContainer;
-            }
+            primaryColor: root.progressColor
 
             MaterialSymbol {
                 anchors.centerIn: parent
