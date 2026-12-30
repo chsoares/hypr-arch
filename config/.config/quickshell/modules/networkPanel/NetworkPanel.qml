@@ -487,7 +487,7 @@ Scope {
                                     height: parent.height
                                     width: parent.width / 3
                                     radius: height / 2
-                                    color: Appearance.colors.colAccent
+                                    color: Appearance.colors.colPrimary
 
                                     SequentialAnimation on x {
                                         running: root.open && Network.connected

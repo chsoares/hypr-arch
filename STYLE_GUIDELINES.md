@@ -29,11 +29,13 @@ motion.
     - **list leading icons** (Resources, Updates, Wi-Fi, Bluetooth, weather
       location suggestions — not audio input/output device rows, which keep
       their box identity and neutral icon colors);
-    - **progress/level fills** (progress bars, audio level meters, year and
-      battery progress bars, network traffic/speedtest bars, player progress
-      bars). Volume adjustment sliders stay `colPrimary`. The bar's circular
-      resource/battery/media rings stay neutral (`colOnSecondaryContainer`)
-      with `colWarning`/`colDanger` only past thresholds or low battery;
+    - **progress/level fills** (progress bars, year progress, network speedtest
+      bars, main audio volume sliders, player progress bars). Audio level
+      meters, battery progress line, network traffic animation and standard
+      sliders stay `colPrimary`. The media progress squiggle is white
+      (`colOnLayer2`). The bar's circular resource/battery/media rings stay
+      neutral (`colOnSecondaryContainer`) with `colWarning`/`colDanger` only
+      past thresholds or low battery;
     - weather forecast (other days) icons as the single-panel-element
       exception;
     - the Hyprland fullscreen border.

@@ -105,7 +105,6 @@ Item { // Player instance
         property color colOnLayer1: ColorUtils.mix(Appearance.colors.colOnLayer1, artDominantColor, 0.5)
         property color colSubtext: ColorUtils.mix(Appearance.colors.colOnLayer1, artDominantColor, 0.5)
         property color colPrimary: ColorUtils.mix(ColorUtils.adaptToAccent(Appearance.colors.colPrimary, artDominantColor), artDominantColor, 0.5)
-        property color colAccent: ColorUtils.mix(Appearance.colors.colAccent, artDominantColor, 0.5)
         property color colPrimaryHover: ColorUtils.mix(ColorUtils.adaptToAccent(Appearance.colors.colPrimaryHover, artDominantColor), artDominantColor, 0.3)
         property color colPrimaryActive: ColorUtils.mix(ColorUtils.adaptToAccent(Appearance.colors.colPrimaryActive, artDominantColor), artDominantColor, 0.3)
         property color colSecondaryContainer: ColorUtils.mix(Appearance.m3colors.m3secondaryContainer, artDominantColor, 0.15)
@@ -266,7 +265,7 @@ Item { // Player instance
                             StyledProgressBar { 
                                 id: progressBar
                                 anchors.fill: parent
-                                highlightColor: blendedColors.colAccent
+                                highlightColor: Appearance.colors.colOnLayer2
                                 trackColor: blendedColors.colSecondaryContainer
                                 value: playerController.player?.position / playerController.player?.length
                                 sperm: playerController.player?.isPlaying
