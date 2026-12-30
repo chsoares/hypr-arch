@@ -16,32 +16,6 @@ Scope {
     property bool availableCollapsed: false
     property var pendingActions: ({})
 
-    function deviceIcon(iconName: string, deviceName: string): string {
-        const icon = String(iconName ?? "").toLowerCase();
-        const name = String(deviceName ?? "").toLowerCase();
-        if (icon.includes("headphone") || icon.includes("headset") || name.includes("headphone") || name.includes("headset") || name.includes("airpods"))
-            return "headphones";
-        if (icon.includes("speaker") || name.includes("speaker") || name.includes("soundbar") || name.includes("flip"))
-            return "speaker";
-        if (icon.includes("phone") || name.includes("phone") || name.includes("pixel"))
-            return "smartphone";
-        if (icon.includes("mouse") || name.includes("mouse"))
-            return "mouse";
-        if (icon.includes("keyboard") || name.includes("keyboard") || name.includes("keychron"))
-            return "keyboard";
-        if (icon.includes("gamepad") || icon.includes("joystick") || icon.includes("gaming") || name.includes("controller") || name.includes("xbox"))
-            return "sports_esports";
-        if (icon.includes("computer") || icon.includes("laptop") || name.includes("laptop"))
-            return "computer";
-        if (icon.includes("printer") || name.includes("printer"))
-            return "print";
-        if (icon.includes("watch") || name.includes("watch"))
-            return "watch";
-        if (icon.includes("audio"))
-            return "speaker";
-        return "bluetooth";
-    }
-
     function deviceLabel(device): string {
         if (!device)
             return qsTr("Unknown device");
@@ -52,30 +26,10 @@ Scope {
         return !!(device && (device.paired || device.bonded || device.trusted));
     }
 
-    function deviceTypeLabel(device): string {
-        const symbol = root.deviceIcon(device?.icon ?? "", root.deviceLabel(device));
-        if (symbol === "headphones") return qsTr("Headphones");
-        if (symbol === "speaker") return qsTr("Speaker");
-        if (symbol === "smartphone") return qsTr("Phone");
-        if (symbol === "mouse") return qsTr("Mouse");
-        if (symbol === "keyboard") return qsTr("Keyboard");
-        if (symbol === "sports_esports") return qsTr("Controller");
-        if (symbol === "computer") return qsTr("Computer");
-        if (symbol === "print") return qsTr("Printer");
-        if (symbol === "watch") return qsTr("Watch");
-        return qsTr("Bluetooth device");
-    }
-
     function connectedSubtitle(device): string {
         if (!device)
             return "";
-        const pending = root.pendingFor(device);
-        if (pending.length > 0)
-            return root.deviceStatus(device);
-        let text = root.deviceTypeLabel(device);
-        if (device.batteryAvailable)
-            text += ` • ${Math.round(device.battery * 100)}%`;
-        return text;
+        return root.deviceStatus(device);
     }
 
     function pendingFor(device): string {
@@ -596,14 +550,6 @@ Scope {
             anchors.leftMargin: 10
             anchors.rightMargin: 10
             spacing: 8
-
-            MaterialSymbol {
-                Layout.alignment: Qt.AlignVCenter
-                text: root.deviceIcon(row.device?.icon ?? "", root.deviceLabel(row.device))
-                iconSize: Appearance.font.pixelSize.larger
-                fill: row.connected ? 1 : 0
-                color: Appearance.colors.colAccent
-            }
 
             ColumnLayout {
                 Layout.fillWidth: true

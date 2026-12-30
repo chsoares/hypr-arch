@@ -143,7 +143,9 @@ reused as a standard, add a named token (for example
   - Location selector: defined location `fill: 1`; autocomplete list
     `fill: 0`.
   - Audio device selector: selected device `fill: 1`; list rows `fill: 0`.
-  - Wi-Fi / Bluetooth rows: active/connected `fill: 1`; other `fill: 0`.
+  - Wi-Fi rows: active/connected `fill: 1`; other `fill: 0`.
+  - Bluetooth device rows show only device name + status/battery + action;
+    do not guess category icons from names.
   - Tabs: selected icon `fill: 1`, unselected `fill: 0`.
 - **Hover must not change icon weight, fill, or size.** Hover only changes the
   background subtly (`colLayer1Hover` / `colLayer3Hover` /
@@ -280,6 +282,11 @@ reused as a standard, add a named token (for example
     automatic IP location (`city = ""`, `enableGPS = true`).
   - The city box is the only place the "defined location" pin uses `fill: 1`;
     suggestion list pins are `fill: 0`.
+- **Bluetooth specifics:**
+  - Device rows (connected/paired/available) have no leading category icon;
+    the row keeps the shared 10px left rail, device name (`normal`), status
+    (`small` `colSubtext`), and the right-side action pill. Connected devices
+    use the `colLayer1` card; active list rows use `colSecondaryContainer`.
 - **Audio specifics:**
   - Output/Input main sliders use a slimmer scale (`0.7` via named local
     `mainVolumeSliderScale`); per-app sliders stay `0.4`.
