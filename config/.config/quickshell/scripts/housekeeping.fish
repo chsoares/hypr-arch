@@ -33,6 +33,134 @@ function check_command
     return 0
 end
 
+set -g __hypr_update_sudo_owned 0
+set -g __hypr_update_sudo_uid ""
+set -g __hypr_update_sudo_prev_active 0
+set -g __hypr_update_sudo_prev_mode ""
+set -g __hypr_update_sudo_prev_expires 0
+set -g __hypr_update_sudo_prev_boot ""
+
+function setup_update_sudo_grant
+    set -l helper /usr/local/libexec/passwordless-sudo
+    if not test -x $helper
+        print_error "Passwordless sudo helper not installed - sudo may prompt for the password during update"
+        return 1
+    end
+
+    set -l uid (id -u)
+    set -g __hypr_update_sudo_uid $uid
+    set -l state_file /var/lib/passwordless-sudo/$uid.json
+    set -l current_boot (cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+    set -l now (date +%s)
+
+    # Remember an existing user toggle so we can restore it instead of clobbering it.
+    set -g __hypr_update_sudo_prev_active 0
+    if test -r $state_file
+        set -l prev_mode (jq -r '.mode // empty' $state_file 2>/dev/null)
+        set -l prev_expires (jq -r '.expiresAt // 0' $state_file 2>/dev/null)
+        set -l prev_boot (jq -r '.bootId // empty' $state_file 2>/dev/null)
+        set -g __hypr_update_sudo_prev_mode $prev_mode
+        set -g __hypr_update_sudo_prev_expires $prev_expires
+        set -g __hypr_update_sudo_prev_boot $prev_boot
+        if test "$prev_boot" = "$current_boot"
+            if test "$prev_mode" = "reboot"
+                set -g __hypr_update_sudo_prev_active 1
+            else if test "$prev_mode" = "temporary"; and test "$prev_expires" -gt "$now" 2>/dev/null
+                set -g __hypr_update_sudo_prev_active 1
+            end
+        end
+    end
+
+    # The first sudo call may prompt once; the helper then grants NOPASSWD for
+    # this update only, tied to this process and revoked on exit/signals.
+    sudo $helper enable --uid $uid --mode temporary --duration 43200 --owner-pid $fish_pid >/dev/null 2>&1
+    if test $status -eq 0
+        set -g __hypr_update_sudo_owned 1
+        print_success "Passwordless sudo enabled for this update session"
+    else
+        print_error "Could not enable update-scoped passwordless sudo - sudo may prompt for the password"
+    end
+end
+
+function cleanup_update_sudo_grant
+    if test "$__hypr_update_sudo_owned" != "1"
+        return
+    end
+    set -g __hypr_update_sudo_owned 0
+
+    set -l helper /usr/local/libexec/passwordless-sudo
+    set -l uid $__hypr_update_sudo_uid
+    if test -z "$uid"
+        set uid (id -u)
+    end
+    set -l now (date +%s)
+    set -l current_boot (cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+    set -l restored 0
+
+    # Restore a toggle that was already active before the update started.
+    if test "$__hypr_update_sudo_prev_active" = "1"; and test "$__hypr_update_sudo_prev_boot" = "$current_boot"
+        if test "$__hypr_update_sudo_prev_mode" = "reboot"
+            if sudo -n $helper enable --uid $uid --mode reboot >/dev/null 2>&1
+                set restored 1
+            end
+        else if test "$__hypr_update_sudo_prev_mode" = "temporary"
+            set -l remaining (math "$__hypr_update_sudo_prev_expires - $now")
+            if test "$remaining" -gt 0 2>/dev/null
+                if sudo -n $helper enable --uid $uid --mode temporary --duration $remaining >/dev/null 2>&1
+                    set restored 1
+                end
+            end
+        end
+    end
+
+    if test "$restored" != "1"
+        sudo -n $helper disable --uid $uid >/dev/null 2>&1
+    end
+    sudo -k >/dev/null 2>&1
+    print_success "Passwordless sudo update grant released"
+end
+
+function fix_quickshell_compat
+    if not check_command quickshell
+        return
+    end
+
+    if quickshell --private-check-compat >/dev/null 2>&1
+        print_success "Quickshell compatible with current Qt"
+        return
+    end
+
+    if not pacman -Q quickshell-git &>/dev/null
+        print_error "Quickshell/Qt compatibility mismatch detected, but quickshell-git is not installed"
+        return
+    end
+
+    print_section "Quickshell is incompatible with the updated Qt - rebuilding quickshell-git..."
+    if not check_command yay
+        return
+    end
+
+    yay -S --rebuild --noconfirm quickshell-git
+    if test $status -ne 0
+        print_error "Failed to rebuild quickshell-git for current Qt"
+        return
+    end
+
+    if not quickshell --private-check-compat >/dev/null 2>&1
+        print_error "Quickshell still reports Qt compatibility issues after rebuild"
+        return
+    end
+
+    print_success "Quickshell rebuilt for current Qt"
+    if pgrep -x qs >/dev/null 2>&1
+        pkill -x qs
+        sleep 0.5
+        set -lx ILLOGICAL_IMPULSE_VIRTUAL_ENV "$HOME/.local/state/quickshell/.venv"
+        setsid qs > /tmp/quickshell_log.txt 2>&1 < /dev/null &
+        print_success "Quickshell restarted"
+    end
+end
+
 function update_system_packages
     print_section "Updating system packages with yay..."
     if check_command yay
@@ -228,9 +356,16 @@ function main
         echo "Aborted by user"
         exit 0
     end
-    
+
+    setup_update_sudo_grant
+    trap 'cleanup_update_sudo_grant' EXIT
+    trap 'cleanup_update_sudo_grant; exit 130' INT
+    trap 'cleanup_update_sudo_grant; exit 143' TERM
+    trap 'cleanup_update_sudo_grant; exit 129' HUP
+
     # Execute maintenance tasks
     update_system_packages
+    fix_quickshell_compat
     update_pipx_packages
     clean_package_cache
     remove_orphaned_packages
@@ -242,7 +377,9 @@ function main
     update_locate_database
     check_system_health
     check_disk_space
-    
+
+    cleanup_update_sudo_grant
+
     echo 
     print_success "Housekeeping completed!"
     echo -e "Your system is now clean and optimized!"
