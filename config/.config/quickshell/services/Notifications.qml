@@ -33,6 +33,7 @@ Singleton {
         property string urgency: notification?.urgency.toString() ?? "normal"
         property Timer timer
         property bool internal: false
+        property string iconName: ""
         property var actionHandlers: ({})
     }
 
@@ -89,6 +90,7 @@ Singleton {
             "id": id,
             "time": Date.now(),
             "internal": true,
+            "iconName": options.iconName ?? "",
             "actions": options.actions ?? [],
             "actionHandlers": options.handlers ?? ({}),
             "appIcon": options.appIcon ?? "",
@@ -99,13 +101,8 @@ Singleton {
             "urgency": options.urgency ?? "1",
         });
         root.list = [...root.list, notif];
-        if (!root.popupInhibited) {
+        if (!root.silent)
             notif.popup = true;
-            notif.timer = notifTimerComponent.createObject(root, {
-                "id": notif.id,
-                "interval": options.expireTimeout ?? 8000,
-            });
-        }
         root.notify(notif);
         return notif.id;
     }

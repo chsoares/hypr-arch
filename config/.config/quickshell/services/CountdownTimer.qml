@@ -123,11 +123,11 @@ Singleton {
             root.saveState();
             Notifications.pushInternal({
                 "appName": qsTr("Timer"),
+                "iconName": "timer",
                 "summary": qsTr("Timer finished"),
                 "body": qsTr("Time is up"),
                 "urgency": "2",
-                "expireTimeout": 12000,
-                "actions": [
+                    "actions": [
                     {"identifier": "snooze", "text": qsTr("Snooze 5 min")},
                     {"identifier": "dismiss", "text": qsTr("Dismiss")}
                 ],

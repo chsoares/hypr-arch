@@ -129,10 +129,10 @@ Singleton {
         const id = reminderId;
         Notifications.pushInternal({
             "appName": qsTr("Reminders"),
+            "iconName": "reminder",
             "summary": label.length > 0 ? label : qsTr("Reminder"),
             "body": detail,
             "urgency": "2",
-            "expireTimeout": 12000,
             "actions": [
                 {"identifier": "snooze15", "text": qsTr("15 min")},
                 {"identifier": "snooze60", "text": qsTr("1 h")},

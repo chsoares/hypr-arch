@@ -27,7 +27,29 @@ Item { // Notification group area
     property bool expanded: false
     property bool popup: false
     property real padding: 10
+    readonly property bool internal: root.notifications.some(notif => notif.internal)
+    readonly property string internalIcon: {
+        const notif = root.notifications.find(notif => notif.iconName && notif.iconName.length > 0);
+        return notif ? notif.iconName : "";
+    }
     implicitHeight: background.implicitHeight
+
+    Component.onCompleted: {
+        if (root.internal) {
+            implicitHeightAnim.enabled = false;
+            root.expanded = true;
+        }
+    }
+    onInternalChanged: {
+        if (root.internal) {
+            implicitHeightAnim.enabled = false;
+            root.expanded = true;
+        }
+    }
+    onNotificationsChanged: {
+        if (root.internal)
+            root.expanded = true;
+    }
 
     property real dragConfirmThreshold: 70 // Drag further to discard notification
     property real dismissOvershoot: 20 // Account for gaps and bouncy animations
@@ -113,7 +135,7 @@ Item { // Notification group area
         id: background
         anchors.left: parent.left
         width: parent.width
-        color: root.popup ? Appearance.colors.colLayer0 : "transparent"
+        color: root.internal ? Appearance.colors.colAccent : (root.popup ? Appearance.colors.colLayer0 : "transparent")
         radius: Math.min(Appearance.rounding.large, Math.min(width, implicitHeight) / 3)
         anchors.leftMargin: root.xOffset
 
@@ -150,6 +172,8 @@ Item { // Notification group area
                 image: root?.multipleNotifications ? "" : notificationGroup?.notifications[0]?.image ?? ""
                 appIcon: notificationGroup?.appIcon
                 summary: notificationGroup?.notifications[root.notificationCount - 1]?.summary
+                iconName: root.internalIcon
+                onAccent: root.internal
             }
 
             ColumnLayout { // Content
@@ -186,9 +210,11 @@ Item { // Notification group area
                             font.pixelSize: topRow.showAppName ?
                                 topRow.fontSize :
                                 Appearance.font.pixelSize.small
-                            color: topRow.showAppName ?
-                                Appearance.colors.colSubtext :
-                                Appearance.colors.colOnLayer2
+                            color: root.internal
+                                ? Appearance.m3colors.m3onAccent
+                                : (topRow.showAppName ?
+                                    Appearance.colors.colSubtext :
+                                    Appearance.colors.colOnLayer2)
                         }
                         StyledText {
                             id: timeText
@@ -197,7 +223,10 @@ Item { // Notification group area
                             horizontalAlignment: Text.AlignLeft
                             text: NotificationUtils.getFriendlyNotifTimeString(notificationGroup?.time)
                             font.pixelSize: topRow.fontSize
-                            color: Appearance.colors.colSubtext
+                            color: root.internal
+                                ? Appearance.m3colors.m3onAccent
+                                : Appearance.colors.colSubtext
+                            opacity: root.internal ? 0.7 : 1
                         }
                     }
                     NotificationGroupExpandButton {
@@ -207,6 +236,7 @@ Item { // Notification group area
                         count: root.notificationCount
                         expanded: root.expanded
                         fontSize: topRow.fontSize
+                        onAccent: root.internal
                         onClicked: { root.toggleExpanded() }
                     }
                 }

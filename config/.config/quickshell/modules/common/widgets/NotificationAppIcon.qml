@@ -16,6 +16,8 @@ Rectangle { // App icon
     property var appIcon: ""
     property var summary: ""
     property var urgency: NotificationUrgency.Normal
+    property string iconName: ""
+    property bool onAccent: false
     property var image: ""
     property bool notifImageFailed: false
     property bool localImageChecked: false
@@ -111,15 +113,18 @@ Rectangle { // App icon
         anchors.fill: parent
         sourceComponent: MaterialSymbol {
             text: {
+                if (root.iconName.length > 0)
+                    return root.iconName;
                 const defaultIcon = NotificationUtils.findSuitableMaterialSymbol("")
                 const guessedIcon = NotificationUtils.findSuitableMaterialSymbol(root.summary)
                 return (root.urgency == NotificationUrgency.Critical && guessedIcon === defaultIcon) ?
                     "release_alert" : guessedIcon
             }
             anchors.fill: parent
-            color: (root.urgency == NotificationUrgency.Critical) ?
-                Appearance.m3colors.m3error :
-                Appearance.colors.colOnLayer2
+            color: root.onAccent ? Appearance.m3colors.m3onAccent :
+                (root.urgency == NotificationUrgency.Critical ?
+                    Appearance.m3colors.m3error :
+                    Appearance.colors.colOnLayer2)
             iconSize: root.materialIconSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

@@ -318,6 +318,13 @@ reused as a standard, add a named token (for example
   - App icons have **no tile/background** (`color: "transparent"`).
   - Fallback Material Symbols use `colOnLayer2` (critical: `m3error`).
   - Image masks use rounded rectangle radius `size / 3`.
+  - **Internal module notifications** (Reminders, Timer, future Pomodoro):
+    never auto-timeout — they stay until the user acts; always popup unless
+    Silent mode; open expanded with action buttons visible; accent background
+    (`colAccent`) with `m3onAccent` text/icons; the notification icon identifies
+    the source (`reminder`, `timer`, etc.); action buttons use a slightly
+    darker accent mix with `m3onAccent` foreground. External notifications keep
+    the existing surface styles and timeouts.
 - **Weather service / UI specifics:**
   - Location defaults to IP geolocation (`geo.omarchy.org`). A non-empty
     `bar.weather.city` overrides it, geocoded via Open-Meteo.

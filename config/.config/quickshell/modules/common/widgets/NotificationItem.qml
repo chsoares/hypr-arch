@@ -143,11 +143,13 @@ Item { // Notification item area
             }
         }
 
-        color: (expanded && !onlyNotification) ? 
-            (notificationObject.urgency == NotificationUrgency.Critical) ? 
-                ColorUtils.mix(Appearance.colors.colSecondaryContainer, Appearance.colors.colLayer2, 0.35) :
-                (Appearance.colors.colSurfaceContainerHigh) :
-            ColorUtils.transparentize(Appearance.colors.colSurfaceContainerHighest)
+        color: root.notificationObject.internal
+            ? "transparent"
+            : ((expanded && !onlyNotification) ?
+                ((notificationObject.urgency == NotificationUrgency.Critical) ?
+                    ColorUtils.mix(Appearance.colors.colSecondaryContainer, Appearance.colors.colLayer2, 0.35) :
+                    Appearance.colors.colSurfaceContainerHigh) :
+                ColorUtils.transparentize(Appearance.colors.colSurfaceContainerHighest))
 
         implicitHeight: expanded ? (contentColumn.implicitHeight + padding * 2) : summaryRow.implicitHeight
         Behavior on implicitHeight {
@@ -174,7 +176,9 @@ Item { // Notification item area
                     id: summaryText
                     visible: !root.onlyNotification
                     font.pixelSize: root.fontSize
-                    color: Appearance.colors.colOnLayer2
+                    color: root.notificationObject.internal
+                        ? Appearance.m3colors.m3onAccent
+                        : Appearance.colors.colOnLayer2
                     elide: Text.ElideRight
                     text: root.notificationObject.summary || ""
                 }
@@ -186,7 +190,9 @@ Item { // Notification item area
                     }
                     Layout.fillWidth: true
                     font.pixelSize: root.fontSize
-                    color: Appearance.colors.colSubtext
+                    color: root.notificationObject.internal
+                        ? Appearance.m3colors.m3onAccent
+                        : Appearance.colors.colSubtext
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     textFormat: Text.StyledText
@@ -208,7 +214,9 @@ Item { // Notification item area
                     }
                     Layout.fillWidth: true
                     font.pixelSize: root.fontSize
-                    color: Appearance.colors.colSubtext
+                    color: root.notificationObject.internal
+                        ? Appearance.m3colors.m3onAccent
+                        : Appearance.colors.colSubtext
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
                     textFormat: Text.RichText
@@ -250,6 +258,7 @@ Item { // Notification item area
                             Layout.fillWidth: true
                             buttonText: qsTr("Close")
                             urgency: notificationObject.urgency
+                            onAccent: !!root.notificationObject.internal
                             implicitWidth: (notificationObject.actions.length == 0) ? ((actionsFlickable.width - actionRowLayout.spacing) / 2) : 
                                 (contentItem.implicitWidth + leftPadding + rightPadding)
 
@@ -260,8 +269,10 @@ Item { // Notification item area
                             contentItem: MaterialSymbol {
                                 iconSize: Appearance.font.pixelSize.large
                                 horizontalAlignment: Text.AlignHCenter
-                                color: (notificationObject.urgency == NotificationUrgency.Critical) ? 
-                                    Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface
+                                color: root.notificationObject.internal
+                                    ? Appearance.m3colors.m3onAccent
+                                    : ((notificationObject.urgency == NotificationUrgency.Critical) ?
+                                        Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface)
                                 text: "close"
                             }
                         }
@@ -273,6 +284,7 @@ Item { // Notification item area
                                 Layout.fillWidth: true
                                 buttonText: modelData.text
                                 urgency: notificationObject.urgency
+                                onAccent: !!root.notificationObject.internal
                                 onClicked: {
                                     Notifications.attemptInvokeAction(notificationObject.id, modelData.identifier);
                                 }
@@ -282,6 +294,7 @@ Item { // Notification item area
                         NotificationActionButton {
                             Layout.fillWidth: true
                             urgency: notificationObject.urgency
+                            onAccent: !!root.notificationObject.internal
                             implicitWidth: (notificationObject.actions.length == 0) ? ((actionsFlickable.width - actionRowLayout.spacing) / 2) : 
                                 (contentItem.implicitWidth + leftPadding + rightPadding)
 
@@ -304,8 +317,10 @@ Item { // Notification item area
                                 id: copyIcon
                                 iconSize: Appearance.font.pixelSize.large
                                 horizontalAlignment: Text.AlignHCenter
-                                color: (notificationObject.urgency == NotificationUrgency.Critical) ? 
-                                    Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface
+                                color: root.notificationObject.internal
+                                    ? Appearance.m3colors.m3onAccent
+                                    : ((notificationObject.urgency == NotificationUrgency.Critical) ?
+                                        Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface)
                                 text: "content_copy"
                             }
                         }
