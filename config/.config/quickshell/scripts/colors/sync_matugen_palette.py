@@ -6,8 +6,8 @@ matugen (colors.json) is the source of truth for all Material 3 tokens.
 The legacy Python generator (material_colors.scss) still provides the
 terminal ANSI palette (`term0..15`), `success*`, and `darkmode`; this script
 overwrites its Material tokens with the matugen values and derives the
-custom three-color analogous family (primary, accent at +30 deg, tertiary at
--30 deg), all at the same tone/chroma level.
+custom three-color analogous family (primary, accent at +60 deg, tertiary at
+-45 deg), all at the same tone/chroma level.
 
 Usage: sync_matugen_palette.py <colors.json> <material_colors.scss>
 """
@@ -36,7 +36,8 @@ def argb_to_hex(argb: int) -> str:
     return "#%06x" % (argb & 0xFFFFFF)
 
 
-ANALOGOUS_SHIFT = 30.0
+ACCENT_SHIFT = 60.0
+TERTIARY_SHIFT = -45.0
 
 
 def shift_hue(value: str, delta: float) -> str:
@@ -64,7 +65,8 @@ def shift_hue(value: str, delta: float) -> str:
 
 
 # Explicit source -> target pairs for the three color families:
-# primary (base), accent (+30 deg analogous), tertiary (-30 deg analogous).
+# primary (base), accent (+60 deg, the most distinct), tertiary (-45 deg,
+# closer companion).
 FAMILY_MAP = {
     "primary": [
         ("primary", "primary"),
@@ -104,11 +106,11 @@ def build_analogous_families(colors: dict) -> None:
 
     for source_key, target_key in FAMILY_MAP["accent"]:
         if source_key in primary_snapshot:
-            colors[target_key] = shift_hue(primary_snapshot[source_key], ANALOGOUS_SHIFT)
+            colors[target_key] = shift_hue(primary_snapshot[source_key], ACCENT_SHIFT)
 
     for source_key, target_key in FAMILY_MAP["tertiary"]:
         if source_key in primary_snapshot:
-            colors[target_key] = shift_hue(primary_snapshot[source_key], -ANALOGOUS_SHIFT)
+            colors[target_key] = shift_hue(primary_snapshot[source_key], TERTIARY_SHIFT)
 
 
 def main() -> int:
@@ -124,7 +126,7 @@ def main() -> int:
     colors = json.loads(colors_path.read_text())
 
     # Three-color analogous family: primary stays primary, the second hue
-    # (+30 deg) becomes accent, and the third hue (-30 deg) replaces tertiary.
+    # (+60 deg) becomes accent, and the third hue (-45 deg) replaces tertiary.
     # Tone and chroma are kept from the corresponding primary roles so all
     # three stay at the same visual level.
     if isinstance(colors.get("primary"), str):

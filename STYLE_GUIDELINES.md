@@ -23,12 +23,13 @@ motion.
   - `colPrimary`: accent: selected tab icon/text, progress fills, active
     indicators, primary action toggles.
   - `colAccent`: second color of the generated analogous triad (primary hue
-    +30° with the same chroma/tone), used for secondary highlights/decorative
-    accents (weather forecast icons, secondary list icons) and the Hyprland
-    fullscreen border. Do not use it for primary selection/active states.
-  - `colTertiary`: third color of the analogous triad (primary hue -30° with
-    the same chroma/tone), used for another supporting accent layer (e.g.
-    Updates list icons) without competing with primary.
+    +60° with the same chroma/tone — the most distinct accent), used for
+    secondary highlights/decorative accents (weather forecast icons,
+    secondary list icons) and the Hyprland fullscreen border. Do not use it
+    for primary selection/active states.
+  - `colTertiary`: third color of the analogous triad (primary hue -45° with
+    the same chroma/tone — the closer companion), used for another supporting
+    accent layer (e.g. Updates list icons) without competing with primary.
   - `colWarning` (`#F5C451`) / `colDanger` (`m3error`): warning and danger
     indicators (resource rings above 70%/90%, passwordless sudo temporary
     yellow / reboot red).
