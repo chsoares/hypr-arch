@@ -8,9 +8,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("$HOME/.config/quickshell/scripts/colors/applycolor.sh")
     hl.exec_cmd("qs &> /tmp/quickshell_log.txt")
 
-    -- Input method
-    hl.exec_cmd("fcitx5")
-
     -- Core components
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 || /usr/libexec/polkit-gnome-authentication-agent-1 || /usr/lib/polkit-kde-authentication-agent-1 || /usr/libexec/polkit-kde-authentication-agent-1")
