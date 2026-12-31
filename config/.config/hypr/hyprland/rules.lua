@@ -83,5 +83,6 @@ hl.layer_rule({ match = { namespace = "quickshell:sidebarLeft" },   animation = 
 hl.layer_rule({ match = { namespace = "quickshell:osk" },           animation = "slide bottom" })
 hl.layer_rule({ match = { namespace = "quickshell:dock" },          animation = "slide bottom" })
 hl.layer_rule({ match = { namespace = "quickshell:notificationPopup" }, animation = "fade" })
+hl.layer_rule({ match = { namespace = "quickshell:mediaControls" }, dim_around = true })
 hl.layer_rule({ match = { namespace = "quickshell:session" },       blur = true, no_anim = true, ignore_alpha = 0 })
 hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" },    dim_around = true })
