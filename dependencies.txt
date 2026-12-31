@@ -167,7 +167,8 @@ nautilus
 nautilus-open-any-terminal
 visual-studio-code-bin
 loupe
-claude-code
+opencode
+opencode-desktop
 
 # === SCREENSHOT TOOLS ===
 grimblast-git
