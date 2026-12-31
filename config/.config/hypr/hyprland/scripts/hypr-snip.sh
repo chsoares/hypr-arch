@@ -35,6 +35,7 @@ if test "$mode" = "--copy"
         --app-name="Screen snip" \
         --icon="image-x-generic" \
         --urgency=normal \
+        --transient \
         --expire-time=12000 \
         --action="edit=Open editor" \
         "Screen snip copied to clipboard" \

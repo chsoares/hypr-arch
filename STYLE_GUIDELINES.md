@@ -396,7 +396,9 @@ reused as a standard, add a named token (for example
     (`colAccent`) with `m3onAccent` text/icons; the notification icon identifies
     the source (`reminder`, `timer`, etc.); action buttons use a slightly
     darker accent mix with `m3onAccent` foreground. External notifications keep
-    the existing surface styles and timeouts.
+    the existing surface styles and timeouts. Transient notifications (e.g. the
+    screen-snip clipboard toast with its action) are dismissed on timeout and
+    never persisted to the notification panel.
 - **Weather service / UI specifics:**
   - Location defaults to IP geolocation (`geo.omarchy.org`). A non-empty
     `bar.weather.city` overrides it, geocoded via Open-Meteo.

@@ -33,6 +33,7 @@ Singleton {
         property string urgency: notification?.urgency.toString() ?? "normal"
         property Timer timer
         property bool internal: false
+        property bool isTransient: notification ? notification["transient"] === true : false
         property string iconName: ""
         property var actionHandlers: ({})
     }
@@ -59,7 +60,11 @@ Singleton {
         interval: 5000
         running: true
         onTriggered: () => {
-            root.timeoutNotification(id);
+            const notif = root.list.find(n => n.id === id);
+            if (notif?.isTransient)
+                root.discardNotification(id);
+            else
+                root.timeoutNotification(id);
             destroy()
         }
     }
@@ -80,7 +85,7 @@ Singleton {
     }
 
     function stringifyList(list) {
-        return JSON.stringify(list.filter((notif) => !notif.internal).map((notif) => notifToJSON(notif)), null, 2);
+        return JSON.stringify(list.filter((notif) => !notif.internal && !notif.isTransient).map((notif) => notifToJSON(notif)), null, 2);
     }
 
     property int nextInternalId: -1
@@ -192,8 +197,9 @@ Singleton {
 			root.list = [...root.list, newNotifObject];
 
             // Popup
-            if (!root.popupInhibited) {
+            if (!root.popupInhibited)
                 newNotifObject.popup = true;
+            if (newNotifObject.isTransient || !root.popupInhibited) {
                 newNotifObject.timer = notifTimerComponent.createObject(root, {
                     "id": newNotifObject.id,
                     "interval": notification.expireTimeout < 0 ? 5000 : notification.expireTimeout,
