@@ -71,11 +71,10 @@ hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy"),
 hl.bind("CTRL + Print",
     hl.dsp.exec_cmd("mkdir -p $(xdg-user-dir PICTURES)/Screenshots && grim $(xdg-user-dir PICTURES)/Screenshots/Screenshot_\"$(date '+%Y-%m-%d_%H.%M.%S')\".png"),
     { locked = true, description = "Screenshot to file" })
-hl.bind("SUPER + Print", hl.dsp.exec_cmd(hyprScripts .. "/hypr-snip.sh"),
-    { description = "Screen snip editor" })
+hl.bind("SUPER + Print", hl.dsp.exec_cmd(hyprScripts .. "/hypr-snip.sh --copy"),
+    { description = "Screen snip" })
 hl.bind("SUPER + SHIFT + Print",
-    hl.dsp.exec_cmd("grimblast --freeze save area - | wl-copy"),
-    { description = "Screen snip to clipboard" })
+    hl.dsp.exec_cmd(hyprScripts .. "/hypr-snip.sh"))
 
 --# Emoji / Clipboard
 hl.bind("SUPER + Period", hl.dsp.global("quickshell:overviewEmojiToggle"),
@@ -168,7 +167,7 @@ hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.window.move({ workspace = "+1" }))
 hl.bind("SUPER + ALT + mouse_down", hl.dsp.window.move({ workspace = "r-1" }))
 hl.bind("SUPER + ALT + mouse_up", hl.dsp.window.move({ workspace = "r+1" }))
 
---#/# bind = SUPER + SHIFT, Page_↑/↓,, -- Send to workspace left/right
+--#/# bind = SUPER + SHIFT, Page_↑/↓,, -- [hidden] Send to workspace left/right
 hl.bind("SUPER + ALT + Page_Down", hl.dsp.window.move({ workspace = "r+1" }))
 hl.bind("SUPER + ALT + Page_Up", hl.dsp.window.move({ workspace = "r-1" }))
 hl.bind("SUPER + SHIFT + Page_Down", hl.dsp.window.move({ workspace = "+1" }))
@@ -204,7 +203,7 @@ hl.bind("CTRL + SUPER + Page_Up", hl.dsp.focus({ workspace = "-1" }))
 hl.bind("SUPER + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
 hl.bind("SUPER + Page_Up", hl.dsp.focus({ workspace = "r-1" }))
 
---#/# bind = SUPER, Scroll ↑/↓,, -- Focus left/right
+--#/# bind = SUPER, Scroll ↑/↓,, -- [hidden] Focus left/right
 hl.bind("CTRL + SUPER + mouse_up", hl.dsp.focus({ workspace = "+1" }))
 hl.bind("CTRL + SUPER + mouse_down", hl.dsp.focus({ workspace = "-1" }))
 hl.bind("SUPER + mouse_up", hl.dsp.focus({ workspace = "r+1" }))

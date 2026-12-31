@@ -103,10 +103,20 @@ Item { // Notification group area
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
         onClicked: (mouse) => {
-            if (mouse.button === Qt.RightButton) 
+            if (mouse.button === Qt.RightButton) {
                 root.toggleExpanded();
-            else if (mouse.button === Qt.MiddleButton) 
+            } else if (mouse.button === Qt.MiddleButton) {
                 root.destroyWithAnimation();
+            } else if (mouse.button === Qt.LeftButton) {
+                const notifs = root.notifications ?? [];
+                const newest = notifs[notifs.length - 1];
+                const actions = newest?.actions ?? [];
+                if (actions.length === 1) {
+                    Notifications.attemptInvokeAction(newest.id, actions[0].identifier);
+                } else if (actions.length > 1) {
+                    root.toggleExpanded();
+                }
+            }
         }
 
         onDraggingChanged: () => {
