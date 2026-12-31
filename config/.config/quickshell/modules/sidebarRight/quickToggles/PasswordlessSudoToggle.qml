@@ -1,3 +1,4 @@
+import "root:/"
 import "root:/modules/common"
 import "root:/modules/common/widgets"
 import "root:/services"
@@ -13,15 +14,19 @@ QuickToggleButton {
     toggled: PasswordlessSudo.active
     buttonIcon: PasswordlessSudo.iconName
     onClicked: {
-        if (PasswordlessSudo.active)
+        if (PasswordlessSudo.active) {
             PasswordlessSudo.disable();
-        else
+        } else {
+            GlobalStates.closeRightSidebar();
             PasswordlessSudo.enableTemporary();
+        }
     }
     altAction: () => {
-        if (PasswordlessSudo.active)
+        if (PasswordlessSudo.active) {
             PasswordlessSudo.disable();
-        else
+        } else {
+            GlobalStates.closeRightSidebar();
             PasswordlessSudo.enableReboot();
+        }
     }
 }
