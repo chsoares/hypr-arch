@@ -43,6 +43,7 @@ pre_process() {
         gsettings set org.gnome.desktop.interface color-scheme 'prefer-light'
         gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
     fi
+    gsettings set org.gnome.desktop.interface icon-theme 'Adwaita-Matugen'
 
     if [ ! -d "$CACHE_DIR"/user/generated ]; then
         mkdir -p "$CACHE_DIR"/user/generated

@@ -151,71 +151,29 @@ visual rules, and the former `TODO.md` roadmap lives below.
 
 ## Next steps / roadmap
 
-### 1. GTK / libadwaita theming and folder icons (high priority)
+### 1. GTK / libadwaita theming and folder icons (implemented, uncommitted)
 
-**Symptom**: in an orange/primary theme (e.g. primary `#ffb4a5`), Nautilus and
-the `xdg-desktop-portal-gtk` file chooser still render default dark/blue accent
-colors (buttons, selections, focus highlights) and blue Adwaita folder icons.
-The matugen GTK CSS does not reach libadwaita/GTK4 file UI.
-
-**Current facts to start from**:
-- `config/.config/matugen/templates/gtk/gtk-colors.css` generates
-  `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css` with legacy
-  `@define-color accent_color/accent_bg_color/accent_fg_color/...` entries.
-- `gsettings get org.gnome.desktop.interface gtk-theme` is currently
-  `'adw-gtk3-dark'`; `accent-color` is `'blue'`; `icon-theme` is `'Adwaita'`;
-  `color-scheme` is `'prefer-dark'`.
-- `/usr/share/themes/adw-gtk3-dark/gtk-4.0/libadwaita-tweaks.css` defines
-  `@define-color accent_bg_color @blue_3` and a `:root` block with
-  `--accent-bg-color: var(--accent-blue)` (plus hardcoded `--accent-*` presets),
-  `--accent-fg-color: @accent_fg_color`, `--window-bg-color`,
-  `--headerbar-bg-color`. Modern libadwaita CSS uses CSS custom properties
-  (`--accent-bg-color`, `--accent-fg-color`, `--accent-color`,
-  `--window-bg-color`, `--view-bg-color`, `--headerbar-bg-color`,
-  `--sidebar-bg-color`, `--card-bg-color`, etc.), not only named colors. Matugen
-  currently only emits `@define-color` names and does not override those
-  variables or the GNOME accent preset. `switchwall.sh` only toggles
-  `gtk-theme` dark/light (`adw-gtk3-dark` / `adw-gtk3`).
-- `applycolor.sh` updates kitty/Hyprland/Kvantum/fish/SDDM/OpenRGB, but does not
-  touch GTK settings or `gtk-update-icon-cache`; GTK apps are updated only when
-  matugen rewrites `gtk.css`.
-- GTK3 file chooser/portal (`xdg-desktop-portal-gtk`) likely has the same
-  hardcoded accent issue via `adw-gtk3-dark`'s GTK3 CSS tokens; inspect
-  `/usr/share/themes/adw-gtk3-dark/gtk-3.0/` and test with `GTK_THEME`.
-- Folder icons are full-color SVGs from the Adwaita icon theme (`icon-theme =
-  Adwaita`); changing a CSS named color does not recolor them. Check whether
-  GNOME's `accent-color` setting recolors folders in this icon theme (test
-  before designing a custom icon override).
-
-**Suggested research / implementation path**:
-1. Extend the matugen GTK template with a `:root` CSS block defining libadwaita
-   custom properties from `colors.json` (`--accent-bg-color`, `--accent-fg-color`,
-   `--accent-color`, `--window-bg-color`, `--window-fg-color`, `--view-bg-color`,
-   `--view-fg-color`, `--headerbar-bg-color`, `--sidebar-bg-color`,
-   `--card-bg-color`, `--popover-bg-color`, plus destructive/error/success/warning
-   roles as needed) while keeping legacy `@define-color` entries for GTK3.
-2. Verify load priority against `adw-gtk3-dark`'s `libadwaita-tweaks.css`; if the
-   theme wins, either override in `~/.config/gtk-4.0/gtk.css` with `:root` and/или
-   adjust `gtk-theme` handling (libadwaita apps can use native Adwaita while
-   `adw-gtk3-dark` remains for GTK3), or supply a user theme override. Test with
-   Nautilus and an actual GTK file picker (e.g. via wallpaper/editor dialog),
-   including dark and light modes.
-3. Hydrate `applycolor.sh` and/or `switchwall.sh` to refresh GTK state after
-   matugen runs: optionally set the nearest GNOME accent preset
-   (`gsettings set org.gnome.desktop.interface accent-color ...`) as a fallback,
-   and restart only the relevant portal/theme caches if needed. Avoid requiring
-   app restarts if CSS property updates already trigger redraw.
-4. Folder color: determine if `accent-color` or a CSS variable changes Adwaita
-   folder icons. If not, generate a minimal user icon theme overlay extending
-   Adwaita with folder/folder-open/places SVG templates tinted from primary (use
-   matugen template or applycolor script), set `icon-theme`, and run
-   `gtk-update-icon-cache`; verify in Nautilus and the file picker. Keep it
-   maintainable (don't fork the whole icon theme).
-5. Persist the setup for fresh installs: update `matugen/config.toml` templates,
-   `switchwall.sh`/`applycolor.sh`, `install.sh`/`dependencies.txt` if needed
-   (icon theme or dconf/gsettings defaults), and document the chosen color
-   mapping in `STYLE_GUIDELINES.md` / `HANDOFF.md`. No solution was implemented
-   yet; this is intentionally a research-first task.
+Working-tree implementation for evaluation (not committed yet):
+- GTK accent CSS already reached GTK3, GTK4/libadwaita and the
+  `xdg-desktop-portal-gtk` chooser via the existing `@define-color` overrides
+  (verified with screenshots; buttons/inputs/selections were primary-colored).
+  The visibly broken piece was the Adwaita folder icon blue palette.
+- `config/.config/matugen/templates/gtk/gtk4-colors.css` is the GTK4 template
+  (named colors plus `:root` libadwaita custom properties and error/destructive
+  roles); `gtk-colors.css` stays GTK3-only because GTK3 warns on `:root` and CSS
+  custom properties. `matugen/config.toml` points `gtk4` at the new template.
+- `scripts/colors/generate_gtk_icons.py` reads `colors.json` and generates
+  `~/.local/share/icons/Adwaita-Matugen` inheriting `Adwaita`: rewrites the
+  folder/folder-open/places/inode-directory SVGs (including 16px PNGs via
+  `rsvg-convert`) using the Adwaita tone/chroma structure with the `primary`
+  hue (`materialyoucolor` HCT, HSL fallback), writes `index.theme`, and updates
+  the icon cache. `applycolor.sh` runs it on every palette change;
+  `switchwall.sh` sets `icon-theme` to `Adwaita-Matugen` for dark/light.
+- `librsvg` added to `dependencies.txt` (`rsvg-convert`). Apps already open may
+  need a restart to pick up new folder icons.
+- Still to validate/decide: light-mode check, user review of primary vs
+  `accent` folder tint, then commit/push and fold the status into the sprint
+  notes above.
 
 ### 2. Phase 2 — Tailscale + Agents panel (not started)
 

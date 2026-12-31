@@ -299,7 +299,13 @@ apply_fish() {
   fish -c "set -U fish_pager_color_selected_background -r" 2>/dev/null || true
 }
 
+apply_gtk_icons() {
+  python3 "$SCRIPT_DIR/generate_gtk_icons.py" \
+    "$STATE_DIR/user/generated/colors.json" || true
+}
+
 apply_qt &
+apply_gtk_icons &
 apply_term &
 apply_hypr &
 apply_kitty &

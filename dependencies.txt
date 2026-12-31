@@ -70,6 +70,7 @@ qt6-avif-image-plugin
 adw-gtk-theme-git
 gtk4
 libadwaita
+librsvg
 zenity
 
 # === QUICKSHELL REQUIREMENTS ===
