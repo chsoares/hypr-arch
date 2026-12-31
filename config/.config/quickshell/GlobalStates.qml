@@ -1,4 +1,5 @@
 import "root:/modules/common/"
+import "root:/services"
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -10,7 +11,17 @@ Singleton {
     id: root
     property string activeRightSidebar: "" // "" | "main" | "audio" | "network" | "bluetooth" | "battery"
     readonly property bool sidebarRightOpen: activeRightSidebar !== ""
-    readonly property var rightSidebarOrder: ["bluetooth", "network", "battery", "audio", "main"]
+    readonly property var rightSidebarOrder: {
+        const order = [];
+        if (BluetoothStatus.bluetoothEnabled)
+            order.push("bluetooth");
+        order.push("network");
+        if (Battery.available)
+            order.push("battery");
+        order.push("audio");
+        order.push("main");
+        return order;
+    }
     property string activeLeftSidebar: "" // "" | "clock"
     property int leftSidebarTab: 0 // 0: To Do, 1: Alarms, 2: Timers
     property int leftSidebarTimerMode: 0 // 0: Stopwatch, 1: Timer, 2: Pomodoro
