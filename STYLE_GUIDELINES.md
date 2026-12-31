@@ -185,6 +185,10 @@ reused as a standard, add a named token (for example
   border color). The border is drawn inside the surface so rounded corners stay
   aligned. Exceptions: the bar has no border, and internal/time notifications
   have no border.
+- **Panel dim & layers**: sidebars enable Hyprland `dim_around`. The bar lives
+  in `WlrLayer.Overlay` so it stays above sidebar dims; the launcher
+  (`quickshell:overview`) uses `WlrLayer.Top` so the bar remains visible above
+  its dim; the cheatsheet uses `WlrLayer.Overlay` and covers the bar.
 - **Hero header** (all panels):
   - 48×48 tile, `radius: 16`, `colSecondaryContainer`.
   - 32px icon, `colOnSecondaryContainer` (distro logo uses `CustomIcon` 32px

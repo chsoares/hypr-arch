@@ -77,6 +77,7 @@ Scope {
             }
 
             WlrLayershell.namespace: "quickshell:bar"
+            WlrLayershell.layer: WlrLayer.Overlay
             implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
             exclusiveZone: Appearance.sizes.baseBarHeight + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
             mask: Region {
