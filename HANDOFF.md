@@ -1,7 +1,9 @@
 # Handoff — v2 sprint
 
 Read this after `AGENTS.md` and `STYLE_GUIDELINES.md`. The repository is clean
-and synced to `origin/main` as of commit `45dcb1f` (Dec 31 2026).
+and synced to `origin/main` (Dec 31 2026). This is the single status/roadmap
+document: `AGENTS.md` holds workflow instructions, `STYLE_GUIDELINES.md` holds
+visual rules, and the former `TODO.md` roadmap lives below.
 
 ## Current state
 
@@ -147,23 +149,103 @@ and synced to `origin/main` as of commit `45dcb1f` (Dec 31 2026).
   overlaps two layer surfaces/animations; a single-surface unification would be
   a larger refactor (user accepted leaving it).
 
-## Next steps (see also `TODO.md`)
+## Next steps / roadmap
 
-1. **Phase 2 — Tailscale + Agents panel** (not started). Add a right-side panel
-   following `SidebarPanel.qml` / `GlobalStates.activeRightSidebar` and existing
-   card/list patterns; define Tailscale/agent status data first.
-2. **Wi-Fi mock in Network panel** — add mock/combined wired + Wi-Fi scenarios
-   for testing without hardware changes (in `services/Network.qml` /
-   `NetworkPanel.qml`; config-driven).
-3. **Matugen cleanup** — review near-identical palette options in Super+I →
-   Services; move `term*` / `success*` to the `colors.json` source of truth
-   (currently Python generator still owns terminal palette).
-4. **Quick post-relogin validation** — verify `GTK_IM_MODULE=simple` accents in
-   GNOME Text Editor after a real re-login, confirm old fcitx env has not
-   persisted in Hyprland spawn env, and test passwordless sudo enable flow
-   once no active grant exists (dialog should appear focused with sidebar
-   closed; active grant currently is `mode: reboot`, so revoking to test was
-   avoided).
-5. Check `hypridle` if DPMS still fails: config command updated to
-   `hyprctl dispatch 'hl.dsp.dpms("off"|"on")'`, but a running `hypridle` needs a
-   restart to pick it up.
+### 1. GTK / libadwaita theming and folder icons (high priority)
+
+**Symptom**: in an orange/primary theme (e.g. primary `#ffb4a5`), Nautilus and
+the `xdg-desktop-portal-gtk` file chooser still render default dark/blue accent
+colors (buttons, selections, focus highlights) and blue Adwaita folder icons.
+The matugen GTK CSS does not reach libadwaita/GTK4 file UI.
+
+**Current facts to start from**:
+- `config/.config/matugen/templates/gtk/gtk-colors.css` generates
+  `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css` with legacy
+  `@define-color accent_color/accent_bg_color/accent_fg_color/...` entries.
+- `gsettings get org.gnome.desktop.interface gtk-theme` is currently
+  `'adw-gtk3-dark'`; `accent-color` is `'blue'`; `icon-theme` is `'Adwaita'`;
+  `color-scheme` is `'prefer-dark'`.
+- `/usr/share/themes/adw-gtk3-dark/gtk-4.0/libadwaita-tweaks.css` defines
+  `@define-color accent_bg_color @blue_3` and a `:root` block with
+  `--accent-bg-color: var(--accent-blue)` (plus hardcoded `--accent-*` presets),
+  `--accent-fg-color: @accent_fg_color`, `--window-bg-color`,
+  `--headerbar-bg-color`. Modern libadwaita CSS uses CSS custom properties
+  (`--accent-bg-color`, `--accent-fg-color`, `--accent-color`,
+  `--window-bg-color`, `--view-bg-color`, `--headerbar-bg-color`,
+  `--sidebar-bg-color`, `--card-bg-color`, etc.), not only named colors. Matugen
+  currently only emits `@define-color` names and does not override those
+  variables or the GNOME accent preset. `switchwall.sh` only toggles
+  `gtk-theme` dark/light (`adw-gtk3-dark` / `adw-gtk3`).
+- `applycolor.sh` updates kitty/Hyprland/Kvantum/fish/SDDM/OpenRGB, but does not
+  touch GTK settings or `gtk-update-icon-cache`; GTK apps are updated only when
+  matugen rewrites `gtk.css`.
+- GTK3 file chooser/portal (`xdg-desktop-portal-gtk`) likely has the same
+  hardcoded accent issue via `adw-gtk3-dark`'s GTK3 CSS tokens; inspect
+  `/usr/share/themes/adw-gtk3-dark/gtk-3.0/` and test with `GTK_THEME`.
+- Folder icons are full-color SVGs from the Adwaita icon theme (`icon-theme =
+  Adwaita`); changing a CSS named color does not recolor them. Check whether
+  GNOME's `accent-color` setting recolors folders in this icon theme (test
+  before designing a custom icon override).
+
+**Suggested research / implementation path**:
+1. Extend the matugen GTK template with a `:root` CSS block defining libadwaita
+   custom properties from `colors.json` (`--accent-bg-color`, `--accent-fg-color`,
+   `--accent-color`, `--window-bg-color`, `--window-fg-color`, `--view-bg-color`,
+   `--view-fg-color`, `--headerbar-bg-color`, `--sidebar-bg-color`,
+   `--card-bg-color`, `--popover-bg-color`, plus destructive/error/success/warning
+   roles as needed) while keeping legacy `@define-color` entries for GTK3.
+2. Verify load priority against `adw-gtk3-dark`'s `libadwaita-tweaks.css`; if the
+   theme wins, either override in `~/.config/gtk-4.0/gtk.css` with `:root` and/или
+   adjust `gtk-theme` handling (libadwaita apps can use native Adwaita while
+   `adw-gtk3-dark` remains for GTK3), or supply a user theme override. Test with
+   Nautilus and an actual GTK file picker (e.g. via wallpaper/editor dialog),
+   including dark and light modes.
+3. Hydrate `applycolor.sh` and/or `switchwall.sh` to refresh GTK state after
+   matugen runs: optionally set the nearest GNOME accent preset
+   (`gsettings set org.gnome.desktop.interface accent-color ...`) as a fallback,
+   and restart only the relevant portal/theme caches if needed. Avoid requiring
+   app restarts if CSS property updates already trigger redraw.
+4. Folder color: determine if `accent-color` or a CSS variable changes Adwaita
+   folder icons. If not, generate a minimal user icon theme overlay extending
+   Adwaita with folder/folder-open/places SVG templates tinted from primary (use
+   matugen template or applycolor script), set `icon-theme`, and run
+   `gtk-update-icon-cache`; verify in Nautilus and the file picker. Keep it
+   maintainable (don't fork the whole icon theme).
+5. Persist the setup for fresh installs: update `matugen/config.toml` templates,
+   `switchwall.sh`/`applycolor.sh`, `install.sh`/`dependencies.txt` if needed
+   (icon theme or dconf/gsettings defaults), and document the chosen color
+   mapping in `STYLE_GUIDELINES.md` / `HANDOFF.md`. No solution was implemented
+   yet; this is intentionally a research-first task.
+
+### 2. Phase 2 — Tailscale + Agents panel (not started)
+
+- Add a right-side panel following `SidebarPanel.qml` /
+  `GlobalStates.activeRightSidebar` and existing card/list patterns; define the
+  Tailscale/agent status data model first. Mentioned as the next planned phase in
+  the original roadmap.
+
+### 3. Wi-Fi mock in Network panel
+
+- Add mock/combined wired + Wi-Fi scenarios for testing `services/Network.qml` /
+  `NetworkPanel.qml` without real hardware changes (config-driven).
+
+### 4. Matugen cleanup
+
+- Explore matugen more deeply and build original palettes/schemes instead of
+  reusing inherited end-4 presets; several palette options in Super+I → Services
+  currently produce nearly identical palettes.
+- Move remaining generated colors (`term*` palette and `success*`) onto the same
+  matugen-driven source of truth; today `colors.json` is authoritative for
+  Material tokens and `accent`, while the Python generator still provides the
+  terminal palette.
+
+### 5. Validation / follow-ups
+
+- Quick post-relogin validation: verify `GTK_IM_MODULE=simple` accents in GNOME
+  Text Editor after a real re-login, confirm old fcitx env has not persisted in
+  Hyprland spawn env, and test the passwordless sudo enable flow once no active
+  grant exists (dialog should appear focused with sidebar closed; active grant
+  currently is `mode: reboot`, so revoking to test was avoided).
+- Check `hypridle` if DPMS still fails: config command updated to
+  `hyprctl dispatch 'hl.dsp.dpms("off"|"on")'`, but a running `hypridle` needs a
+  restart to pick it up.
