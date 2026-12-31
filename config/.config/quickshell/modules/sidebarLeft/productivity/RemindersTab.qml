@@ -382,7 +382,7 @@ Item {
                                 text: "repeat"
                                 iconSize: Appearance.font.pixelSize.normal
                                 color: reminderRow.modelData.repeatDaily
-                                    ? Appearance.colors.colAccent
+                                    ? Appearance.colors.colOnLayer1
                                     : Appearance.colors.colSubtext
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
@@ -400,7 +400,7 @@ Item {
                                 text: reminderRow.modelData.enabled ? "toggle_on" : "toggle_off"
                                 iconSize: Appearance.font.pixelSize.larger
                                 color: reminderRow.modelData.enabled
-                                    ? Appearance.colors.colPrimary
+                                    ? Appearance.colors.colOnLayer1
                                     : Appearance.colors.colSubtext
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
