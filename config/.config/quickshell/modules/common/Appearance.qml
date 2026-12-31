@@ -162,7 +162,7 @@ Singleton {
         property color colScrim: ColorUtils.transparentize(m3colors.m3scrim, 0.5)
         property color colShadow: ColorUtils.transparentize(m3colors.m3shadow, 0.7)
         property color colOutlineVariant: m3colors.m3outlineVariant
-        property color colPanelBorder: ColorUtils.transparentize(m3colors.m3outline, 1 - 0xAA / 255)
+        property color colPanelBorder: ColorUtils.transparentize(m3colors.m3outlineVariant, 1 - 0xAA / 255)
     }
 
     rounding: QtObject {

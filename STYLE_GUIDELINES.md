@@ -181,8 +181,8 @@ reused as a standard, add a named token (for example
 - **Panel border**: every QuickShell panel surface carries an inner
   `PanelBorder` overlay (`Appearance.sizes.hyprlandBorderSize`: 2px, matching
   Hyprland window borders) using `Appearance.colors.colPanelBorder` (the
-  current `m3outline` at 67% alpha, i.e. Hyprland's active window border
-  color). The border is drawn inside the surface so rounded corners stay
+  current `m3outlineVariant` at 67% alpha, i.e. Hyprland's inactive window
+  border color). The border is drawn inside the surface so rounded corners stay
   aligned. Exceptions: the bar has no border, and internal/time notifications
   have no border.
 - **Hero header** (all panels):
