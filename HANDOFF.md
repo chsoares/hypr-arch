@@ -66,7 +66,8 @@ visual rules, and the former `TODO.md` roadmap lives below.
   - scoped sudo grants hidden from UI; housekeeping colors kept;
   - Audio panel, Network panel (Ookla speedtest CLI, throttled results),
     Bluetooth panel, Battery panel; shared card/list patterns; empty optional
-    cards hidden;
+    cards hidden; audio main output/input volume sliders use `colPrimary`,
+    level meters and per-app mixer sliders use `colAccent`;
   - `Audio`: media player rows; browser/Electron MPRIS stubs with no
     title/artist filtered out; display titles normalized (X/Twitter page title
     reduced to tweet text, URLs stripped, whitespace collapsed, max 80 chars
@@ -151,9 +152,9 @@ visual rules, and the former `TODO.md` roadmap lives below.
 
 ## Next steps / roadmap
 
-### 1. GTK / libadwaita theming and folder icons (implemented, uncommitted)
+### 1. GTK / libadwaita theming and folder icons (done)
 
-Working-tree implementation for evaluation (not committed yet):
+Shipped in `e3035e2`:
 - GTK accent CSS already reached GTK3, GTK4/libadwaita and the
   `xdg-desktop-portal-gtk` chooser via the existing `@define-color` overrides
   (verified with screenshots; buttons/inputs/selections were primary-colored).
@@ -171,9 +172,8 @@ Working-tree implementation for evaluation (not committed yet):
   `switchwall.sh` sets `icon-theme` to `Adwaita-Matugen` for dark/light.
 - `librsvg` added to `dependencies.txt` (`rsvg-convert`). Apps already open may
   need a restart to pick up new folder icons.
-- Still to validate/decide: light-mode check, user review of primary vs
-  `accent` folder tint, then commit/push and fold the status into the sprint
-  notes above.
+- Remaining: light-mode visual check, and fold the status into the sprint notes
+  above.
 
 ### 2. Phase 2 — Tailscale + Agents panel (not started)
 

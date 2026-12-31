@@ -30,9 +30,10 @@ motion.
       location suggestions — not audio input/output device rows, which keep
       their box identity and neutral icon colors);
     - **progress/level fills** (progress bars, year progress, network speedtest
-      bars, main audio volume sliders, player progress bars). Audio level
-      meters, battery progress line, network traffic animation and standard
-      sliders stay `colPrimary`. The media progress squiggle is white
+      bars, player progress bars). Audio level meters and per-app mixer volume
+      sliders use `colAccent`; main output/input volume sliders, the battery
+      progress line, network traffic animation and standard sliders stay
+      `colPrimary`. The media progress squiggle is white
       (`colOnLayer2`). The bar's circular resource/battery/media rings stay
       neutral (`colOnSecondaryContainer`) with `colWarning`/`colDanger` only
       past thresholds or low battery;

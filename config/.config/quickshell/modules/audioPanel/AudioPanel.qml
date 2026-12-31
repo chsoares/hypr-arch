@@ -343,7 +343,7 @@ Scope {
                                 StyledSlider {
                                     Layout.fillWidth: true
                                     scale: root.mainVolumeSliderScale
-                                    highlightColor: Appearance.colors.colAccent
+                                    highlightColor: Appearance.colors.colPrimary
                                     value: root.outputVolume
                                     enabled: root.outputHasAudio && !root.outputMuted
                                     opacity: root.outputMuted ? 0.5 : 1.0
@@ -424,7 +424,7 @@ Scope {
                                 StyledSlider {
                                     Layout.fillWidth: true
                                     scale: root.mainVolumeSliderScale
-                                    highlightColor: Appearance.colors.colAccent
+                                    highlightColor: Appearance.colors.colPrimary
                                     value: root.inputVolume
                                     enabled: root.inputHasAudio && !root.inputMuted
                                     opacity: root.inputMuted ? 0.5 : 1.0
@@ -542,7 +542,7 @@ Scope {
                 height: parent.height
                 radius: height / 2
                 width: parent.width * Math.max(0, Math.min(1, meter.value))
-                color: Appearance.colors.colPrimary
+                color: Appearance.colors.colAccent
 
                 Behavior on width {
                     NumberAnimation { duration: 60 }

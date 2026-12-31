@@ -79,6 +79,7 @@ Item {
             handleWidth: 3
             backgroundDotSize: 2
             backgroundDotMargins: 2
+            highlightColor: Appearance.colors.colAccent
             from: 0
             to: 1.5
             enabled: !root.muted
