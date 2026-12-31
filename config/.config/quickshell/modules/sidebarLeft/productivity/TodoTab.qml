@@ -85,7 +85,7 @@ Item {
                     id: taskRowItem
                     required property var modelData
                     required property int index
-                    width: listColumn.width
+                    Layout.fillWidth: true
                     implicitHeight: taskRow.implicitHeight + 10
                     height: implicitHeight
                     radius: Appearance.rounding.small

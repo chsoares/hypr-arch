@@ -229,7 +229,7 @@ Item {
                 delegate: Rectangle {
                     id: snoozeRow
                     required property var modelData
-                    width: listColumn.width
+                    Layout.fillWidth: true
                     implicitHeight: snoozeRowLayout.implicitHeight + 10
                     height: implicitHeight
                     radius: Appearance.rounding.small
@@ -316,7 +316,7 @@ Item {
                 delegate: Rectangle {
                     id: reminderRow
                     required property var modelData
-                    width: listColumn.width
+                    Layout.fillWidth: true
                     implicitHeight: rowLayout.implicitHeight + 10
                     height: implicitHeight
                     radius: Appearance.rounding.small
