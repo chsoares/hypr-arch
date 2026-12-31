@@ -99,6 +99,8 @@ xdg-desktop-portal-gtk
 gnome-keyring
 polkit-gnome
 networkmanager
+wpa_supplicant
+linux-firmware
 nm-connection-editor
 ookla-speedtest-bin
 bluez

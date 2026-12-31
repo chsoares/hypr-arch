@@ -18,6 +18,7 @@ Singleton {
     property bool connected: false
     property string activeType: "" // "wifi" | "ethernet" | ""
     property bool wifiEnabled: false
+    property bool wifiPending: false
     property bool wifiAvailable: false
     property bool ethernetAvailable: false
     property bool wifiScanning: false
@@ -156,7 +157,13 @@ Singleton {
     }
 
     function enableWifi(enabled: bool) {
+        if (root.wifiPending)
+            return;
+        root.lastError = "";
+        root.wifiPending = true;
+        enableWifiProc.pendingEnabled = enabled;
         enableWifiProc.command = ["nmcli", "radio", "wifi", enabled ? "on" : "off"];
+        enableWifiProc.running = false;
         enableWifiProc.running = true;
     }
 
@@ -557,13 +564,23 @@ Singleton {
 
     Process {
         id: enableWifiProc
+        property bool pendingEnabled: true
         environment: ({ LANG: "C", LC_ALL: "C" })
         stderr: SplitParser {
             onRead: data => {
-                root.lastError = data;
+                root.lastError = data.trim();
             }
         }
         onExited: (exitCode, exitStatus) => {
+            root.wifiPending = false;
+            if (exitCode === 0) {
+                root.wifiEnabled = enableWifiProc.pendingEnabled;
+                if (!root.wifiEnabled) {
+                    root.wifiScanning = false;
+                    root.wifiNetworks = [];
+                }
+                root.refreshWifiNetworks();
+            }
             root.update();
         }
     }

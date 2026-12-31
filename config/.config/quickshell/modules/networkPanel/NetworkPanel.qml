@@ -648,6 +648,13 @@ Scope {
                         contentSpacing: 4
                         onToggleRequested: root.wifiCollapsed = !root.wifiCollapsed
 
+                        headerActions: StyledSwitch {
+                            checked: Network.wifiEnabled
+                            enabled: Network.wifiAvailable && !Network.wifiPending
+                            opacity: enabled ? 1 : 0.55
+                            onClicked: Network.enableWifi(!Network.wifiEnabled)
+                        }
+
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8

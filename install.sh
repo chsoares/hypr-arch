@@ -166,6 +166,10 @@ setup_services() {
     # Enable Bluetooth
     sudo systemctl enable bluetooth --now
     print_success "Enabled Bluetooth service"
+
+    # Enable NetworkManager
+    sudo systemctl enable NetworkManager --now
+    print_success "Enabled NetworkManager service"
     
     # Setup OpenRGB service
     setup_openrgb_service

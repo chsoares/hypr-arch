@@ -68,6 +68,11 @@ visual rules, and the former `TODO.md` roadmap lives below.
     Bluetooth panel, Battery panel; shared card/list patterns; empty optional
     cards hidden; audio main output/input volume sliders use `colPrimary`,
     level meters and per-app mixer sliders use `colAccent`;
+  - Network panel Wi-Fi card has an on/off switch backed by `nmcli radio wifi`
+    (with pending state); sidebar quick toggle reflects `wifiEnabled` (falls
+    back to networking toggle when no Wi-Fi device); default network app
+    commands use `nm-connection-editor`; install enables NetworkManager and
+    ships `wpa_supplicant` + `linux-firmware`;
   - `Audio`: media player rows; browser/Electron MPRIS stubs with no
     title/artist filtered out; display titles normalized (X/Twitter page title
     reduced to tweet text, URLs stripped, whitespace collapsed, max 80 chars
@@ -144,6 +149,11 @@ visual rules, and the former `TODO.md` roadmap lives below.
 - **Local-state files** (monitor layout, generated colors, kitty, fuzzel,
   hyprlock, Kvantum, illogical config) are `skip-worktree`; use
   `./bin/git-local-config status|hide|show` and never commit local changes.
+- **Wi-Fi radio**: `nmcli radio wifi off` / `rfkill block wifi` creates a
+  persistent soft block that `systemd-rfkill` restores across reboots and USB
+  replugs (`/var/lib/systemd/rfkill/...`). Clear it with `nmcli radio wifi on`
+  or the Network panel switch; `nmcli radio all` distinguishes hardware vs
+  software block.
 - **No ALL CAPS**; use named `Appearance` tokens; no tooltips; dashed borders
   only where guidelines say; inner borders radius match panel background.
 - Known limitation: opening overview with a sidebar already open briefly

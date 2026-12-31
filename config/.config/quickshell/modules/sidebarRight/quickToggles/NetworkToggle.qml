@@ -8,10 +8,15 @@ import QtQuick
 import Quickshell
 
 QuickToggleButton {
-    toggled: Network.connected
-    buttonIcon: Network.materialSymbol
+    toggled: Network.wifiAvailable ? Network.wifiEnabled : Network.networkingEnabled
+    buttonIcon: Network.wifiAvailable
+        ? (Network.wifiEnabled ? "wifi" : "wifi_off")
+        : Network.materialSymbol
     onClicked: {
-        Network.toggleWifi()
+        if (Network.wifiAvailable)
+            Network.toggleWifi()
+        else
+            Network.setNetworkingEnabled(!Network.networkingEnabled)
     }
     altAction: () => {
         GlobalStates.toggleRightSidebar("network")
