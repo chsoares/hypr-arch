@@ -44,6 +44,15 @@ Singleton {
         });
     }
 
+    function renameTask(index, desc) {
+        if (index < 0 || index >= root.list.length)
+            return;
+        const next = root.list.slice();
+        next[index] = Object.assign({}, next[index], {"content": desc});
+        root.list = next;
+        persist();
+    }
+
     function markDone(index) {
         if (index < 0 || index >= root.list.length)
             return;

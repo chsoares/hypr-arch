@@ -320,10 +320,17 @@ Item {
                     implicitHeight: rowLayout.implicitHeight + 10
                     height: implicitHeight
                     radius: Appearance.rounding.small
-                    color: "transparent"
+                    color: reminderRowMouse.containsMouse ? Appearance.colors.colLayer1Hover : "transparent"
+
+                    Behavior on color {
+                        animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                    }
 
                     MouseArea {
+                        id: reminderRowMouse
                         anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: root.openEdit(reminderRow.modelData)
                     }
 

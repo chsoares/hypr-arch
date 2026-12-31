@@ -228,10 +228,14 @@ reused as a standard, add a named token (for example
   - **Productivity panel**: card with horizontal icon-only tabs (same
     `PrimaryTabBar` rules: selected `colPrimary` fill 0, accent underline 56px)
     in order **To Do**, **Alarms**, **Timers**; card padding 12.
-  - **To Do**: single list (no done tab); done tasks stay in place with
-    strikethrough and `colSubtext`, can be unchecked/deleted until reboot; on
-    a new boot (`boot_id`) completed tasks are pruned. Add FAB hides the
-    list/empty state/FAB (full-tab cover in the card background color, no
+  - **To Do**: single list (no done tab); each row has a leading list icon
+    (`fiber_manual_record` when pending, `check` when done) and subtle hover
+    background (`colLayer1Hover`, animated like calendar days). Left click
+    toggles the check; right click opens rename in the same full-tab input
+    cover prefilled with the task text. Done tasks stay in place with
+    strikethrough and `colSubtext`, can be unchecked/renamed/deleted until
+    reboot; on a new boot (`boot_id`) completed tasks are pruned. Add FAB hides
+    the list/empty state/FAB (full-tab cover in the card background color, no
     extra card or title) and shows a centered input box (city-box pattern:
     height 38, radius `small`, `colSecondaryContainer`) with a text field and
     trailing 28×28 check / close buttons.
@@ -247,7 +251,9 @@ reused as a standard, add a named token (for example
     `colOnTertiaryContainer` content, a toggle (enable/disable) and delete
     action. Every reminder/snooze row uses the same rounded box geometry
     (transparent background for normal reminders, tertiary container for
-    snoozes) and the same inner margins. Duration reminders show a live
+    snoozes) and the same inner margins; editable reminder rows show the same
+    subtle `colLayer1Hover` hover background as calendar days/To Do rows.
+    Duration reminders show a live
     `MM:SS` / `H:MM:SS` countdown in the list while enabled instead of the
     static duration.
     Add/edit hides the list behind a full-tab cover in the card background

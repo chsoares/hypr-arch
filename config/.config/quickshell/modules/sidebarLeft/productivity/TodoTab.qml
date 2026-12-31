@@ -11,6 +11,7 @@ import QtQuick.Layouts
 Item {
     id: root
     property bool showAddDialog: false
+    property int editingIndex: -1
 
     onShowAddDialogChanged: GlobalStates.leftSidebarInputOpen = root.showAddDialog
     onVisibleChanged: {
@@ -19,13 +20,25 @@ Item {
     }
 
     function openAdd() {
+        root.editingIndex = -1;
         taskInput.text = "";
         root.showAddDialog = true;
         Qt.callLater(() => taskInput.forceActiveFocus());
     }
 
+    function openRename(item, index) {
+        root.editingIndex = index;
+        taskInput.text = item.content ?? "";
+        root.showAddDialog = true;
+        Qt.callLater(() => {
+            taskInput.forceActiveFocus();
+            taskInput.selectAll();
+        });
+    }
+
     function closeAdd() {
         root.showAddDialog = false;
+        root.editingIndex = -1;
         taskInput.text = "";
         fabButton.focus = true;
     }
@@ -34,7 +47,10 @@ Item {
         const text = taskInput.text.trim();
         if (text.length === 0)
             return;
-        Todo.addTask(text);
+        if (root.editingIndex >= 0)
+            Todo.renameTask(root.editingIndex, text);
+        else
+            Todo.addTask(text);
         root.closeAdd();
     }
 
@@ -73,7 +89,28 @@ Item {
                     implicitHeight: taskRow.implicitHeight + 10
                     height: implicitHeight
                     radius: Appearance.rounding.small
-                    color: "transparent"
+                    color: taskRowMouse.containsMouse ? Appearance.colors.colLayer1Hover : "transparent"
+
+                    Behavior on color {
+                        animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+                    }
+
+                    MouseArea {
+                        id: taskRowMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                root.openRename(modelData, index);
+                            } else if (modelData.done) {
+                                Todo.markUnfinished(index);
+                            } else {
+                                Todo.markDone(index);
+                            }
+                        }
+                    }
 
                     RowLayout {
                         id: taskRow
@@ -84,35 +121,25 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 6
 
+                        MaterialSymbol {
+                            Layout.alignment: Qt.AlignVCenter
+                            text: taskRowItem.modelData.done ? "check" : "fiber_manual_record"
+                            iconSize: taskRowItem.modelData.done
+                                ? Appearance.font.pixelSize.normal
+                                : Appearance.font.pixelSize.smaller
+                            color: taskRowItem.modelData.done
+                                ? Appearance.colors.colSubtext
+                                : Appearance.colors.colOnLayer1
+                        }
+
                         StyledText {
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            text: modelData.content
+                            text: taskRowItem.modelData.content
                             font.pixelSize: Appearance.font.pixelSize.normal
-                            font.strikeout: !!modelData.done
-                            color: modelData.done ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer1
+                            font.strikeout: !!taskRowItem.modelData.done
+                            color: taskRowItem.modelData.done ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer1
                             wrapMode: Text.Wrap
-                        }
-
-                        RippleButton {
-                            Layout.alignment: Qt.AlignVCenter
-                            implicitWidth: 28
-                            implicitHeight: 28
-                            buttonRadius: Appearance.rounding.full
-                            onClicked: {
-                                if (modelData.done)
-                                    Todo.markUnfinished(index);
-                                else
-                                    Todo.markDone(index);
-                            }
-                            contentItem: MaterialSymbol {
-                                text: modelData.done ? "undo" : "check"
-                                iconSize: Appearance.font.pixelSize.normal
-                                color: Appearance.colors.colSubtext
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-
                         }
 
                         RippleButton {
