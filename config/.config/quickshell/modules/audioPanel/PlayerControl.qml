@@ -233,7 +233,8 @@ Item { // Player instance
                     font.pixelSize: Appearance.font.pixelSize.small
                     color: blendedColors.colSubtext
                     elide: Text.ElideRight
-                    text: playerController.player?.trackArtist
+                    visible: text.trim().length > 0
+                    text: playerController.player?.trackArtist ?? ""
                 }
                 Item { Layout.fillHeight: true }
                 Item {

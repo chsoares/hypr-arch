@@ -420,6 +420,11 @@ reused as a standard, add a named token (for example
   - Application row names are `small` 15px (below section title 17px);
     percentage is `small` 15 `colSubtext`.
   - Output/input selected device rows follow the shared selector pattern.
+  - Browser/Electron MPRIS stubs with no title or artist are filtered out of the
+    player list. Display titles are normalized: X/Twitter page titles are
+    reduced to the tweet text, URLs are stripped, whitespace is collapsed, and
+    long titles are clamped to 80 characters with an ellipsis; empty artist
+    lines are hidden.
 - **Bar specifics:**
   - Left: clickable `ClockWidget` (RippleButton highlight, radius
     `min(w,h)/3`, toggled `colSecondaryContainer`) → counters/media/resources

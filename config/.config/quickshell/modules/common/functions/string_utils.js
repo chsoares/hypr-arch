@@ -149,19 +149,39 @@ function wordWrap(str, maxLen) {
     return lines.join("\n");
 }
 
-function cleanMusicTitle(title) {
+function cleanMusicTitle(title, maxLength = 80) {
     if (!title) return "";
-    // Brackets
-    title = title.replace(/^ *\([^)]*\) */g, " "); // Round brackets
-    title = title.replace(/^ *\[[^\]]*\] */g, " "); // Square brackets
-    title = title.replace(/^ *\{[^\}]*\} */g, " "); // Curly brackets
-    // Japenis brackets
-    title = title.replace(/^ *【[^】]*】/, "") // Touhou
-    title = title.replace(/^ *《[^》]*》/, "") // ??
-    title = title.replace(/^ *「[^」]*」/, "") // OP/ED
-    title = title.replace(/^ *『[^』]*』/, "") // OP/ED
+    let cleaned = String(title).replace(/\s+/g, " ").trim();
 
-    return title;
+    // X/Twitter uses the full page title while playing videos:
+    // (1) Name on X: "Tweet text..." / X
+    const xMatch = cleaned.match(/^\(\d+\)\s+.+?\s+on\s+X:\s+"?([\s\S]+?)"?\s+\/\s+X$/);
+    if (xMatch)
+        cleaned = xMatch[1];
+
+    // Remove URLs picked up from browser page titles.
+    cleaned = cleaned.replace(/https?:\/\/\S+/g, " ");
+
+    // Brackets
+    cleaned = cleaned.replace(/^ *\([^)]*\) */g, " "); // Round brackets
+    cleaned = cleaned.replace(/^ *\[[^\]]*\] */g, " "); // Square brackets
+    cleaned = cleaned.replace(/^ *\{[^\}]*\} */g, " "); // Curly brackets
+    // Japenis brackets
+    cleaned = cleaned.replace(/^ *【[^】]*】/, "") // Touhou
+    cleaned = cleaned.replace(/^ *《[^》]*》/, "") // ??
+    cleaned = cleaned.replace(/^ *「[^」]*」/, "") // OP/ED
+    cleaned = cleaned.replace(/^ *『[^』]*』/, "") // OP/ED
+
+    cleaned = cleaned.replace(/\s+/g, " ").trim();
+    if (maxLength > 0 && cleaned.length > maxLength) {
+        let cut = cleaned.slice(0, maxLength - 1);
+        const lastSpace = cut.lastIndexOf(" ");
+        if (lastSpace >= Math.floor(maxLength * 0.6))
+            cut = cut.slice(0, lastSpace);
+        cleaned = cut.replace(/\s+$/, "") + "…";
+    }
+
+    return cleaned;
 }
 
 function friendlyTimeForSeconds(seconds) {

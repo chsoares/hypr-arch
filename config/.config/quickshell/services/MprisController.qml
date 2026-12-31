@@ -20,7 +20,8 @@ Singleton {
 	signal trackChanged(reverse: bool);
 
 	readonly property var meaningfulPlayers: {
-		const realPlayers = (Mpris.players.values ?? []).filter(player => root.isRealPlayer(player));
+		const realPlayers = (Mpris.players.values ?? []).filter(player =>
+			root.isRealPlayer(player) && root.hasMeaningfulMetadata(player));
 		return root.filterDuplicatePlayers(realPlayers);
 	}
 
@@ -29,6 +30,12 @@ Singleton {
 			!player.dbusName?.startsWith('org.mpris.MediaPlayer2.playerctld') &&
 			!(player.dbusName?.endsWith('.mpd') && !player.dbusName?.endsWith('MediaPlayer2.mpd'))
 		);
+	}
+
+	function hasMeaningfulMetadata(player) {
+		const title = String(player.trackTitle ?? "").trim();
+		const artist = String(player.trackArtist ?? "").trim();
+		return title.length > 0 || artist.length > 0;
 	}
 
 	function filterDuplicatePlayers(players) {
