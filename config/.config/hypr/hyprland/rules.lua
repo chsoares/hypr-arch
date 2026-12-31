@@ -1,5 +1,10 @@
 -- ######## Window rules ########
 
+-- Ignore maximize requests from clients. Hyprland 0.57 marks every new toplevel
+-- as maximized to suppress CSD; apps that echo or restore that state otherwise
+-- open genuinely maximized (SUPER+F).
+hl.window_rule({ name = "suppress-maximize-events", match = { class = ".*" }, suppress_event = "maximize" })
+
 -- Disable blur for xwayland context menus
 hl.window_rule({ match = { class = "^()$", title = "^()$" }, no_blur = true })
 
