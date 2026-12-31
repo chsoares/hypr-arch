@@ -1,5 +1,7 @@
 # TODO / Future phases
 
+See [`HANDOFF.md`](HANDOFF.md) for the current v2 sprint state, invariants and testing notes.
+
 ## Theming & matugen
 
 - Explore matugen more deeply and build original palettes/schemes instead of

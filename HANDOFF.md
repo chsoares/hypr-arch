@@ -1,0 +1,169 @@
+# Handoff — v2 sprint
+
+Read this after `AGENTS.md` and `STYLE_GUIDELINES.md`. The repository is clean
+and synced to `origin/main` as of commit `45dcb1f` (Dec 31 2026).
+
+## Current state
+
+- Arch Linux + Hyprland 0.56.2 (Lua config) + QuickShell 0.3.1.
+- Three monitors: `DP-3` center/primary, `DP-2` left, `DP-1` right (layout in
+  `config/.config/hypr/hyprland/monitors.lua`).
+- Always commit and push every finished task to `origin/main` unless the user
+  explicitly says it is a test/exploration and not to commit yet.
+- Existing personal state lives in `~/.local/state/quickshell/user/` (`todo.json`,
+  `reminders.json`, `countdown-timer.json`, `stopwatch.json`, `pomodoro.json`)
+  and `~/.cache/quickshell/notifications/notifications.json`. Back up/restore
+  before mutating while testing. Warning: `NotificationGroup.qml:56`
+  (`Cannot read property 'parent' of null`) is a pre-existing warning when
+  notifications are dismissed.
+
+## What shipped in the v2 sprint
+
+- **Design system / palette**: matugen-driven palette source of truth;
+  analogous triad `primary` / `accent` (+60° hue) / `tertiary` (−45° hue);
+  warning/danger roles; audio, battery, network, weather color token changes;
+  global **no-tooltip** rule; `StyledToolTip.qml` removed.
+- **QuickShell panels (all share `SidebarPanel.qml`)**:
+  - inner borders (`PanelBorder.qml`, 2px, `m3outlineVariant` @ 67% alpha like
+    Hyprland's inactive window border), except bar and internal/time
+    notifications;
+  - panel `dim_around`; media controls also dim;
+  - panel stacking: sidebars/mediaControls `Top`, Overview `Top`, Bar `Overlay`,
+    Cheatsheet `Overlay` (covers bar), Session full overlay;
+  - highlight of bar buttons/clock only on the panel's monitor; detection uses
+    actual layer output from `hyprctl layers -j` into
+    `GlobalStates.panelScreenName`;
+  - close-on-outside-click only when clicked on the panel monitor; clicking
+    another monitor keeps panel open (first click is consumed by Hyprland focus
+    grab, then grab re-arms when pointer returns);
+  - `SUPER+N` / right toggle closes any open right sidebar, opens main only
+    when none is open; `SUPER+SHIFT+N` toggles left sidebar;
+  - passwordless sudo quick toggle closes the right sidebar before launching
+    `pkexec` so the GTK password dialog gets focus.
+- **Left sidebar / productivity**:
+  - Weather/City/Calendar layout; weather icon colors; TOD forecast
+    precipitation semantics (Open-Meteo `daily.precipitation_sum`, wttr hourly
+    sum); trace values show `<0.1 mm` / `<0.01 in`;
+  - Productivity panel tabs To Do / Alarms / Timers; Todo rows have leading
+    bullet/check icon, `colLayer1Hover` hover, left click toggles done, right
+    click opens rename in the full-tab cover (`Todo.renameTask`); done items
+    stay until boot id changes;
+  - Reminders support Time / Timer (duration) / Unlock / Restart triggers,
+    repeat where applicable, snoozes as separate tertiary rows with live
+    countdown/toggle/delete, live countdowns, keyboard-drivable editor,
+    hover background; notifications are internal accent cards with actions and
+    no auto-timeout;
+  - Timers tabs aligned via shared vertical slots (header 24 / number 60 /
+    dots 20 / controls 44); play centered accent, reset gray/disabled when
+    nothing to reset, eye always last; Pomodoro real cycle with Focus / Short
+    break / Long break, persistence in `pomodoro.json`; bar counters only while
+    running; media/resource/bar priorities and monospace counters.
+- **Right sidebar**:
+  - main hero + quick toggles + Notifications card + bottom tabs
+    System / Resources / Updates (icon-only horizontal tabs);
+  - scoped sudo grants hidden from UI; housekeeping colors kept;
+  - Audio panel, Network panel (Ookla speedtest CLI, throttled results),
+    Bluetooth panel, Battery panel; shared card/list patterns; empty optional
+    cards hidden;
+  - `Audio`: media player rows; browser/Electron MPRIS stubs with no
+    title/artist filtered out; display titles normalized (X/Twitter page title
+    reduced to tweet text, URLs stripped, whitespace collapsed, max 80 chars
+    with ellipsis); empty artist hidden.
+- **Notifications**: normal notification popup aligned to right sidebar card
+  geometry; internal notifications rendered as persistent accent cards with
+  source icon, `×` then snooze actions; single-action cards invoked by left
+  click; `--transient` notifications are not persisted and are dismissed on
+  timeout (used by screenshot copy toast).
+- **Bar/media**: media title marquee only scrolls when overflow > 0 and loops
+  through duplicated copy with 32px gap; only one loop behavior; left widget
+  slot priority counters > media > resources.
+- **Hyprland / system integration**:
+  - `GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1` in `env.lua` for
+    GTK4 blur after GTK 4.24 behavior change;
+  - `GTK_IM_MODULE=simple` in `env.lua` for GTK4 dead keys/accents (GNOME Text
+    Editor bug); stale fcitx env vars and `fcitx5` autostart removed. `ibus`
+    package may exist as dependency; no input-method daemon runs. CJK IM setup
+    was explicitly declined as too much work; installed fcitx packages were
+    removed again;
+  - Lua keybind fixes: `get_keybinds.py` parses `--#/#` summary rows and
+    `[hidden]`, canonicalizes `SUPER`/`CTRL`/`ALT`/`SHIFT` and `SUPER_L`;
+    keybind descriptions in `keybinds.lua` are the cheatsheet source; empty
+    sections pruned; `workspace_action.sh` uses Lua `hl.dsp.focus` /
+    `hl.dsp.window.move`; `execs.lua` workspace init and `hypridle.conf` DPMS
+    use Lua dispatchers;
+  - Screenshot: `hypr-snip.sh --copy` captures region to clipboard + transient
+    notification with `Open editor` action -> `satty --from-clipboard`;
+    `SUPER+Print` is `Screen snip`; hidden `SUPER+SHIFT+Print` alias opens the
+    editor directly (`satty --filename -`); redundant alias rows
+    `SUPER+SHIFT Page_↑/↓` and `SUPER Scroll ↑/↓` are hidden in the cheatsheet;
+  - `gnome-text-editor` added to `dependencies.txt` for fresh installs.
+
+## Important invariants / pitfalls
+
+- **Layout delegates**: delegates inside `ColumnLayout` must use
+  `Layout.fillWidth: true`, never `width: listColumn.width`. After model updates
+  a binding width collapsed to 0, making rendered rows unclickable (fixed in
+  TodoTab/RemindersTab, `7494f7d`).
+- **Panel monitor**: `PanelWindow.screen` / `root.screen` is unreliable when
+  screen is unset (compositor picks output). Use `hyprctl layers -j` lookup as
+  in `SidebarPanel.qml`; cursor monitor check uses `Hyprland.monitors.values`
+  geometry.
+- **Overlay stacking**: bar is `WlrLayer.Overlay`, panels and overview are
+  `Top` (overview dims background but bar stays visible), cheatsheet is
+  `Overlay` and covers bar. Session is full overlay. Keep this hierarchy when
+  adding/altering surfaces. Sidebar/media controls dim in `rules.lua`.
+- **Focus grab**: `HyprlandFocusGrab` clears on any click outside whitelisted
+  surfaces globally; `SidebarPanel` handles this with `hyprctl cursorpos -j`
+  and re-arms via a 150ms timer when pointer returns to panel monitor.
+- **Hyprland Lua API**: legacy `hyprctl dispatch <name> <args>` is parsed as
+  Lua and fails. Use `hyprctl dispatch 'hl.dsp...'` or `hl.dispatch(hl.dsp...)`;
+  scripts use `hyprctl dispatch "hl.dsp.focus({ workspace = ... })"`.
+  `hyprctl reload config-only` may keep removed `env.lua` values in the running
+  session's spawn environment until Hyprland restarts/login; live updates also
+  need `dbus-update-activation-environment --systemd VAR=value` and restarting
+  `qs` with the env for shell-launched apps.
+- **QuickShell restart** during testing:
+  `GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1 GTK_IM_MODULE=simple setsid qs >/tmp/quickshell_log.txt 2>&1 < /dev/null &`
+  then grep `ERROR|TypeError|ReferenceError|SyntaxError|Unable|WARN scene: @modules`.
+  Use `qs ipc call sidebarLeft open|close`, `sidebarPanels open|closeAll|toggle <panel>`,
+  `overview open|close`, `cheatsheet toggle|close`, `mediaControls open|close`,
+  `osk open|close`, `osdBrightness trigger|hide`, `osdVolume trigger|hide`.
+- **Screenshots/tests**: panels are on one monitor (find via
+  `hyprctl layers -j`); capture with `grim -o DP-X`. `hyprctl cursorpos -j` is
+  global logical coords. `ydotool click 0xC0` is needed for a left click with
+  `YDOTOOL_SOCKET=/run/user/1000/.ydotool_socket` (0x00 did nothing); avoid
+  intrusive mouse automation and restore personal state. `notify-send` action
+  tests: transient notifications auto-dismiss and don't persist; clean cache
+  entry from `~/.cache/quickshell/notifications/notifications.json` if needed.
+- **Stow**: after adding a file under `config/`, copy into `~/.config/` and
+  `stow --adopt -t "$HOME" config` (existing live files are symlinks back into
+  the repo). `PanelBorder.qml` was added this way and is tracked.
+- **Local-state files** (monitor layout, generated colors, kitty, fuzzel,
+  hyprlock, Kvantum, illogical config) are `skip-worktree`; use
+  `./bin/git-local-config status|hide|show` and never commit local changes.
+- **No ALL CAPS**; use named `Appearance` tokens; no tooltips; dashed borders
+  only where guidelines say; inner borders radius match panel background.
+- Known limitation: opening overview with a sidebar already open briefly
+  overlaps two layer surfaces/animations; a single-surface unification would be
+  a larger refactor (user accepted leaving it).
+
+## Next steps (see also `TODO.md`)
+
+1. **Phase 2 — Tailscale + Agents panel** (not started). Add a right-side panel
+   following `SidebarPanel.qml` / `GlobalStates.activeRightSidebar` and existing
+   card/list patterns; define Tailscale/agent status data first.
+2. **Wi-Fi mock in Network panel** — add mock/combined wired + Wi-Fi scenarios
+   for testing without hardware changes (in `services/Network.qml` /
+   `NetworkPanel.qml`; config-driven).
+3. **Matugen cleanup** — review near-identical palette options in Super+I →
+   Services; move `term*` / `success*` to the `colors.json` source of truth
+   (currently Python generator still owns terminal palette).
+4. **Quick post-relogin validation** — verify `GTK_IM_MODULE=simple` accents in
+   GNOME Text Editor after a real re-login, confirm old fcitx env has not
+   persisted in Hyprland spawn env, and test passwordless sudo enable flow
+   once no active grant exists (dialog should appear focused with sidebar
+   closed; active grant currently is `mode: reboot`, so revoking to test was
+   avoided).
+5. Check `hypridle` if DPMS still fails: config command updated to
+   `hyprctl dispatch 'hl.dsp.dpms("off"|"on")'`, but a running `hypridle` needs a
+   restart to pick it up.

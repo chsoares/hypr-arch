@@ -50,3 +50,7 @@ Theme outputs, monitor layout, and per-user settings are tracked files, but loca
 ## Checks
 
 There is no build or test suite. Useful sanity checks: `bash -n install.sh bin/git-local-config`, `fish -n <file.fish>`, `python3 -m py_compile <file.py>`, and `git diff --check`.
+
+## Handoff / current work
+
+- See [`HANDOFF.md`](HANDOFF.md) for the v2 sprint status, architecture invariants, testing gotchas, and next steps.
