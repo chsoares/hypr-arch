@@ -404,9 +404,10 @@ reused as a standard, add a named token (for example
     `bar.weather.city` overrides it, geocoded via Open-Meteo.
   - Open-Meteo is primary (current + 4-day forecast); wttr.in is fallback.
   - Today's forecast icon uses the current condition code.
-  - Precipitation metric is current accumulation; positive trace amounts below
-    0.1 mm (USCS 0.01 in) display as `<0.1 mm` / `<0.01 in` so drizzle/rain
-    icons never pair with a rounded `0.0 mm`.
+  - Precipitation metric is the day's forecast total (`daily
+    precipitation_sum` for Open-Meteo, sum of hourly `precipMM` for wttr),
+    matching the forecast icon rather than instantaneous accumulation. Positive
+    trace amounts below 0.1 mm (USCS 0.01 in) display as `<0.1 mm` / `<0.01 in`.
   - City box is the shared selector pattern above; trailing `×` resets to
     automatic IP location (`city = ""`, `enableGPS = true`).
   - The city box is the only place the "defined location" pin uses `fill: 1`;

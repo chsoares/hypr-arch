@@ -224,10 +224,16 @@ Singleton {
                 max: root.formatTemperature(daily.temperature_2m_max?.[i], false),
                 min: root.formatTemperature(daily.temperature_2m_min?.[i], false),
                 maxValue: root.toNumber(daily.temperature_2m_max?.[i]),
-                minValue: root.toNumber(daily.temperature_2m_min?.[i])
+                minValue: root.toNumber(daily.temperature_2m_min?.[i]),
+                precipitation: root.formatPrecipitation(daily.precipitation_sum?.[i])
             });
         }
         return days;
+    }
+
+    function wttrDailyPrecipitation(day): real {
+        const hourly = day?.hourly ?? [];
+        return hourly.reduce((sum, entry) => sum + (root.toNumber(entry?.precipMM) ?? 0), 0);
     }
 
     function buildWttrForecast(report) {
@@ -244,7 +250,8 @@ Singleton {
                 max: root.formatTemperature(day.maxtempC, false),
                 min: root.formatTemperature(day.mintempC, false),
                 maxValue: root.toNumber(day.maxtempC),
-                minValue: root.toNumber(day.mintempC)
+                minValue: root.toNumber(day.mintempC),
+                precipitation: root.formatPrecipitation(root.wttrDailyPrecipitation(day))
             });
         }
         return days;
@@ -269,7 +276,7 @@ Singleton {
             condition: condition,
             humidity: root.formatHumidity(current.relative_humidity_2m),
             windSpeed: root.formatWind(current.wind_speed_10m),
-            precipitation: root.formatPrecipitation(current.precipitation),
+            precipitation: root.formatPrecipitation(daily?.precipitation_sum?.[0]),
             sunrise: root.formatTimeString(daily?.sunrise?.[0]),
             sunset: root.formatTimeString(daily?.sunset?.[0]),
             city: geo?.name || root.configuredCity || root.data.city,
@@ -302,7 +309,7 @@ Singleton {
             condition: condition,
             humidity: root.formatHumidity(current.humidity),
             windSpeed: root.formatWind(current.windspeedKmph),
-            precipitation: root.formatPrecipitation(current.precipMM),
+            precipitation: root.formatPrecipitation(root.wttrDailyPrecipitation(report.weather?.[0])),
             sunrise: root.formatTimeString(astronomy?.sunrise),
             sunset: root.formatTimeString(astronomy?.sunset),
             city: area?.areaName?.[0]?.value || root.configuredCity || root.data.city,
@@ -376,7 +383,7 @@ Singleton {
             "curl", "-fsS", "--max-time", "10",
             `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}`
                 + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day"
-                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+                + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum"
                 + "&forecast_days=4&timezone=auto"
         ];
         openMeteoProc.running = false;
