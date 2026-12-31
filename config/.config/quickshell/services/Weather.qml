@@ -171,8 +171,14 @@ Singleton {
         const value = root.toNumber(mm);
         if (value === null)
             return "--";
-        if (root.useUSCS)
-            return `${(value / 25.4).toFixed(2)} in`;
+        if (root.useUSCS) {
+            const inches = value / 25.4;
+            if (inches > 0 && inches < 0.01)
+                return "<0.01 in";
+            return `${inches.toFixed(2)} in`;
+        }
+        if (value > 0 && value < 0.1)
+            return "<0.1 mm";
         return `${value.toFixed(1)} mm`;
     }
 
