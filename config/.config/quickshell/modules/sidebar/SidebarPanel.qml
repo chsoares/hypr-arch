@@ -84,11 +84,17 @@ PanelWindow {
         event.accepted = true;
     }
 
-    function pointInScreen(x, y, screen) {
-        if (!screen)
+    function panelMonitor() {
+        const monitors = Hyprland.monitors?.values ?? [];
+        return monitors.find(monitor => monitor.name === GlobalStates.panelScreenName) ?? null;
+    }
+
+    function pointInPanelScreen(x, y) {
+        const monitor = root.panelMonitor();
+        if (!monitor)
             return false;
-        return x >= screen.x && x < screen.x + screen.width
-            && y >= screen.y && y < screen.y + screen.height;
+        return x >= monitor.x && x < monitor.x + monitor.width
+            && y >= monitor.y && y < monitor.y + monitor.height;
     }
 
     function armGrab() {
@@ -114,8 +120,10 @@ PanelWindow {
                     return;
                 contentArea.forceActiveFocus();
                 root.armGrab();
+                layerScreenTimer.restart();
             });
         } else {
+            layerScreenTimer.stop();
             rearmTimer.stop();
             grab.active = false;
         }
@@ -145,6 +153,55 @@ PanelWindow {
         }
     }
 
+    // The compositor picks the output for the layer surface, so ask Hyprland
+    // which monitor actually owns it instead of trusting QWindow.screen().
+    Process {
+        id: layerScreenCheck
+        command: ["hyprctl", "layers", "-j"]
+        stdout: StdioCollector {
+            id: layerScreenStdout
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || !root.open)
+                return;
+            let layers;
+            try {
+                layers = JSON.parse(String(layerScreenStdout.text ?? "{}"));
+            } catch (e) {
+                return;
+            }
+            const namespace = root.isLeft ? "quickshell:sidebarLeft" : "quickshell:sidebarRight";
+            let found = "";
+            for (const monitorName in layers) {
+                if (found.length > 0)
+                    break;
+                const levels = layers[monitorName]?.levels ?? {};
+                for (const level in levels) {
+                    const items = levels[level] ?? [];
+                    if (items.some(item => item?.namespace === namespace)) {
+                        found = monitorName;
+                        break;
+                    }
+                }
+            }
+            if (found.length > 0) {
+                GlobalStates.panelScreenName = found;
+                layerScreenTimer.stop();
+            }
+        }
+    }
+
+    Timer {
+        id: layerScreenTimer
+        interval: 50
+        repeat: true
+        running: false
+        onTriggered: {
+            if (root.open && !layerScreenCheck.running)
+                layerScreenCheck.running = true;
+        }
+    }
+
     // Only close when the click lands on the monitor the panel belongs to.
     // Clicking another monitor leaves the panel open; the grab re-arms once
     // the pointer returns to the panel's monitor so the next outside click
@@ -167,7 +224,7 @@ PanelWindow {
             }
             const closeIfSameScreen = cursorCheck.closeOnSameScreen;
             cursorCheck.closeOnSameScreen = false;
-            const onPanelScreen = root.pointInScreen(pos.x, pos.y, root.screen);
+            const onPanelScreen = root.pointInPanelScreen(pos.x, pos.y);
             if (closeIfSameScreen) {
                 if (onPanelScreen) {
                     root.close();

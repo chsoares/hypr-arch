@@ -173,7 +173,7 @@ Scope {
         target: "sidebarRight"
 
         function toggle(): void {
-            if (GlobalStates.activeRightSidebar === "main") {
+            if (GlobalStates.activeRightSidebar !== "") {
                 GlobalStates.closeRightSidebar();
             } else {
                 GlobalStates.openRightSidebar("main");
@@ -196,7 +196,7 @@ Scope {
         description: qsTr("Toggles right sidebar on press")
 
         onPressed: {
-            if (GlobalStates.activeRightSidebar === "main") {
+            if (GlobalStates.activeRightSidebar !== "") {
                 GlobalStates.closeRightSidebar();
             } else {
                 GlobalStates.openRightSidebar("main");

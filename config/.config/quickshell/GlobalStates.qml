@@ -23,6 +23,7 @@ Singleton {
         return order;
     }
     property string activeLeftSidebar: "" // "" | "clock"
+    property string panelScreenName: "" // monitor where sidebar panels open
     property int leftSidebarTab: 0 // 0: To Do, 1: Alarms, 2: Timers
     property int leftSidebarTimerMode: 0 // 0: Stopwatch, 1: Timer, 2: Pomodoro
     property bool leftSidebarInputOpen: false

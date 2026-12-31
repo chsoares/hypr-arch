@@ -194,6 +194,9 @@ reused as a standard, add a named token (for example
   on the monitor the panel belongs to. Clicking another monitor leaves the
   panel open; the focus grab re-arms once the pointer returns to the panel's
   monitor.
+- **Bar highlight**: bar panel/clock highlights appear only on the monitor
+  where the open sidebar is rendered. `SUPER+N` (and the right-sidebar toggle)
+  closes any open right sidebar; it opens the main panel only when none is open.
 - **Hero header** (all panels):
   - 48×48 tile, `radius: 16`, `colSecondaryContainer`.
   - 32px icon, `colOnSecondaryContainer` (distro logo uses `CustomIcon` 32px

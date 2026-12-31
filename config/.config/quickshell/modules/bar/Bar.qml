@@ -46,6 +46,7 @@ Scope {
             id: barRoot
             required property ShellScreen modelData
             screen: modelData
+            readonly property bool onPanelScreen: modelData.name === GlobalStates.panelScreenName
 
             Component.onCompleted: GlobalStates.registerBarWindow(barRoot)
             Component.onDestruction: GlobalStates.unregisterBarWindow(barRoot)
@@ -216,7 +217,7 @@ Scope {
                                 topPadding: 0
                                 bottomPadding: 0
                                 buttonRadius: Math.min(implicitWidth, implicitHeight) / 3
-                                toggled: GlobalStates.activeLeftSidebar === "clock"
+                                toggled: GlobalStates.activeLeftSidebar === "clock" && barRoot.onPanelScreen
                                 colBackground: ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
                                 colBackgroundHover: Appearance.colors.colLayer1Hover
                                 colRipple: Appearance.colors.colLayer1Active
@@ -479,7 +480,7 @@ Scope {
                             BarPanelButton { // Main sidebar
                                 Layout.rightMargin: Appearance.rounding.screenRounding + 2
                                 iconSource: SystemInfo.distroIcon
-                                toggled: GlobalStates.activeRightSidebar === "main"
+                                toggled: GlobalStates.activeRightSidebar === "main" && barRoot.onPanelScreen
                                 onClicked: {
                                     GlobalStates.toggleRightSidebar("main");
                                     if (GlobalStates.activeRightSidebar === "main")
@@ -490,7 +491,7 @@ Scope {
                             BarPanelButton { // Audio
                                 iconName: "volume_mute"
                                 iconSize: 25
-                                toggled: GlobalStates.activeRightSidebar === "audio"
+                                toggled: GlobalStates.activeRightSidebar === "audio" && barRoot.onPanelScreen
                                 onClicked: GlobalStates.toggleRightSidebar("audio")
                                 altAction: () => Audio.toggleAllMuted()
                             }
@@ -509,20 +510,20 @@ Scope {
                                     if (p >= 0.2) return "battery_2_bar";
                                     return "battery_1_bar";
                                 }
-                                toggled: GlobalStates.activeRightSidebar === "battery"
+                                toggled: GlobalStates.activeRightSidebar === "battery" && barRoot.onPanelScreen
                                 onClicked: GlobalStates.toggleRightSidebar("battery")
                             }
 
                             BarPanelButton { // Network
                                 iconName: Network.materialSymbol
-                                toggled: GlobalStates.activeRightSidebar === "network"
+                                toggled: GlobalStates.activeRightSidebar === "network" && barRoot.onPanelScreen
                                 onClicked: GlobalStates.toggleRightSidebar("network")
                             }
 
                             BarPanelButton { // Bluetooth
                                 visible: BluetoothStatus.bluetoothEnabled
                                 iconName: BluetoothStatus.bluetoothConnected ? "bluetooth_connected" : "bluetooth"
-                                toggled: GlobalStates.activeRightSidebar === "bluetooth"
+                                toggled: GlobalStates.activeRightSidebar === "bluetooth" && barRoot.onPanelScreen
                                 onClicked: GlobalStates.toggleRightSidebar("bluetooth")
                             }
 
