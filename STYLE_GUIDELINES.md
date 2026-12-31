@@ -190,6 +190,10 @@ reused as a standard, add a named token (for example
   dims; the launcher (`quickshell:overview`) uses `WlrLayer.Top` so the bar
   remains visible above its dim; the cheatsheet uses `WlrLayer.Overlay` and
   covers the bar.
+- **Outside clicks**: sidebars close on outside click only when the click is
+  on the monitor the panel belongs to. Clicking another monitor leaves the
+  panel open; the focus grab re-arms once the pointer returns to the panel's
+  monitor.
 - **Hero header** (all panels):
   - 48×48 tile, `radius: 16`, `colSecondaryContainer`.
   - 32px icon, `colOnSecondaryContainer` (distro logo uses `CustomIcon` 32px

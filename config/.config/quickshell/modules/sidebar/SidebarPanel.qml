@@ -4,6 +4,7 @@ import "root:/modules/common/widgets"
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 
 /**
@@ -83,9 +84,41 @@ PanelWindow {
         event.accepted = true;
     }
 
+    function pointInScreen(x, y, screen) {
+        if (!screen)
+            return false;
+        return x >= screen.x && x < screen.x + screen.width
+            && y >= screen.y && y < screen.y + screen.height;
+    }
+
+    function armGrab() {
+        if (!root.open || !root.visible)
+            return;
+        grab.active = false;
+        grab.active = true;
+    }
+
+    function handleGrabCleared() {
+        if (!root.open)
+            return;
+        rearmTimer.stop();
+        cursorCheck.closeOnSameScreen = true;
+        if (!cursorCheck.running)
+            cursorCheck.running = true;
+    }
+
     onOpenChanged: {
-        if (open)
-            Qt.callLater(() => contentArea.forceActiveFocus());
+        if (open) {
+            Qt.callLater(() => {
+                if (!root.open)
+                    return;
+                contentArea.forceActiveFocus();
+                root.armGrab();
+            });
+        } else {
+            rearmTimer.stop();
+            grab.active = false;
+        }
     }
 
     visible: open
@@ -105,10 +138,61 @@ PanelWindow {
     HyprlandFocusGrab {
         id: grab
         windows: [ root ].concat(GlobalStates.barWindows)
-        active: root.open
+        active: false
         onCleared: () => {
             if (root.open)
-                root.close();
+                root.handleGrabCleared();
+        }
+    }
+
+    // Only close when the click lands on the monitor the panel belongs to.
+    // Clicking another monitor leaves the panel open; the grab re-arms once
+    // the pointer returns to the panel's monitor so the next outside click
+    // there closes it.
+    Process {
+        id: cursorCheck
+        property bool closeOnSameScreen: false
+        command: ["hyprctl", "cursorpos", "-j"]
+        stdout: StdioCollector {
+            id: cursorCheckStdout
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                return;
+            let pos;
+            try {
+                pos = JSON.parse(String(cursorCheckStdout.text ?? ""));
+            } catch (e) {
+                return;
+            }
+            const closeIfSameScreen = cursorCheck.closeOnSameScreen;
+            cursorCheck.closeOnSameScreen = false;
+            const onPanelScreen = root.pointInScreen(pos.x, pos.y, root.screen);
+            if (closeIfSameScreen) {
+                if (onPanelScreen) {
+                    root.close();
+                } else if (root.open) {
+                    rearmTimer.restart();
+                }
+            } else if (onPanelScreen && root.open && !grab.active) {
+                rearmTimer.stop();
+                root.armGrab();
+            }
+        }
+    }
+
+    Timer {
+        id: rearmTimer
+        interval: 150
+        repeat: true
+        running: false
+        onTriggered: {
+            if (!root.open) {
+                stop();
+                return;
+            }
+            if (!grab.active && !cursorCheck.running)
+                cursorCheck.running = true;
         }
     }
 
