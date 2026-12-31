@@ -10,6 +10,10 @@ hl.env("SDL_IM_MODULE", "fcitx")
 hl.env("GLFW_IM_MODULE", "ibus")
 hl.env("INPUT_METHOD", "fcitx")
 
+-- GTK4 on Wayland drops dead-key composition in some apps (e.g. GNOME Text
+-- Editor). Use the simple IM context so accented characters compose reliably.
+hl.env("GTK_IM_MODULE", "simple")
+
 -- Themes
 hl.env("QT_QPA_PLATFORM", "wayland")
 hl.env("QT_QPA_PLATFORMTHEME", "gtk3")

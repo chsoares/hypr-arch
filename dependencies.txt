@@ -167,6 +167,7 @@ nautilus
 nautilus-open-any-terminal
 visual-studio-code-bin
 loupe
+gnome-text-editor
 opencode
 opencode-desktop
 
