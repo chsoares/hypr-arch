@@ -78,10 +78,10 @@ Scope {
             }
 
             WlrLayershell.namespace: "quickshell:bar"
-            // Top (not Overlay) so a fullscreen window covers the bar. Hide it
-            // explicitly too, since Hyprland allows newly mapped Top layers
-            // over an already-fullscreen window after a shell restart.
-            WlrLayershell.layer: WlrLayer.Top
+            // Overlay keeps the bar above sidebar/overview dim; fullscreen is
+            // handled by hiding the bar per monitor/workspace below (Overlay
+            // itself would otherwise stay above a fullscreen window).
+            WlrLayershell.layer: WlrLayer.Overlay
             readonly property var monitorData: (HyprlandData.monitors ?? []).find(
                 monitor => monitor.name === modelData.name) ?? null
             readonly property bool fullscreenOnScreen: {
