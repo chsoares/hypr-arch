@@ -14,12 +14,15 @@ Scope {
     id: root
 
     readonly property bool open: GlobalStates.activeLeftSidebar === "clock"
-    readonly property real panelVerticalMargin: Appearance.sizes.hyprlandGapsOut * 2 + 30
-    readonly property real effectiveHeight: leftFlickable.height > 0
-        ? leftFlickable.height + root.panelVerticalMargin
+    readonly property var panelMonitor: {
+        const monitors = Hyprland.monitors?.values ?? [];
+        return monitors.find(monitor => monitor.name === GlobalStates.panelScreenName) ?? null;
+    }
+    readonly property real monitorLogicalHeight: panelMonitor
+        ? Number(panelMonitor.height) / Math.max(1, Number(panelMonitor.scale))
         : 0
-    readonly property bool showProductivity: root.effectiveHeight <= 0
-        || root.effectiveHeight >= 1079.5
+    readonly property bool showProductivity: root.monitorLogicalHeight <= 0
+        || root.monitorLogicalHeight >= 1079.5
 
     // Fit solver, in priority order:
     // 1) below 1080 effective height, hide the productivity panel;
@@ -101,7 +104,9 @@ Scope {
             ColumnLayout {
                 id: contentColumn
                 width: leftFlickable.width
-                height: Math.max(leftFlickable.height, implicitHeight)
+                height: root.showProductivity
+                    ? Math.max(leftFlickable.height, implicitHeight)
+                    : implicitHeight
                 spacing: 12
 
                 // Hero

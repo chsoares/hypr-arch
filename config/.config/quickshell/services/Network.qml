@@ -46,7 +46,10 @@ Singleton {
     property bool networkingPending: false
     property bool restoreWifiAfterNetworking: false
     property bool connectingWired: false
+    property string connectingWiredDevice: ""
     property string wiredDevice: ""
+    property var wiredDevices: []
+    readonly property var connectedWiredDevices: root.wiredDevices.filter(item => !!item?.connected)
     property string wifiDevice: ""
     property string ethernetConnectionName: ""
     property string wifiConnectionName: ""
@@ -86,8 +89,8 @@ Singleton {
         if (!root.wifiAvailable || !root.wifiEnabled)
             return "signal_wifi_off";
         if (root.wifiStatus === "connecting")
-            return "signal_wifi_statusbar_not_connected";
-        return "wifi_find";
+            return "wifi_find";
+        return "signal_wifi_statusbar_not_connected";
     }
 
     function unescapeTerse(value: string): string {
@@ -221,15 +224,20 @@ Singleton {
         connectProc.running = true;
     }
 
-    function connectWired() {
-        if (root.wiredDevice.length === 0 || root.connectingWired
-                || root.disconnectingDevice === root.wiredDevice)
+    function connectWiredDevice(device: string) {
+        if (device.length === 0 || root.connectingWired
+                || root.disconnectingDevice === device)
             return;
         root.lastError = "";
         root.connectingWired = true;
-        connectWiredProc.command = ["nmcli", "device", "connect", root.wiredDevice];
+        root.connectingWiredDevice = device;
+        connectWiredProc.command = ["nmcli", "device", "connect", device];
         connectWiredProc.running = false;
         connectWiredProc.running = true;
+    }
+
+    function connectWired() {
+        root.connectWiredDevice(root.wiredDevice);
     }
 
     function disconnectDevice(device: string) {
@@ -279,6 +287,7 @@ Singleton {
         let wifiDevName = "";
         let ethConnName = "";
         let ethDev = "";
+        const wiredList = [];
 
         const lines = text.trim().length > 0 ? text.trim().split("\n") : [];
         for (const line of lines) {
@@ -311,17 +320,29 @@ Singleton {
                 if (state === "unmanaged" || state === "unavailable")
                     continue;
                 hasEthernetDevice = true;
-                ethDev = device;
-                if (state.startsWith("connected")) {
+                const connected = state.startsWith("connected");
+                if (connected) {
                     hasEthernet = true;
-                    ethConnName = connection;
+                    if (ethConnName.length === 0)
+                        ethConnName = connection;
+                    if (ethDev.length === 0)
+                        ethDev = device;
                 }
+                wiredList.push({
+                    device: device,
+                    connection: connection === "--" ? "" : connection,
+                    connected: connected
+                });
             }
         }
+
+        if (!hasEthernet && wiredList.length > 0)
+            ethDev = wiredList[0].device;
 
         root.wifiAvailable = hasWifiDevice;
         root.ethernetAvailable = hasEthernetDevice;
         root.wiredDevice = hasEthernetDevice ? ethDev : "";
+        root.wiredDevices = wiredList;
         root.wifiDevice = hasWifiDevice ? wifiDevName : "";
         root.ethernetConnectionName = hasEthernet ? ethConnName : "";
         root.wifiConnectionName = hasWifi ? wifiConnName : "";
@@ -730,6 +751,7 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             root.connectingWired = false;
+            root.connectingWiredDevice = "";
             if (exitCode !== 0 && root.lastError.length === 0)
                 root.lastError = qsTr("Could not connect the wired interface.");
             root.update();

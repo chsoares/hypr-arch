@@ -83,12 +83,17 @@ visual rules, and the former `TODO.md` roadmap lives below.
   - Network panel redesign: Wi-Fi rows use labeled `Forget` (saved/active) and
     `Disconnect` (active) pills with no hover-revealed actions, no layout
     jumps, and no strength percentage text; inline password prompt reports
-    errors and stays open on failure; the `Wired` card is a single-row
-    `PanelCard` with Connect/Disconnect and stays visible alongside Wi-Fi so
-    wired and Wi-Fi can be chosen when both are connected; hero subtitle shows
+    errors and stays open on failure; the `Wired` card has a title header +
+    content rows like Wi-Fi (connection name + interface only in `colSubtext`,
+    no IP; non-collapsible for one wired device; collapsible with
+    connected-row preview/title-only fallback when multiple wired devices
+    exist) and stays visible alongside Wi-Fi so wired and Wi-Fi can be chosen
+    when both are connected; hero subtitle shows
     `Connected · Wired and Wi-Fi`; primary quick stats show public IP (`public`
-    icon, curl lookup cached 5 min) then local IP (`lan` icon) before
-    ping/rates; `ListValueRow` values gained `minimumWidth: 0` so long values
+    icon, curl lookup cached 5 min) then local IP (`lan` icon), then download/
+    upload/ping in one row (that order); manually expanding Wi-Fi auto-collapses
+    `Connection details` if needed to avoid a cramped scrolling list;
+    `ListValueRow` values gained `minimumWidth: 0` so long values
     ellide inside the right rail instead of pushing the copy action out; the
     card is titled `Wi-Fi` with no
     Available networks label or Scan button (auto-scan on open + every 20 s);

@@ -222,14 +222,20 @@ reused as a standard, add a named token (for example
     `small` `colSubtext`, values `normal` `colOnLayer2`), with the progress
     bar overlaid on that line and errors in the same slot.
   - Network panel: the primary connection card summarizes the active route
-    and `Connection details` follows it. The `Wired` single-row `PanelCard`
-    (no collapse; visible when an Ethernet device exists and networking is
-    on) shows a `lan` icon, connection name + `device · IP` or `Not connected`,
-    and a `PanelPillButton` `Connect`/`Disconnect`; it stays available while
-    on Wi-Fi so wired and Wi-Fi are switched by disconnecting the other. Hero
+    and `Connection details` follows it. The `Wired` card is a
+    `CollapsibleSectionCard` titled `Wired` with a `lan` icon and content rows
+    (connection name + interface name in `colSubtext`, no IP, plus a
+    `PanelPillButton` `Connect`/`Disconnect`); it stays available while on
+    Wi-Fi so wired and Wi-Fi are switched by disconnecting the other. With a
+    single wired device it is not collapsible (header + one row). With multiple
+    wired devices it behaves like Wi-Fi: expanded lists all rows; when
+    connected it defaults to collapsed header + connected row(s); manual
+    chevron toggles override, and under height pressure it may collapse to the
+    header only. Hero
     subtitle uses `Connected · Wired and Wi-Fi` when both are up. Quick stats
     in the primary card start with **public IP** (`public` globe icon), then
-    **local IP** (`lan` icon), then ping/upload/download; public IP is fetched
+    **local IP** (`lan` icon), then one row with **download, upload, ping** in
+    that order; public IP is fetched
     lazily via curl when the panel opens / connection changes and cached for
     five minutes. The `Wi-Fi`
     card header switch controls the radio; there is no "Available networks"
@@ -252,9 +258,10 @@ reused as a standard, add a named token (for example
     auto-expands only when not connected or when manually expanded, shrinking
     the Wi-Fi list height first and collapsing the lower-priority card to
     fit); manual chevron toggles override auto state and expanding a card
-    auto-collapses others to compensate. When the general networking switch
-    is off, both the Wired and Wi-Fi cards are hidden and the Wi-Fi radio is
-    turned off too.
+    auto-collapses others to compensate (manually expanding Wi-Fi collapses
+    `Connection details` when needed so the network list does not open as a
+    cramped scrolling sliver). When the general networking switch is off, both
+    the Wired and Wi-Fi cards are hidden and the Wi-Fi radio is turned off too.
   - Never fork a local copy of a shared card component; fix the shared one.
 - **Left sidebar (`SidebarLeft`)**:
   - `colLayer0` window, hero margin 12, full-width `SidebarCard`s with

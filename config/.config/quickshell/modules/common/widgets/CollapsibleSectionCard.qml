@@ -17,12 +17,14 @@ Rectangle {
     property real contentSpacing: 4
     property alias headerActions: headerActionsRow.data
     property alias collapsedPreview: collapsedPreviewColumn.data
+    property bool previewHidden: false
 
     readonly property real headerHeight: headerRow.implicitHeight
     readonly property real contentHeight: contentColumn.implicitHeight
     readonly property real previewHeight: collapsedPreviewColumn.children.length > 0
         ? collapsedPreviewColumn.implicitHeight
         : 0
+    readonly property real visiblePreviewHeight: previewHidden ? 0 : previewHeight
     readonly property bool isCollapsed: card.collapsible && card.collapsed
     signal toggleRequested()
 
@@ -33,7 +35,7 @@ Rectangle {
     radius: Appearance.rounding.normal
     clip: true
     implicitHeight: 24 + headerHeight + (isCollapsed
-        ? (previewHeight > 0 ? 8 + previewHeight : 0)
+        ? (visiblePreviewHeight > 0 ? 8 + visiblePreviewHeight : 0)
         : (contentHeight > 0 ? 8 + contentHeight : 0))
 
     Behavior on implicitHeight {
@@ -100,7 +102,7 @@ Rectangle {
 
     Item {
         id: previewArea
-        visible: card.isCollapsed && card.previewHeight > 0
+        visible: card.isCollapsed && card.visiblePreviewHeight > 0
         anchors {
             top: headerRow.bottom
             topMargin: 8

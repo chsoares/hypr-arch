@@ -23,8 +23,11 @@ Scope {
     readonly property string speedtestError: NetworkSpeed.error
     property bool detailsCollapsed: false
     property bool wifiCollapsed: false
+    property bool wiredCollapsed: false
+    property bool wiredTitleOnly: false
     property string detailsOverride: "" // "" | "expanded" | "collapsed"
     property string wifiOverride: ""
+    property string wiredOverride: ""
     property real wifiListMaxHeight: 0
     property bool layoutComputing: false
     readonly property bool speedtestRunning: NetworkSpeed.running
@@ -99,6 +102,7 @@ Scope {
     function resetNetworkLayoutOverrides() {
         root.detailsOverride = "";
         root.wifiOverride = "";
+        root.wiredOverride = "";
     }
 
     function toggleDetailsCollapsed() {
@@ -115,23 +119,38 @@ Scope {
         root.recomputeNetworkLayout();
     }
 
+    function toggleWiredCollapsed() {
+        if (root.wiredCollapsed) {
+            root.wiredOverride = "expanded";
+            root.wiredCollapsed = false;
+            root.wiredTitleOnly = false;
+        } else {
+            root.wiredOverride = "collapsed";
+            root.wiredCollapsed = true;
+        }
+        root.recomputeNetworkLayout();
+    }
+
     function recomputeNetworkLayout() {
         if (root.layoutComputing || !flickable || flickable.height <= 0)
             return;
-        if (!detailsCard || !wifiCard || !wifiList || !wifiOffText || !wifiEmptyText)
+        if (!detailsCard || !wifiCard || !wiredCard || !wifiList || !wifiOffText || !wifiEmptyText)
             return;
         root.layoutComputing = true;
         try {
             const spacing = contentColumn.spacing;
-            const avail = flickable.height - 8;
+            const avail = flickable.height;
             const detailsVisible = detailsCard.visible;
             const wifiVisible = wifiCard.visible;
+            const wiredCollapsible = wiredCard.visible && wiredCard.collapsible;
             let othersH = 0;
             let othersN = 0;
             const children = contentColumn.children;
             for (let i = 0; i < children.length; ++i) {
                 const child = children[i];
                 if (!child || child === detailsCard || child === wifiCard)
+                    continue;
+                if (child === wiredCard && wiredCollapsible)
                     continue;
                 if (!child.visible)
                     continue;
@@ -143,6 +162,10 @@ Scope {
             const detailsCollapsedH = 24 + detailsCard.headerHeight;
             const wifiCollapsedH = 24 + wifiCard.headerHeight
                 + ((Network.wifi && wifiCard.previewHeight > 0) ? 8 + wifiCard.previewHeight : 0);
+            const wiredExpandedH = 24 + wiredCard.headerHeight + 8 + wiredCard.contentHeight;
+            const wiredCollapsedH = 24 + wiredCard.headerHeight
+                + (wiredCard.previewHeight > 0 ? 8 + wiredCard.previewHeight : 0);
+            const wiredTitleOnlyH = 24 + wiredCard.headerHeight;
             const wifiListShown = Network.wifiEnabled && Network.wifiNetworks.length > 0;
             const wifiTextH = !Network.wifiEnabled
                 ? wifiOffText.implicitHeight
@@ -154,7 +177,7 @@ Scope {
             const rowH = wifiList.count > 0 ? naturalListH / wifiList.count : 46;
             const minListH = Math.min(naturalListH, Math.max(1, rowH));
 
-            const heightFor = (detailsExpanded, wifiExpanded, listH) => {
+            const heightFor = (detailsExpanded, wifiExpanded, listH, wiredState) => {
                 let h = baseOthers;
                 let n = othersN;
                 const add = (itemH) => {
@@ -163,6 +186,10 @@ Scope {
                 };
                 if (detailsVisible)
                     add(detailsExpanded ? detailsExpandedH : detailsCollapsedH);
+                if (wiredCollapsible)
+                    add(wiredState === "expanded" ? wiredExpandedH
+                        : wiredState === "collapsed" ? wiredCollapsedH
+                        : wiredTitleOnlyH);
                 if (wifiVisible) {
                     if (!wifiExpanded)
                         add(wifiCollapsedH);
@@ -188,23 +215,40 @@ Scope {
                         : Network.connected
                             ? [false, true]
                             : [true, false];
+            const wiredOptions = !wiredCollapsible
+                ? ["fixed"]
+                : root.wiredOverride === "expanded"
+                    ? ["expanded"]
+                    : root.wiredOverride === "collapsed"
+                        ? ["collapsed", "titleOnly"]
+                        : Network.ethernet
+                            ? ["collapsed", "titleOnly"]
+                            : ["expanded", "collapsed"];
 
             let chosen = null;
             for (let di = 0; di < dOptions.length && !chosen; ++di) {
                 for (let wi = 0; wi < wOptions.length && !chosen; ++wi) {
-                    const dExp = dOptions[di];
-                    const wExp = wOptions[wi];
-                    if (!wExp) {
-                        if (heightFor(dExp, false, 0) <= avail)
-                            chosen = { detailsExpanded: dExp, wifiExpanded: false, listH: 0 };
-                    } else if (wifiListShown) {
-                        const availableList = avail - heightFor(dExp, true, 0);
-                        const listH = Math.min(naturalListH, Math.max(0, availableList));
-                        if (listH >= minListH - 0.5
-                                && heightFor(dExp, true, listH) <= avail + 0.5)
-                            chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: listH };
-                    } else if (heightFor(dExp, true, 0) <= avail) {
-                        chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: 0 };
+                    for (let wri = 0; wri < wiredOptions.length && !chosen; ++wri) {
+                        const dExp = dOptions[di];
+                        const wExp = wOptions[wi];
+                        const wiredState = wiredOptions[wri];
+                        if (!wExp) {
+                            if (heightFor(dExp, false, 0, wiredState) <= avail)
+                                chosen = { detailsExpanded: dExp, wifiExpanded: false, listH: 0, wiredState: wiredState };
+                        } else if (wifiListShown) {
+                            const availableList = avail - heightFor(dExp, true, 0, wiredState);
+                            const listH = Math.min(naturalListH, Math.max(0, availableList));
+                            const manualWifiExpandNeedsRoom = root.wifiOverride === "expanded"
+                                && root.detailsOverride === ""
+                                && dExp
+                                && listH < naturalListH - 0.5;
+                            if (!manualWifiExpandNeedsRoom
+                                    && listH >= minListH - 0.5
+                                    && heightFor(dExp, true, listH, wiredState) <= avail + 0.5)
+                                chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: listH, wiredState: wiredState };
+                        } else if (heightFor(dExp, true, 0, wiredState) <= avail) {
+                            chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: 0, wiredState: wiredState };
+                        }
                     }
                 }
             }
@@ -212,20 +256,30 @@ Scope {
             if (!chosen) {
                 const dExp = detailsVisible && root.detailsOverride !== "collapsed";
                 const wExp = wifiVisible && root.wifiOverride === "expanded";
+                const wiredState = wiredCollapsible
+                    ? (root.wiredOverride === "expanded" ? "expanded"
+                        : root.wiredOverride === "collapsed" || Network.ethernet ? "collapsed" : "expanded")
+                    : "fixed";
                 let listH = 0;
                 if (wExp && wifiListShown) {
-                    const availableList = avail - heightFor(dExp, true, 0);
+                    const availableList = avail - heightFor(dExp, true, 0, wiredState);
                     listH = Math.min(naturalListH, Math.max(minListH, availableList));
                 }
-                chosen = { detailsExpanded: dExp, wifiExpanded: wExp, listH: listH };
+                chosen = { detailsExpanded: dExp, wifiExpanded: wExp, listH: listH, wiredState: wiredState };
             }
 
             const newDetailsCollapsed = detailsVisible ? !chosen.detailsExpanded : false;
             const newWifiCollapsed = wifiVisible ? !chosen.wifiExpanded : false;
+            const newWiredCollapsed = wiredCollapsible ? chosen.wiredState !== "expanded" : false;
+            const newWiredTitleOnly = wiredCollapsible ? chosen.wiredState === "titleOnly" : false;
             if (root.detailsCollapsed !== newDetailsCollapsed)
                 root.detailsCollapsed = newDetailsCollapsed;
             if (root.wifiCollapsed !== newWifiCollapsed)
                 root.wifiCollapsed = newWifiCollapsed;
+            if (root.wiredCollapsed !== newWiredCollapsed)
+                root.wiredCollapsed = newWiredCollapsed;
+            if (root.wiredTitleOnly !== newWiredTitleOnly)
+                root.wiredTitleOnly = newWiredTitleOnly;
             if (Math.abs(root.wifiListMaxHeight - chosen.listH) > 0.5)
                 root.wifiListMaxHeight = chosen.listH;
         } finally {
@@ -410,6 +464,9 @@ Scope {
             root.maybeClosePrompt();
         }
         function onEthernetChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onWiredDevicesChanged() {
             root.recomputeNetworkLayout();
         }
         function onNetworkingEnabledChanged() {
@@ -714,20 +771,25 @@ Scope {
                                 value: Network.ipAddress.length > 0 ? Network.ipAddress : "—"
                                 copyable: Network.ipAddress.length > 0
                             }
-                            QuickStat {
-                                iconName: "timer"
-                                value: root.formatPing()
-                                valueColor: root.hasPingSamples && root.pingLatency < 0
-                                    ? Appearance.m3colors.m3error
-                                    : Appearance.colors.colOnLayer1
-                            }
-                            QuickStat {
-                                iconName: "upload"
-                                value: root.formatRate(root.uploadRate)
-                            }
-                            QuickStat {
-                                iconName: "download"
-                                value: root.formatRate(root.downloadRate)
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+
+                                QuickStat {
+                                    iconName: "download"
+                                    value: root.formatRate(root.downloadRate)
+                                }
+                                QuickStat {
+                                    iconName: "upload"
+                                    value: root.formatRate(root.uploadRate)
+                                }
+                                QuickStat {
+                                    iconName: "timer"
+                                    value: root.formatPing()
+                                    valueColor: root.hasPingSamples && root.pingLatency < 0
+                                        ? Appearance.m3colors.m3error
+                                        : Appearance.colors.colOnLayer1
+                                }
                             }
                         }
 
@@ -826,79 +888,36 @@ Scope {
                         }
                     }
 
-                    // Wired connection (single-row card, no collapse)
-                    PanelCard {
+                    // Wired: title + content row like Wi-Fi; only collapsible
+                    // when more than one wired device exists.
+                    CollapsibleSectionCard {
+                        id: wiredCard
                         visible: Network.ethernetAvailable && Network.networkingEnabled
+                        title: qsTr("Wired")
+                        iconName: "lan"
+                        collapsible: Network.wiredDevices.length > 1
+                        collapsed: root.wiredCollapsed
+                        previewHidden: root.wiredTitleOnly
+                        contentSpacing: 2
+                        onToggleRequested: root.toggleWiredCollapsed()
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 10
+                        collapsedPreview: Repeater {
+                            model: Network.connectedWiredDevices
 
-                            MaterialSymbol {
-                                Layout.alignment: Qt.AlignVCenter
-                                text: "lan"
-                                iconSize: Appearance.font.pixelSize.larger
-                                color: Appearance.colors.colOnLayer1
-                            }
-
-                            ColumnLayout {
+                            WiredRow {
+                                required property var modelData
+                                deviceInfo: modelData
                                 Layout.fillWidth: true
-                                spacing: 0
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    font.pixelSize: Appearance.font.pixelSize.normal
-                                    color: Network.ethernet
-                                        ? Appearance.colors.colOnLayer2
-                                        : Appearance.colors.colSubtext
-                                    text: Network.ethernet && Network.ethernetConnectionName.length > 0
-                                        ? Network.ethernetConnectionName
-                                        : Network.wiredProfiles.length > 0
-                                            ? Network.wiredProfiles[0]
-                                            : qsTr("Wired connection")
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                    font.pixelSize: Appearance.font.pixelSize.small
-                                    color: Appearance.colors.colSubtext
-                                    text: {
-                                        const parts = [];
-                                        if (Network.wiredDevice.length > 0)
-                                            parts.push(Network.wiredDevice);
-                                        if (Network.ethernet) {
-                                            parts.push(Network.ipAddress.length > 0
-                                                ? Network.ipAddress
-                                                : qsTr("Connected"));
-                                        } else {
-                                            parts.push(qsTr("Not connected"));
-                                        }
-                                        return parts.join(" · ");
-                                    }
-                                }
                             }
+                        }
 
-                            PanelPillButton {
-                                Layout.alignment: Qt.AlignVCenter
-                                readonly property bool wiredBusy: Network.connectingWired
-                                    || Network.disconnectingDevice === Network.wiredDevice
-                                enabled: Network.networkingEnabled && !wiredBusy
-                                    && Network.wiredDevice.length > 0
-                                label: Network.connectingWired
-                                    ? qsTr("Connecting...")
-                                    : Network.disconnectingDevice === Network.wiredDevice
-                                        ? qsTr("Disconnecting...")
-                                        : Network.ethernet
-                                            ? qsTr("Disconnect")
-                                            : qsTr("Connect")
-                                onClicked: {
-                                    if (Network.ethernet)
-                                        Network.disconnectWired();
-                                    else
-                                        Network.connectWired();
-                                }
+                        Repeater {
+                            model: Network.wiredDevices
+
+                            WiredRow {
+                                required property var modelData
+                                deviceInfo: modelData
+                                Layout.fillWidth: true
                             }
                         }
                     }
@@ -1210,6 +1229,87 @@ Scope {
                 hoverEnabled: true
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: root.copyText(cell.value)
+            }
+        }
+    }
+
+    component WiredRow: Rectangle {
+        id: wiredRow
+        required property var deviceInfo
+        readonly property bool connected: !!deviceInfo?.connected
+        readonly property bool connecting: Network.connectingWired
+            && Network.connectingWiredDevice === deviceInfo?.device
+        readonly property bool disconnecting: Network.disconnectingDevice === deviceInfo?.device
+        readonly property bool busy: Network.connectingWired
+            || Network.disconnectingDevice.length > 0
+
+        implicitHeight: wiredLayout.implicitHeight + 14
+        radius: Appearance.rounding.small
+        color: connected ? Appearance.colors.colSecondaryContainer : "transparent"
+
+        Behavior on color {
+            animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+        }
+
+        RowLayout {
+            id: wiredLayout
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 8
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                StyledText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    font.pixelSize: Appearance.font.pixelSize.normal
+                    color: wiredRow.connected
+                        ? Appearance.colors.colOnSecondaryContainer
+                        : Appearance.colors.colOnLayer2
+                    text: {
+                        const connection = String(wiredRow.deviceInfo?.connection ?? "");
+                        if (connection.length > 0)
+                            return connection;
+                        if (Network.wiredDevices.length === 1
+                                && Network.wiredProfiles.length > 0)
+                            return Network.wiredProfiles[0];
+                        return qsTr("Wired connection");
+                    }
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    font.pixelSize: Appearance.font.pixelSize.small
+                    color: Appearance.colors.colSubtext
+                    text: String(wiredRow.deviceInfo?.device ?? "")
+                }
+            }
+
+            PanelPillButton {
+                Layout.alignment: Qt.AlignVCenter
+                active: wiredRow.connected
+                enabled: Network.networkingEnabled && !wiredRow.busy
+                    && String(wiredRow.deviceInfo?.device ?? "").length > 0
+                label: wiredRow.connecting
+                    ? qsTr("Connecting...")
+                    : wiredRow.disconnecting
+                        ? qsTr("Disconnecting...")
+                        : wiredRow.connected
+                            ? qsTr("Disconnect")
+                            : qsTr("Connect")
+                onClicked: {
+                    const device = String(wiredRow.deviceInfo?.device ?? "");
+                    if (device.length === 0)
+                        return;
+                    if (wiredRow.connected)
+                        Network.disconnectDevice(device);
+                    else
+                        Network.connectWiredDevice(device);
+                }
             }
         }
     }
