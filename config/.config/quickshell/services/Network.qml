@@ -23,13 +23,19 @@ Singleton {
     property bool ethernetAvailable: false
     property bool wifiScanning: false
     property bool wifiConnecting: false
+    property string connectingSsid: ""
+    property string disconnectingDevice: ""
+    property string forgettingSsid: ""
     property bool refreshing: false
     property string wifiStatus: "disconnected"
     property var wifiNetworks: []
-    readonly property int activeWifiFrequency: {
+    readonly property var activeWifiNetwork: {
         const active = root.wifiNetworks.find(network => network.active);
-        return active ? (active.frequency ?? 0) : 0;
+        return active ?? null;
     }
+    readonly property int activeWifiFrequency: activeWifiNetwork
+        ? (activeWifiNetwork.frequency ?? 0)
+        : 0
     property string networkName: ""
     property int networkStrength: 0
     property var activeDevice: ({})
@@ -38,9 +44,17 @@ Singleton {
     property string networkState: ""
     property bool networkingEnabled: true
     property bool networkingPending: false
+    property bool restoreWifiAfterNetworking: false
     property bool connectingWired: false
     property string wiredDevice: ""
+    property string wifiDevice: ""
+    property string ethernetConnectionName: ""
+    property string wifiConnectionName: ""
+    property var wiredProfiles: []
     property var savedProfiles: []
+    property string publicIp: ""
+    property bool publicIpLoading: false
+    property double publicIpFetchedAt: 0
     property string lastError: ""
 
     readonly property var activeAddresses: activeDevice.addresses ?? []
@@ -108,10 +122,23 @@ Singleton {
             root.fetchDeviceInfo(root.interfaceName);
     }
 
+    function clearError() {
+        root.lastError = "";
+    }
+
+    function refreshPublicIp() {
+        if (root.publicIpLoading)
+            return;
+        root.publicIpLoading = true;
+        publicIpProc.running = false;
+        publicIpProc.running = true;
+    }
+
     function forgetNetwork(ssid: string) {
-        if (ssid.length === 0)
+        if (ssid.length === 0 || root.forgettingSsid.length > 0)
             return;
         root.lastError = "";
+        root.forgettingSsid = ssid;
         forgetProc.ssid = ssid;
         forgetProc.running = false;
         forgetProc.running = true;
@@ -121,6 +148,8 @@ Singleton {
         if (root.networkingPending)
             return;
         root.lastError = "";
+        if (!enabled)
+            root.restoreWifiAfterNetworking = root.wifiEnabled;
         root.networkingPending = true;
         networkingSetProc.pendingEnabled = enabled;
         networkingSetProc.command = ["nmcli", "networking", enabled ? "on" : "off"];
@@ -172,23 +201,29 @@ Singleton {
     }
 
     function rescanWifi() {
-        if (!root.wifiEnabled)
+        if (!root.wifiEnabled || root.wifiScanning)
             return;
         root.wifiScanning = true;
+        rescanProc.running = false;
         rescanProc.running = true;
     }
 
     function connectToWifi(ssid: string, password: string) {
+        if (ssid.length === 0 || root.wifiConnecting)
+            return;
         root.lastError = "";
         root.wifiConnecting = true;
+        root.connectingSsid = ssid;
         connectProc.errorBuffer = "";
         connectProc.ssid = ssid;
         connectProc.password = password ?? "";
+        connectProc.running = false;
         connectProc.running = true;
     }
 
     function connectWired() {
-        if (root.wiredDevice.length === 0 || root.connectingWired)
+        if (root.wiredDevice.length === 0 || root.connectingWired
+                || root.disconnectingDevice === root.wiredDevice)
             return;
         root.lastError = "";
         root.connectingWired = true;
@@ -197,11 +232,26 @@ Singleton {
         connectWiredProc.running = true;
     }
 
-    function disconnectActive() {
-        if (!root.connected || root.interfaceName.length === 0)
+    function disconnectDevice(device: string) {
+        if (device.length === 0 || root.disconnectingDevice.length > 0)
             return;
-        disconnectProc.command = ["nmcli", "device", "disconnect", root.interfaceName];
+        root.lastError = "";
+        root.disconnectingDevice = device;
+        disconnectProc.command = ["nmcli", "device", "disconnect", device];
+        disconnectProc.running = false;
         disconnectProc.running = true;
+    }
+
+    function disconnectActive() {
+        root.disconnectDevice(root.interfaceName);
+    }
+
+    function disconnectWired() {
+        root.disconnectDevice(root.wiredDevice);
+    }
+
+    function disconnectWifi() {
+        root.disconnectDevice(root.wifiDevice);
     }
 
     function fetchDeviceInfo(device: string) {
@@ -226,6 +276,7 @@ Singleton {
         let wifiState = "disconnected";
         let wifiConnName = "";
         let wifiDev = "";
+        let wifiDevName = "";
         let ethConnName = "";
         let ethDev = "";
 
@@ -243,6 +294,7 @@ Singleton {
 
             if (type === "wifi") {
                 hasWifiDevice = true;
+                wifiDevName = device;
                 if (state.startsWith("connected")) {
                     hasWifi = true;
                     wifiState = "connected";
@@ -270,6 +322,9 @@ Singleton {
         root.wifiAvailable = hasWifiDevice;
         root.ethernetAvailable = hasEthernetDevice;
         root.wiredDevice = hasEthernetDevice ? ethDev : "";
+        root.wifiDevice = hasWifiDevice ? wifiDevName : "";
+        root.ethernetConnectionName = hasEthernet ? ethConnName : "";
+        root.wifiConnectionName = hasWifi ? wifiConnName : "";
         root.ethernet = hasEthernet;
         root.wifi = hasWifi;
         root.connected = hasEthernet || hasWifi;
@@ -386,6 +441,22 @@ Singleton {
     }
 
     Process {
+        id: publicIpProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["bash", "-c", "curl -4 -fsS --max-time 3 https://api.ipify.org || curl -4 -fsS --max-time 3 https://ifconfig.me/ip"]
+        stdout: StdioCollector { id: publicIpStdout }
+        onExited: (exitCode, exitStatus) => {
+            root.publicIpLoading = false;
+            root.publicIpFetchedAt = Date.now();
+            if (exitCode !== 0)
+                return;
+            const value = String(publicIpStdout.text ?? "").trim().split("\n")[0].trim();
+            if (value.length > 0 && value.length <= 45 && /^[0-9a-fA-F:.]+$/.test(value))
+                root.publicIp = value;
+        }
+    }
+
+    Process {
         id: monitorProc
         running: true
         environment: ({ LANG: "C", LC_ALL: "C" })
@@ -473,6 +544,16 @@ Singleton {
                     root.networkName = "";
                     root.activeDevice = ({});
                     root.linkSpeed = "";
+                    root.wifiScanning = false;
+                    root.wifiNetworks = [];
+                    root.wifiEnabled = false;
+                    root.wifiPending = false;
+                    networkRadioOffProc.running = false;
+                    networkRadioOffProc.running = true;
+                } else if (root.restoreWifiAfterNetworking) {
+                    root.restoreWifiAfterNetworking = false;
+                    if (root.wifiAvailable)
+                        root.enableWifi(true);
                 }
             }
             root.update();
@@ -504,6 +585,7 @@ Singleton {
             if (exitCode !== 0)
                 return;
             const names = [];
+            const wired = [];
             for (const line of connectionsStdout.text.trim().split("\n")) {
                 if (!line.trim())
                     continue;
@@ -514,8 +596,11 @@ Singleton {
                 const type = parts[1];
                 if ((type === "802-11-wireless" || type === "wifi") && !names.includes(name))
                     names.push(name);
+                else if (type === "802-3-ethernet" && !wired.includes(name))
+                    wired.push(name);
             }
             root.savedProfiles = names;
+            root.wiredProfiles = wired;
         }
     }
 
@@ -526,10 +611,13 @@ Singleton {
         command: ["nmcli", "connection", "delete", "id", ssid]
         stderr: SplitParser {
             onRead: data => {
-                root.lastError = data;
+                root.lastError = data.trim();
             }
         }
         onExited: (exitCode, exitStatus) => {
+            root.forgettingSsid = "";
+            if (exitCode !== 0 && root.lastError.length === 0)
+                root.lastError = qsTr("Could not forget the network.");
             root.update();
             root.refreshWifiNetworks();
         }
@@ -574,13 +662,24 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             root.wifiPending = false;
             if (exitCode === 0) {
-                root.wifiEnabled = enableWifiProc.pendingEnabled;
+                root.wifiEnabled = enableWifiProc.pendingEnabled && root.networkingEnabled;
                 if (!root.wifiEnabled) {
                     root.wifiScanning = false;
                     root.wifiNetworks = [];
                 }
                 root.refreshWifiNetworks();
+                if (root.wifiEnabled)
+                    root.rescanWifi();
             }
+            root.update();
+        }
+    }
+
+    Process {
+        id: networkRadioOffProc
+        environment: ({ LANG: "C", LC_ALL: "C" })
+        command: ["nmcli", "radio", "wifi", "off"]
+        onExited: (exitCode, exitStatus) => {
             root.update();
         }
     }
@@ -611,6 +710,7 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             root.wifiConnecting = false;
+            root.connectingSsid = "";
             if (exitCode !== 0)
                 root.lastError = connectProc.errorBuffer.trim() || qsTr("Could not connect");
             connectProc.password = "";
@@ -641,11 +741,15 @@ Singleton {
         environment: ({ LANG: "C", LC_ALL: "C" })
         stderr: SplitParser {
             onRead: data => {
-                root.lastError = data;
+                root.lastError = data.trim();
             }
         }
         onExited: (exitCode, exitStatus) => {
+            root.disconnectingDevice = "";
+            if (exitCode !== 0 && root.lastError.length === 0)
+                root.lastError = qsTr("Could not disconnect the interface.");
             root.update();
+            root.refreshWifiNetworks();
         }
     }
 }

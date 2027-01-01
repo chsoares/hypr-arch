@@ -23,7 +23,6 @@ PanelWindow {
     readonly property bool open: isLeft
         ? GlobalStates.activeLeftSidebar === panelId
         : GlobalStates.activeRightSidebar === panelId
-    property double lastWheelSwitch: 0
     signal navigate(int direction)
     default property alias content: contentArea.data
 
@@ -34,54 +33,6 @@ PanelWindow {
             GlobalStates.closeLeftSidebar();
         else
             GlobalStates.closeRightSidebar();
-    }
-
-    function findFlickable(item) {
-        if (!item)
-            return null;
-        if (typeof item.contentY === "number"
-            && typeof item.contentHeight === "number"
-            && typeof item.originY === "number"
-            && typeof item.height === "number")
-            return item;
-        const children = item.children ?? [];
-        for (let i = 0; i < children.length; ++i) {
-            const found = root.findFlickable(children[i]);
-            if (found)
-                return found;
-        }
-        return null;
-    }
-
-    function canScroll(flickable, direction: int): bool {
-        if (!flickable)
-            return false;
-        const maxY = Math.max(0, flickable.contentHeight - flickable.height);
-        if (maxY <= 0.5)
-            return false;
-        if (direction > 0)
-            return flickable.contentY < maxY - 1;
-        return flickable.contentY > 1;
-    }
-
-    function handleWheel(event) {
-        const dy = event.angleDelta.y;
-        if (dy === 0)
-            return;
-        const direction = dy < 0 ? 1 : -1;
-        const flickable = root.findFlickable(contentArea);
-        if (flickable && root.canScroll(flickable, direction)) {
-            event.accepted = false;
-            return;
-        }
-        const now = Date.now();
-        if (now - root.lastWheelSwitch < 250) {
-            event.accepted = true;
-            return;
-        }
-        root.lastWheelSwitch = now;
-        GlobalStates.stepRightSidebar(direction);
-        event.accepted = true;
     }
 
     function panelMonitor() {
@@ -306,13 +257,6 @@ PanelWindow {
                         root.navigate(0);
                         event.accepted = true;
                     }
-                }
-
-                WheelHandler {
-                    id: panelWheelNavigation
-                    enabled: !root.isLeft
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: (event) => root.handleWheel(event)
                 }
             }
         }

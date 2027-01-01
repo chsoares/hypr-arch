@@ -23,6 +23,10 @@ Scope {
     readonly property string speedtestError: NetworkSpeed.error
     property bool detailsCollapsed: false
     property bool wifiCollapsed: false
+    property string detailsOverride: "" // "" | "expanded" | "collapsed"
+    property string wifiOverride: ""
+    property real wifiListMaxHeight: 0
+    property bool layoutComputing: false
     readonly property bool speedtestRunning: NetworkSpeed.running
 
     // Live connection stats (while the panel is open).
@@ -46,16 +50,18 @@ Scope {
     }
 
     function selectNetwork(network) {
-        if (!network)
+        if (!network || network.active)
             return;
-        if (network.active)
+        if (Network.wifiConnecting || Network.wifiPending)
             return;
         const secured = (network.security ?? "").length > 0;
         if (secured && !Network.isSavedNetwork(network.ssid)) {
+            Network.clearError();
             root.promptSsid = network.ssid;
             root.password = "";
             root.showPassword = false;
         } else {
+            root.closePrompt();
             Network.connectToWifi(network.ssid, "");
         }
     }
@@ -64,13 +70,20 @@ Scope {
         root.promptSsid = "";
         root.password = "";
         root.showPassword = false;
+        Network.clearError();
+    }
+
+    function maybeClosePrompt() {
+        if (root.promptSsid.length === 0 || Network.wifiConnecting)
+            return;
+        if (Network.wifi && Network.wifiConnectionName === root.promptSsid)
+            root.closePrompt();
     }
 
     function submitPassword(ssid) {
-        if (root.password.length === 0)
+        if (root.password.length === 0 || Network.wifiConnecting)
             return;
         Network.connectToWifi(ssid, root.password);
-        root.closePrompt();
     }
 
     function forgetNetwork(ssid) {
@@ -81,6 +94,143 @@ Scope {
 
     function runSpeedtest() {
         NetworkSpeed.run();
+    }
+
+    function resetNetworkLayoutOverrides() {
+        root.detailsOverride = "";
+        root.wifiOverride = "";
+    }
+
+    function toggleDetailsCollapsed() {
+        const next = !root.detailsCollapsed;
+        root.detailsOverride = next ? "collapsed" : "expanded";
+        root.detailsCollapsed = next;
+        root.recomputeNetworkLayout();
+    }
+
+    function toggleWifiCollapsed() {
+        const next = !root.wifiCollapsed;
+        root.wifiOverride = next ? "collapsed" : "expanded";
+        root.wifiCollapsed = next;
+        root.recomputeNetworkLayout();
+    }
+
+    function recomputeNetworkLayout() {
+        if (root.layoutComputing || !flickable || flickable.height <= 0)
+            return;
+        if (!detailsCard || !wifiCard || !wifiList || !wifiOffText || !wifiEmptyText)
+            return;
+        root.layoutComputing = true;
+        try {
+            const spacing = contentColumn.spacing;
+            const avail = flickable.height - 8;
+            const detailsVisible = detailsCard.visible;
+            const wifiVisible = wifiCard.visible;
+            let othersH = 0;
+            let othersN = 0;
+            const children = contentColumn.children;
+            for (let i = 0; i < children.length; ++i) {
+                const child = children[i];
+                if (!child || child === detailsCard || child === wifiCard)
+                    continue;
+                if (!child.visible)
+                    continue;
+                othersH += child.implicitHeight;
+                othersN += 1;
+            }
+            const baseOthers = othersH + Math.max(0, othersN - 1) * spacing;
+            const detailsExpandedH = 24 + detailsCard.headerHeight + 8 + detailsCard.contentHeight;
+            const detailsCollapsedH = 24 + detailsCard.headerHeight;
+            const wifiCollapsedH = 24 + wifiCard.headerHeight
+                + ((Network.wifi && wifiCard.previewHeight > 0) ? 8 + wifiCard.previewHeight : 0);
+            const wifiListShown = Network.wifiEnabled && Network.wifiNetworks.length > 0;
+            const wifiTextH = !Network.wifiEnabled
+                ? wifiOffText.implicitHeight
+                : (Network.wifiNetworks.length === 0 ? wifiEmptyText.implicitHeight : 0);
+            const wifiChromeH = 24 + wifiCard.headerHeight + 8;
+            const naturalListH = wifiList.count > 0
+                ? (wifiList.contentHeight > 0 ? wifiList.contentHeight : wifiList.count * 46)
+                : 0;
+            const rowH = wifiList.count > 0 ? naturalListH / wifiList.count : 46;
+            const minListH = Math.min(naturalListH, Math.max(1, rowH));
+
+            const heightFor = (detailsExpanded, wifiExpanded, listH) => {
+                let h = baseOthers;
+                let n = othersN;
+                const add = (itemH) => {
+                    h += (n > 0 ? spacing : 0) + itemH;
+                    n += 1;
+                };
+                if (detailsVisible)
+                    add(detailsExpanded ? detailsExpandedH : detailsCollapsedH);
+                if (wifiVisible) {
+                    if (!wifiExpanded)
+                        add(wifiCollapsedH);
+                    else
+                        add(wifiChromeH + (wifiListShown ? listH : wifiTextH));
+                }
+                return h;
+            };
+
+            const dOptions = !detailsVisible
+                ? [false]
+                : root.detailsOverride === "expanded"
+                    ? [true]
+                    : root.detailsOverride === "collapsed"
+                        ? [false]
+                        : [true, false];
+            const wOptions = !wifiVisible
+                ? [false]
+                : root.wifiOverride === "expanded"
+                    ? [true]
+                    : root.wifiOverride === "collapsed"
+                        ? [false]
+                        : Network.connected
+                            ? [false, true]
+                            : [true, false];
+
+            let chosen = null;
+            for (let di = 0; di < dOptions.length && !chosen; ++di) {
+                for (let wi = 0; wi < wOptions.length && !chosen; ++wi) {
+                    const dExp = dOptions[di];
+                    const wExp = wOptions[wi];
+                    if (!wExp) {
+                        if (heightFor(dExp, false, 0) <= avail)
+                            chosen = { detailsExpanded: dExp, wifiExpanded: false, listH: 0 };
+                    } else if (wifiListShown) {
+                        const availableList = avail - heightFor(dExp, true, 0);
+                        const listH = Math.min(naturalListH, Math.max(0, availableList));
+                        if (listH >= minListH - 0.5
+                                && heightFor(dExp, true, listH) <= avail + 0.5)
+                            chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: listH };
+                    } else if (heightFor(dExp, true, 0) <= avail) {
+                        chosen = { detailsExpanded: dExp, wifiExpanded: true, listH: 0 };
+                    }
+                }
+            }
+
+            if (!chosen) {
+                const dExp = detailsVisible && root.detailsOverride !== "collapsed";
+                const wExp = wifiVisible && root.wifiOverride === "expanded";
+                let listH = 0;
+                if (wExp && wifiListShown) {
+                    const availableList = avail - heightFor(dExp, true, 0);
+                    listH = Math.min(naturalListH, Math.max(minListH, availableList));
+                }
+                chosen = { detailsExpanded: dExp, wifiExpanded: wExp, listH: listH };
+            }
+
+            const newDetailsCollapsed = detailsVisible ? !chosen.detailsExpanded : false;
+            const newWifiCollapsed = wifiVisible ? !chosen.wifiExpanded : false;
+            if (root.detailsCollapsed !== newDetailsCollapsed)
+                root.detailsCollapsed = newDetailsCollapsed;
+            if (root.wifiCollapsed !== newWifiCollapsed)
+                root.wifiCollapsed = newWifiCollapsed;
+            if (Math.abs(root.wifiListMaxHeight - chosen.listH) > 0.5)
+                root.wifiListMaxHeight = chosen.listH;
+        } finally {
+            root.layoutComputing = false;
+        }
     }
 
     function signalIcon(strength: int): string {
@@ -132,6 +282,8 @@ Scope {
             return qsTr("Networking off");
         if (Network.networkState.startsWith("connecting") || Network.wifiStatus === "connecting")
             return qsTr("Connecting...");
+        if (Network.ethernet && Network.wifi)
+            return qsTr("Connected · Wired and Wi-Fi");
         if (Network.connected)
             return qsTr("Connected");
         return qsTr("Disconnected");
@@ -211,10 +363,19 @@ Scope {
         function onActiveRightSidebarChanged() {
             if (root.open) {
                 Network.refreshAll();
+                if (Network.wifiEnabled)
+                    Network.rescanWifi();
                 root.closePrompt();
+                root.resetNetworkLayoutOverrides();
+                flickable.contentY = 0;
                 root.resetStats();
+                Qt.callLater(() => root.recomputeNetworkLayout());
                 if (Network.connected)
                     NetworkSpeed.runIfDue(NetworkSpeed.panelOpenIntervalMs);
+                if (Network.connected
+                        && (Network.publicIp.length === 0
+                            || Date.now() - Network.publicIpFetchedAt > 5 * 60 * 1000))
+                    Network.refreshPublicIp();
             } else {
                 root.resetStats();
             }
@@ -229,11 +390,50 @@ Scope {
             } else {
                 netStatsTimer.restart();
                 pingTimer.restart();
+                if (root.open
+                        && (Network.publicIp.length === 0
+                            || Date.now() - Network.publicIpFetchedAt > 5 * 60 * 1000))
+                    Network.refreshPublicIp();
             }
+            root.recomputeNetworkLayout();
         }
         function onInterfaceNameChanged() {
             root.resetStats();
+            if (root.open && Network.connected)
+                Network.refreshPublicIp();
         }
+        function onWifiChanged() {
+            root.maybeClosePrompt();
+            root.recomputeNetworkLayout();
+        }
+        function onWifiConnectionNameChanged() {
+            root.maybeClosePrompt();
+        }
+        function onEthernetChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onNetworkingEnabledChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onWifiEnabledChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onWifiAvailableChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onWifiNetworksChanged() {
+            root.recomputeNetworkLayout();
+        }
+        function onWifiScanningChanged() {
+            root.recomputeNetworkLayout();
+        }
+    }
+
+    Timer {
+        interval: 20000
+        running: root.open && Network.wifiEnabled
+        repeat: true
+        onTriggered: Network.rescanWifi()
     }
 
     Timer {
@@ -300,6 +500,8 @@ Scope {
                 contentHeight: contentColumn.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                onHeightChanged: root.recomputeNetworkLayout()
+                onWidthChanged: root.recomputeNetworkLayout()
 
                 ScrollBar.vertical: ScrollBar {
                     policy: ScrollBar.AsNeeded
@@ -309,6 +511,7 @@ Scope {
                     id: contentColumn
                     width: flickable.width
                     spacing: 12
+                    onImplicitHeightChanged: root.recomputeNetworkLayout()
 
                     // Hero
                     RowLayout {
@@ -426,7 +629,7 @@ Scope {
                         Layout.fillWidth: true
                         Layout.leftMargin: 4
                         Layout.rightMargin: 4
-                        visible: Network.lastError.length > 0
+                        visible: Network.lastError.length > 0 && root.promptSsid.length === 0
                         wrapMode: Text.Wrap
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.m3colors.m3error
@@ -501,6 +704,13 @@ Scope {
 
                             QuickStat {
                                 iconName: "public"
+                                value: Network.publicIp.length > 0
+                                    ? Network.publicIp
+                                    : (Network.publicIpLoading ? qsTr("Checking...") : "—")
+                                copyable: Network.publicIp.length > 0
+                            }
+                            QuickStat {
+                                iconName: "lan"
                                 value: Network.ipAddress.length > 0 ? Network.ipAddress : "—"
                                 copyable: Network.ipAddress.length > 0
                             }
@@ -521,40 +731,17 @@ Scope {
                             }
                         }
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            visible: !Network.connected && Network.ethernetAvailable && Network.networkingEnabled
-                            spacing: 8
-
-                            PanelPillButton {
-                                iconName: "link"
-                                label: Network.connectingWired ? qsTr("Connecting...") : qsTr("Connect")
-                                active: Network.connectingWired
-                                enabled: !Network.connectingWired && Network.wiredDevice.length > 0
-                                onClicked: Network.connectWired()
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                visible: Network.wiredDevice.length > 0
-                                elide: Text.ElideRight
-                                text: Network.connectingWired
-                                    ? qsTr("Activating the wired connection...")
-                                    : qsTr("Reconnect the wired interface")
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                            }
-                        }
                     }
 
                     // Connection details (boxed extra info)
                     CollapsibleSectionCard {
+                        id: detailsCard
                         visible: Network.connected
                         title: qsTr("Connection details")
                         iconName: "info"
                         collapsed: root.detailsCollapsed
                         contentSpacing: 10
-                        onToggleRequested: root.detailsCollapsed = !root.detailsCollapsed
+                        onToggleRequested: root.toggleDetailsCollapsed()
 
                         GridLayout {
                             Layout.fillWidth: true
@@ -639,14 +826,93 @@ Scope {
                         }
                     }
 
-                    // Wi-Fi networks
+                    // Wired connection (single-row card, no collapse)
+                    PanelCard {
+                        visible: Network.ethernetAvailable && Network.networkingEnabled
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            MaterialSymbol {
+                                Layout.alignment: Qt.AlignVCenter
+                                text: "lan"
+                                iconSize: Appearance.font.pixelSize.larger
+                                color: Appearance.colors.colOnLayer1
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Appearance.font.pixelSize.normal
+                                    color: Network.ethernet
+                                        ? Appearance.colors.colOnLayer2
+                                        : Appearance.colors.colSubtext
+                                    text: Network.ethernet && Network.ethernetConnectionName.length > 0
+                                        ? Network.ethernetConnectionName
+                                        : Network.wiredProfiles.length > 0
+                                            ? Network.wiredProfiles[0]
+                                            : qsTr("Wired connection")
+                                }
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    color: Appearance.colors.colSubtext
+                                    text: {
+                                        const parts = [];
+                                        if (Network.wiredDevice.length > 0)
+                                            parts.push(Network.wiredDevice);
+                                        if (Network.ethernet) {
+                                            parts.push(Network.ipAddress.length > 0
+                                                ? Network.ipAddress
+                                                : qsTr("Connected"));
+                                        } else {
+                                            parts.push(qsTr("Not connected"));
+                                        }
+                                        return parts.join(" · ");
+                                    }
+                                }
+                            }
+
+                            PanelPillButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                readonly property bool wiredBusy: Network.connectingWired
+                                    || Network.disconnectingDevice === Network.wiredDevice
+                                enabled: Network.networkingEnabled && !wiredBusy
+                                    && Network.wiredDevice.length > 0
+                                label: Network.connectingWired
+                                    ? qsTr("Connecting...")
+                                    : Network.disconnectingDevice === Network.wiredDevice
+                                        ? qsTr("Disconnecting...")
+                                        : Network.ethernet
+                                            ? qsTr("Disconnect")
+                                            : qsTr("Connect")
+                                onClicked: {
+                                    if (Network.ethernet)
+                                        Network.disconnectWired();
+                                    else
+                                        Network.connectWired();
+                                }
+                            }
+                        }
+                    }
+
+                    // Wi-Fi
                     CollapsibleSectionCard {
-                        visible: Network.wifiAvailable || Network.wifiNetworks.length > 0
-                        title: qsTr("Wi-Fi networks")
+                        id: wifiCard
+                        visible: Network.networkingEnabled
+                            && (Network.wifiAvailable || Network.wifiNetworks.length > 0)
+                        title: qsTr("Wi-Fi")
                         iconName: "wifi"
                         collapsed: root.wifiCollapsed
                         contentSpacing: 4
-                        onToggleRequested: root.wifiCollapsed = !root.wifiCollapsed
+                        onToggleRequested: root.toggleWifiCollapsed()
 
                         headerActions: StyledSwitch {
                             checked: Network.wifiEnabled
@@ -655,54 +921,55 @@ Scope {
                             onClicked: Network.enableWifi(!Network.wifiEnabled)
                         }
 
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Layout.bottomMargin: 4
+                        collapsedPreview: Repeater {
+                            model: Network.activeWifiNetwork ? [Network.activeWifiNetwork] : []
 
-                            StyledText {
+                            WifiRow {
+                                required property var modelData
+                                network: modelData
                                 Layout.fillWidth: true
-                                font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colSubtext
-                                text: Network.wifiScanning ? qsTr("Scanning...") : (Network.wifiEnabled ? qsTr("Available networks") : "")
-                            }
-
-                            PanelPillButton {
-                                iconName: "refresh"
-                                label: Network.wifiScanning ? qsTr("Scanning...") : qsTr("Scan")
-                                active: Network.wifiEnabled
-                                enabled: Network.wifiEnabled && !Network.wifiScanning
-                                onClicked: Network.rescanWifi()
                             }
                         }
 
                         StyledText {
+                            id: wifiOffText
                             Layout.fillWidth: true
                             visible: !Network.wifiEnabled
-                            Layout.topMargin: 4
-                            Layout.bottomMargin: 4
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: Appearance.colors.colSubtext
                             text: qsTr("Wi-Fi is turned off.")
                         }
 
                         StyledText {
+                            id: wifiEmptyText
                             Layout.fillWidth: true
                             visible: Network.wifiEnabled && Network.wifiNetworks.length === 0
-                            Layout.topMargin: 4
-                            Layout.bottomMargin: 4
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: Appearance.colors.colSubtext
-                            text: Network.wifiScanning ? qsTr("Scanning for networks...") : qsTr("No networks found.")
+                            text: Network.wifiScanning ? qsTr("Scanning...") : qsTr("No networks found.")
                         }
 
-                        Repeater {
+                        ListView {
+                            id: wifiList
+                            visible: Network.wifiEnabled && Network.wifiNetworks.length > 0
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: visible
+                                ? Math.min(contentHeight, Math.max(0, root.wifiListMaxHeight))
+                                : 0
+                            clip: true
+                            spacing: 2
+                            boundsBehavior: Flickable.StopAtBounds
+                            interactive: contentHeight > height + 0.5
                             model: Network.wifiNetworks
+                            ScrollBar.vertical: ScrollBar {
+                                policy: ScrollBar.AsNeeded
+                            }
 
-                            WifiRow {
+                            delegate: WifiRow {
                                 required property var modelData
+                                width: ListView.view.width
+                                height: implicitHeight
                                 network: modelData
-                                Layout.fillWidth: true
                             }
                         }
                     }
@@ -950,35 +1217,49 @@ Scope {
     component WifiRow: Rectangle {
         id: wifiRow
         required property var network
-        readonly property bool prompting: root.promptSsid === network.ssid
         readonly property bool active: !!network.active
+        readonly property bool secured: (network.security ?? "").length > 0
         readonly property bool saved: Network.isSavedNetwork(network.ssid)
-        readonly property bool hovered: rowMouse.containsMouse
+        readonly property bool prompting: root.promptSsid === network.ssid
+        readonly property bool connecting: Network.wifiConnecting && Network.connectingSsid === network.ssid
+        readonly property bool disconnecting: wifiRow.active
+            && Network.disconnectingDevice === Network.wifiDevice
+        readonly property bool forgetting: Network.forgettingSsid === network.ssid
+        readonly property bool pending: Network.wifiConnecting || Network.wifiPending
+            || Network.disconnectingDevice.length > 0 || Network.forgettingSsid.length > 0
+        readonly property bool hovered: rowHover.hovered
+        readonly property bool clickEnabled: !wifiRow.active && !wifiRow.prompting
+            && !wifiRow.pending && Network.wifiEnabled
 
         implicitHeight: rowColumn.implicitHeight + 14
-        color: active ? Appearance.colors.colSecondaryContainer
-            : (hovered ? Appearance.colors.colLayer2Hover : "transparent")
+        color: wifiRow.active
+            ? Appearance.colors.colSecondaryContainer
+            : (wifiRow.hovered && wifiRow.clickEnabled) || wifiRow.prompting
+                ? Appearance.colors.colLayer2Hover
+                : "transparent"
         radius: Appearance.rounding.small
-        clip: true
 
         Behavior on color {
             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
         }
 
         onPromptingChanged: {
-            if (prompting) {
+            if (wifiRow.prompting) {
                 passwordField.text = "";
                 root.showPassword = false;
                 Qt.callLater(() => passwordField.forceActiveFocus());
             }
         }
 
+        HoverHandler {
+            id: rowHover
+        }
+
         MouseArea {
-            id: rowMouse
             anchors.fill: parent
-            hoverEnabled: true
-            enabled: !wifiRow.prompting
-            cursorShape: wifiRow.active ? Qt.ArrowCursor : Qt.PointingHandCursor
+            enabled: wifiRow.clickEnabled
+            acceptedButtons: Qt.LeftButton
+            cursorShape: wifiRow.clickEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.selectNetwork(wifiRow.network)
         }
 
@@ -996,75 +1277,62 @@ Scope {
                 spacing: 8
 
                 MaterialSymbol {
+                    Layout.alignment: Qt.AlignVCenter
                     text: root.signalIcon(wifiRow.network.strength ?? 0)
                     iconSize: Appearance.font.pixelSize.larger
                     fill: wifiRow.active ? 1 : 0
-                    color: Appearance.colors.colAccent
+                    color: wifiRow.active
+                        ? Appearance.colors.colOnSecondaryContainer
+                        : Appearance.colors.colAccent
                 }
 
                 StyledText {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     font.pixelSize: Appearance.font.pixelSize.normal
-                    color: wifiRow.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
+                    color: wifiRow.active
+                        ? Appearance.colors.colOnSecondaryContainer
+                        : Appearance.colors.colOnLayer2
                     text: wifiRow.network.ssid
                 }
 
                 StyledText {
-                    visible: wifiRow.active
+                    visible: wifiRow.connecting
                     font.pixelSize: Appearance.font.pixelSize.small
-                    color: Appearance.colors.colOnSecondaryContainer
-                    text: `${wifiRow.network.strength ?? 0}%`
+                    color: Appearance.colors.colSubtext
+                    text: qsTr("Connecting...")
                 }
 
                 MaterialSymbol {
-                    visible: !wifiRow.active && (wifiRow.network.security ?? "").length > 0
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: wifiRow.secured && !wifiRow.active && !wifiRow.connecting
                     text: "lock"
                     iconSize: Appearance.font.pixelSize.small
                     color: Appearance.colors.colSubtext
                 }
 
-                MaterialSymbol {
-                    visible: wifiRow.active
-                    text: "check_circle"
-                    iconSize: Appearance.font.pixelSize.small
-                    color: Appearance.colors.colOnSecondaryContainer
-                }
-
-                RippleButton {
-                    visible: wifiRow.active
-                    Layout.preferredWidth: 28
-                    Layout.preferredHeight: 28
-                    buttonRadius: Appearance.rounding.full
-                    onClicked: Network.disconnectActive()
-
-                    contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "link_off"
-                        iconSize: Appearance.font.pixelSize.normal
-                        color: Appearance.colors.colOnSecondaryContainer
-                    }
-                }
-
-                RippleButton {
-                    visible: (wifiRow.active || wifiRow.saved) && (wifiRow.hovered || wifiRow.prompting)
-                    Layout.preferredWidth: 28
-                    Layout.preferredHeight: 28
-                    buttonRadius: Appearance.rounding.full
+                PanelPillButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: (wifiRow.active || wifiRow.saved) && !wifiRow.connecting
+                    enabled: !wifiRow.pending && !wifiRow.prompting
+                    active: wifiRow.active
+                    label: wifiRow.forgetting ? qsTr("Forgetting...") : qsTr("Forget")
                     onClicked: root.forgetNetwork(wifiRow.network.ssid)
+                }
 
-                    contentItem: MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "delete_outline"
-                        iconSize: Appearance.font.pixelSize.normal
-                        color: wifiRow.active ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
-                    }
+                PanelPillButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: wifiRow.active && !wifiRow.connecting
+                    enabled: !wifiRow.pending
+                    active: true
+                    label: wifiRow.disconnecting ? qsTr("Disconnecting...") : qsTr("Disconnect")
+                    onClicked: Network.disconnectWifi()
                 }
             }
 
             // Password prompt
             ColumnLayout {
-                visible: wifiRow.prompting
+                visible: wifiRow.prompting && !wifiRow.connecting
                 Layout.fillWidth: true
                 spacing: 6
 
@@ -1096,41 +1364,54 @@ Scope {
                         background: Rectangle {
                             radius: Appearance.rounding.small
                             border.width: 2
-                            border.color: passwordField.activeFocus ? Appearance.colors.colPrimary : Appearance.colors.colOutlineVariant
+                            border.color: passwordField.activeFocus
+                                ? Appearance.colors.colPrimary
+                                : Appearance.colors.colOutlineVariant
                             color: "transparent"
                         }
                     }
 
                     RippleButton {
-                        Layout.preferredWidth: 34
-                        Layout.preferredHeight: 34
+                        Layout.preferredWidth: 28
+                        Layout.preferredHeight: 28
+                        Layout.alignment: Qt.AlignVCenter
                         buttonRadius: Appearance.rounding.full
+                        enabled: !Network.wifiConnecting
                         onClicked: root.showPassword = !root.showPassword
 
                         contentItem: MaterialSymbol {
-                            anchors.centerIn: parent
                             text: root.showPassword ? "visibility_off" : "visibility"
                             iconSize: Appearance.font.pixelSize.normal
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                             color: Appearance.colors.colOnLayer2
                         }
                     }
                 }
 
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: Network.lastError.length > 0
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Appearance.font.pixelSize.small
+                    color: Appearance.m3colors.m3error
+                    text: Network.lastError
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: 8
 
                     Item { Layout.fillWidth: true }
 
-                    DialogButton {
-                        buttonText: qsTr("Cancel")
-                        colEnabled: Appearance.colors.colOnLayer2
+                    PanelPillButton {
+                        label: qsTr("Cancel")
                         onClicked: root.closePrompt()
                     }
-                    DialogButton {
-                        buttonText: Network.wifiConnecting ? qsTr("Connecting...") : qsTr("Connect")
+                    PanelPillButton {
+                        label: Network.wifiConnecting ? qsTr("Connecting...") : qsTr("Connect")
                         enabled: !Network.wifiConnecting && root.password.length > 0
-                        colEnabled: Appearance.colors.colOnLayer2
+                        active: enabled
                         onClicked: root.submitPassword(wifiRow.network.ssid)
                     }
                 }

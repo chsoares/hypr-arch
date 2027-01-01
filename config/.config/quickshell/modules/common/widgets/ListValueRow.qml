@@ -34,6 +34,7 @@ Rectangle {
 
         StyledText {
             Layout.alignment: Qt.AlignVCenter
+            Layout.minimumWidth: 0
             Layout.maximumWidth: 200
             text: root.label
             font.pixelSize: Appearance.font.pixelSize.normal
@@ -47,7 +48,9 @@ Rectangle {
 
         StyledText {
             Layout.alignment: Qt.AlignVCenter
+            Layout.minimumWidth: 0
             Layout.maximumWidth: 240
+            Layout.preferredWidth: Math.min(implicitWidth, 240)
             text: root.value
             font.pixelSize: Appearance.font.pixelSize.normal
             color: Appearance.colors.colOnLayer1

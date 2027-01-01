@@ -195,6 +195,8 @@ reused as a standard, add a named token (for example
   on the monitor the panel belongs to. Clicking another monitor leaves the
   panel open; the focus grab re-arms once the pointer returns to the panel's
   monitor.
+- **Panel navigation**: keyboard/arrows only (`Left`/`Up`/`Right`/`Down`);
+  mouse wheel scrolls panel content and never switches right-sidebar panels.
 - **Bar highlight**: bar panel/clock highlights appear only on the monitor
   where the open sidebar is rendered. `SUPER+N` (and the right-sidebar toggle)
   closes any open right sidebar; it opens the main panel only when none is open.
@@ -219,6 +221,40 @@ reused as a standard, add a named token (for example
     results only show after completion in a fixed-height result line (labels
     `small` `colSubtext`, values `normal` `colOnLayer2`), with the progress
     bar overlaid on that line and errors in the same slot.
+  - Network panel: the primary connection card summarizes the active route
+    and `Connection details` follows it. The `Wired` single-row `PanelCard`
+    (no collapse; visible when an Ethernet device exists and networking is
+    on) shows a `lan` icon, connection name + `device · IP` or `Not connected`,
+    and a `PanelPillButton` `Connect`/`Disconnect`; it stays available while
+    on Wi-Fi so wired and Wi-Fi are switched by disconnecting the other. Hero
+    subtitle uses `Connected · Wired and Wi-Fi` when both are up. Quick stats
+    in the primary card start with **public IP** (`public` globe icon), then
+    **local IP** (`lan` icon), then ping/upload/download; public IP is fetched
+    lazily via curl when the panel opens / connection changes and cached for
+    five minutes. The `Wi-Fi`
+    card header switch controls the radio; there is no "Available networks"
+    label and no `Scan` button (auto-scan on open and every 20 s while the
+    panel is open). Wi-Fi rows live in an internally scrollable `ListView`
+    capped to the panel's remaining height so the panel itself does not
+    scroll: leading signal icon (`colAccent`, active uses
+    `colOnSecondaryContainer` + `fill: 1` on `colSecondaryContainer`), SSID,
+    static lock for secured inactive networks, **no strength percentage** (the
+    icon + Connection details carry it), and always-visible labeled
+    `PanelPillButton`s `Forget` (saved/active) and `Disconnect` (active).
+    Never reveal actions on hover or let hover change the row layout; hover
+    only changes the row background. Collapsed Wi-Fi shows the header plus the
+    active connection row when connected to Wi-Fi, and just the header when
+    wired/not connected. Inline password prompt uses the bordered field
+    pattern with show/hide, inline error, and `Cancel`/`Connect` pills; it
+    stays open on failure and closes on success. Auto layout keeps the panel
+    scroll-free and collapses Wi-Fi by default whenever a connection is
+    already active (`Connection details` stays expanded by priority; Wi-Fi
+    auto-expands only when not connected or when manually expanded, shrinking
+    the Wi-Fi list height first and collapsing the lower-priority card to
+    fit); manual chevron toggles override auto state and expanding a card
+    auto-collapses others to compensate. When the general networking switch
+    is off, both the Wired and Wi-Fi cards are hidden and the Wi-Fi radio is
+    turned off too.
   - Never fork a local copy of a shared card component; fix the shared one.
 - **Left sidebar (`SidebarLeft`)**:
   - `colLayer0` window, hero margin 12, full-width `SidebarCard`s with

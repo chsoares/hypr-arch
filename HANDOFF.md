@@ -73,6 +73,27 @@ visual rules, and the former `TODO.md` roadmap lives below.
     back to networking toggle when no Wi-Fi device); default network app
     commands use `nm-connection-editor`; install enables NetworkManager and
     ships `wpa_supplicant` + `linux-firmware`;
+  - Network panel redesign: Wi-Fi rows use labeled `Forget` (saved/active) and
+    `Disconnect` (active) pills with no hover-revealed actions, no layout
+    jumps, and no strength percentage text; inline password prompt reports
+    errors and stays open on failure; the `Wired` card is a single-row
+    `PanelCard` with Connect/Disconnect and stays visible alongside Wi-Fi so
+    wired and Wi-Fi can be chosen when both are connected; hero subtitle shows
+    `Connected · Wired and Wi-Fi`; primary quick stats show public IP (`public`
+    icon, curl lookup cached 5 min) then local IP (`lan` icon) before
+    ping/rates; `ListValueRow` values gained `minimumWidth: 0` so long values
+    ellide inside the right rail instead of pushing the copy action out; the
+    card is titled `Wi-Fi` with no
+    Available networks label or Scan button (auto-scan on open + every 20 s);
+    the network list has its own scroll capped to remaining panel height;
+    Wi-Fi auto-collapses by default whenever a connection is active (manual
+    chevron can expand it) and `Connection details`/Wi-Fi auto-collapse to keep
+    the panel scroll-free with manual overrides; collapsed Wi-Fi shows the
+    active Wi-Fi row when connected and header-only when on wired; the general
+    networking toggle also turns the Wi-Fi radio off, restores it when turned
+    back on if it was on, and hides the Wired/Wi-Fi cards while off; right
+    sidebar mouse-wheel panel switching removed (arrows/keys only);
+    `CollapsibleSectionCard` gained an optional `collapsedPreview` slot;
   - `Audio`: media player rows; browser/Electron MPRIS stubs with no
     title/artist filtered out; display titles normalized (X/Twitter page title
     reduced to tweet text, URLs stripped, whitespace collapsed, max 80 chars

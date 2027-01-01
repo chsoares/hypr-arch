@@ -16,9 +16,13 @@ Rectangle {
     property bool collapsed: false
     property real contentSpacing: 4
     property alias headerActions: headerActionsRow.data
+    property alias collapsedPreview: collapsedPreviewColumn.data
 
     readonly property real headerHeight: headerRow.implicitHeight
     readonly property real contentHeight: contentColumn.implicitHeight
+    readonly property real previewHeight: collapsedPreviewColumn.children.length > 0
+        ? collapsedPreviewColumn.implicitHeight
+        : 0
     readonly property bool isCollapsed: card.collapsible && card.collapsed
     signal toggleRequested()
 
@@ -28,7 +32,9 @@ Rectangle {
     color: Appearance.colors.colLayer2
     radius: Appearance.rounding.normal
     clip: true
-    implicitHeight: 24 + headerHeight + (isCollapsed ? 0 : 8 + contentHeight)
+    implicitHeight: 24 + headerHeight + (isCollapsed
+        ? (previewHeight > 0 ? 8 + previewHeight : 0)
+        : (contentHeight > 0 ? 8 + contentHeight : 0))
 
     Behavior on implicitHeight {
         NumberAnimation {
@@ -93,7 +99,28 @@ Rectangle {
     }
 
     Item {
+        id: previewArea
+        visible: card.isCollapsed && card.previewHeight > 0
+        anchors {
+            top: headerRow.bottom
+            topMargin: 8
+            left: parent.left
+            right: parent.right
+            leftMargin: 12
+            rightMargin: 12
+        }
+        height: collapsedPreviewColumn.implicitHeight
+
+        ColumnLayout {
+            id: collapsedPreviewColumn
+            width: parent.width
+            spacing: card.contentSpacing
+        }
+    }
+
+    Item {
         id: contentArea
+        enabled: !card.isCollapsed
         anchors {
             top: headerRow.bottom
             topMargin: 8
