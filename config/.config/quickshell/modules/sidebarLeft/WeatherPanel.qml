@@ -11,9 +11,28 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 10
 
+    property bool hideCity: false
+    property bool hideForecast: false
     property bool editingCity: false
     property int suggestionIndex: 0
     readonly property string configuredCity: Weather.configuredCity
+
+    function contentHeight(hideForecast, hideCity) {
+        let total = 0;
+        let count = 0;
+        if (!hideCity) {
+            total += cityArea.implicitHeight;
+            count += 1;
+        }
+        total += currentRow.implicitHeight;
+        count += 1;
+        if (!hideForecast && Weather.forecast.length > 0) {
+            total += forecastDivider.implicitHeight;
+            total += forecastRow.implicitHeight;
+            count += 2;
+        }
+        return total + Math.max(0, count - 1) * root.spacing;
+    }
 
     function beginEditCity() {
         root.editingCity = true;
@@ -136,6 +155,7 @@ ColumnLayout {
     // back to automatic IP geolocation.
     Item {
         id: cityArea
+        visible: !root.hideCity
         Layout.fillWidth: true
         implicitHeight: cityBox.height
         z: 10
@@ -347,6 +367,7 @@ ColumnLayout {
     // Current conditions: big icon + temperature on the left, icon-only
     // details on the right.
     RowLayout {
+        id: currentRow
         Layout.fillWidth: true
         spacing: 16
 
@@ -415,17 +436,19 @@ ColumnLayout {
     }
 
     Rectangle {
+        id: forecastDivider
         Layout.fillWidth: true
-        visible: Weather.forecast.length > 0
+        visible: !root.hideForecast && Weather.forecast.length > 0
         implicitHeight: 1
         color: Appearance.colors.colOutlineVariant
         opacity: 0.4
     }
 
     RowLayout {
+        id: forecastRow
         Layout.fillWidth: true
         spacing: 0
-        visible: Weather.forecast.length > 0
+        visible: !root.hideForecast && Weather.forecast.length > 0
 
         Repeater {
             model: Weather.forecast

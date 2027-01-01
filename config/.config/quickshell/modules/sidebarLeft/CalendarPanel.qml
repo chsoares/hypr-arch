@@ -14,7 +14,19 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 4
 
+    property bool hideYearProgress: false
     property int monthShift: 0
+
+    function contentHeight(hideYearProgress) {
+        let total = headerRow.implicitHeight + weekdayRow.implicitHeight
+            + 6 * root.cellHeight;
+        let count = 1 + 1 + 6;
+        if (!hideYearProgress) {
+            total += yearProgressRow.implicitHeight + 10; // top/bottom margins (5 + 5)
+            count += 1;
+        }
+        return total + Math.max(0, count - 1) * root.spacing;
+    }
     property var viewingDate: CalendarLayout.getDateInXMonthsTime(monthShift)
     property var calendarLayout: CalendarLayout.getCalendarLayout(viewingDate, monthShift === 0)
     readonly property int weekColumnWidth: 34
@@ -71,6 +83,7 @@ ColumnLayout {
 
     // Header: month pill on the left, navigation chevrons on the right.
     RowLayout {
+        id: headerRow
         Layout.fillWidth: true
         spacing: 5
 
@@ -121,9 +134,11 @@ ColumnLayout {
 
     // Year progress.
     RowLayout {
+        id: yearProgressRow
         Layout.fillWidth: true
         Layout.topMargin: 5
         Layout.bottomMargin: 5
+        visible: !root.hideYearProgress
         spacing: 8
 
         StyledText {
@@ -166,6 +181,7 @@ ColumnLayout {
 
     // Weekday header with the week-number gutter.
     Row {
+        id: weekdayRow
         Layout.alignment: Qt.AlignHCenter
         spacing: 0
 

@@ -260,8 +260,17 @@ reused as a standard, add a named token (for example
   - `colLayer0` window, hero margin 12, full-width `SidebarCard`s with
     padding 12, title 17, optional header.
   - Order: hero clock → weather → calendar → productivity panel. The
-    productivity panel fills remaining vertical height; no page scrollbar when
-    content fits. `SidebarCard` title icons use neutral `colOnLayer1`.
+    productivity panel fills remaining vertical height; content sits in a
+    `Flickable` fallback (no scrollbar when it fits).
+  - **Adaptive height rules**: compare the effective (logical, post-scaling)
+    monitor height against 1080. Below 1080 the **productivity panel is hidden
+    entirely**; if weather + calendar then fit expanded, stop there
+    (e.g. the 810px-scale DP-1 fits both full). If they still do not fit, trim
+    in this order: 1) Weather multi-day forecast strip (with divider; current
+    conditions stay), 2) Calendar year-progress row, 3) Weather city picker.
+    If it still does not fit, accept the `Flickable` scroll. Only vertical
+    blocks are removed; horizontal geometry, fonts, and calendar cell sizes
+    never change. `SidebarCard` title icons use neutral `colOnLayer1`.
   - **Productivity panel**: card with horizontal icon-only tabs (same
     `PrimaryTabBar` rules: selected `colPrimary` fill 0, accent underline 56px)
     in order **To Do**, **Alarms**, **Timers**; card padding 12.

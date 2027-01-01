@@ -43,6 +43,13 @@ visual rules, and the former `TODO.md` roadmap lives below.
   - passwordless sudo quick toggle closes the right sidebar before launching
     `pkexec` so the GTK password dialog gets focus.
 - **Left sidebar / productivity**:
+  - Left sidebar has a `Flickable` fallback and adaptive height rules based on
+    effective (logical) monitor height: below 1080 the productivity panel is
+    hidden entirely; if weather + full calendar still do not fit, trim in order
+    Weather multi-day forecast strip, Calendar year-progress row, Weather city
+    picker; if still not fitting, the Flickable scrolls. Horizontal geometry,
+    fonts and calendar cell sizes never change; scaled laptop monitors fit full
+    weather + full calendar without productivity or scroll;
   - Weather/City/Calendar layout; weather icon colors; TOD forecast
     precipitation semantics (Open-Meteo `daily.precipitation_sum`, wttr hourly
     sum); trace values show `<0.1 mm` / `<0.01 in`;

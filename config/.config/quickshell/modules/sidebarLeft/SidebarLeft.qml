@@ -14,6 +14,41 @@ Scope {
     id: root
 
     readonly property bool open: GlobalStates.activeLeftSidebar === "clock"
+    readonly property real panelVerticalMargin: Appearance.sizes.hyprlandGapsOut * 2 + 30
+    readonly property real effectiveHeight: leftFlickable.height > 0
+        ? leftFlickable.height + root.panelVerticalMargin
+        : 0
+    readonly property bool showProductivity: root.effectiveHeight <= 0
+        || root.effectiveHeight >= 1079.5
+
+    // Fit solver, in priority order:
+    // 1) below 1080 effective height, hide the productivity panel;
+    // 2) if weather + calendar still do not fit, trim weather forecast days;
+    // 3) then the calendar year-progress bar;
+    // 4) then the weather city picker;
+    // 5) if it still does not fit, the sidebar Flickable scrolls.
+    function fitsWithCuts(hideForecast, hideYearProgress, hideCity) {
+        if (leftFlickable.height <= 0)
+            return true;
+        let total = heroRow.implicitHeight + 2;
+        total += weatherCard.padding * 2
+            + weatherPanel.contentHeight(hideForecast, hideCity);
+        total += calendarCard.padding * 2
+            + calendarPanel.contentHeight(hideYearProgress);
+        if (root.showProductivity)
+            total += 220;
+        const itemCount = 3 + (root.showProductivity ? 1 : 0);
+        total += Math.max(0, itemCount - 1) * contentColumn.spacing;
+        return total <= leftFlickable.height + 0.5;
+    }
+
+    readonly property bool hideForecast: leftFlickable.height > 0
+        && !root.fitsWithCuts(false, false, false)
+    readonly property bool hideYearProgress: root.hideForecast
+        && !root.fitsWithCuts(true, false, false)
+    readonly property bool hideCity: root.hideYearProgress
+        && !root.fitsWithCuts(true, true, false)
+
     property string currentTime: root.formatTime(new Date())
     property string currentDate: Qt.locale().toString(DateTime.clock.date, "dddd, d MMMM yyyy")
 
@@ -51,73 +86,97 @@ Scope {
                 calendarPanel.stepMonth(direction);
         }
 
-        ColumnLayout {
-            id: contentColumn
+        Flickable {
+            id: leftFlickable
             anchors.fill: parent
-            spacing: 12
+            contentWidth: width
+            contentHeight: Math.max(height, contentColumn.implicitHeight)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
 
-            // Hero
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
-                Layout.topMargin: 2
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+            }
+
+            ColumnLayout {
+                id: contentColumn
+                width: leftFlickable.width
+                height: Math.max(leftFlickable.height, implicitHeight)
                 spacing: 12
 
-                Rectangle {
-                    Layout.preferredWidth: 48
-                    Layout.preferredHeight: 48
-                    radius: 16
-                    color: Appearance.colors.colSecondaryContainer
-
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "today"
-                        iconSize: Appearance.sizes.sidebarHeroIconSize
-                        color: Appearance.m3colors.m3onSecondaryContainer
-                    }
-                }
-
-                ColumnLayout {
+                // Hero
+                RowLayout {
+                    id: heroRow
                     Layout.fillWidth: true
-                    spacing: 0
+                    Layout.leftMargin: 12
+                    Layout.rightMargin: 12
+                    Layout.topMargin: 2
+                    spacing: 12
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: root.currentTime
-                        font.family: Appearance.font.family.title
-                        font.pixelSize: Appearance.font.pixelSize.huge * 1.5
-                        color: Appearance.colors.colOnLayer0
+                    Rectangle {
+                        Layout.preferredWidth: 48
+                        Layout.preferredHeight: 48
+                        radius: 16
+                        color: Appearance.colors.colSecondaryContainer
+
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: "today"
+                            iconSize: Appearance.sizes.sidebarHeroIconSize
+                            color: Appearance.m3colors.m3onSecondaryContainer
+                        }
                     }
 
-                    StyledText {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: root.currentDate
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colSubtext
+                        spacing: 0
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            text: root.currentTime
+                            font.family: Appearance.font.family.title
+                            font.pixelSize: Appearance.font.pixelSize.huge * 1.5
+                            color: Appearance.colors.colOnLayer0
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            text: root.currentDate
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            color: Appearance.colors.colSubtext
+                        }
                     }
                 }
-            }
 
-            // Weather
-            SidebarCard {
-                WeatherPanel {}
-            }
-
-            // Calendar
-            SidebarCard {
-                CalendarPanel {
-                    id: calendarPanel
+                // Weather
+                SidebarCard {
+                    id: weatherCard
+                    WeatherPanel {
+                        id: weatherPanel
+                        hideCity: root.hideCity
+                        hideForecast: root.hideForecast
+                    }
                 }
-            }
 
-            // Productivity: To Do / Alarms / Timers, takes remaining space
-            ProductivityPanel {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 220
+                // Calendar
+                SidebarCard {
+                    id: calendarCard
+                    CalendarPanel {
+                        id: calendarPanel
+                        hideYearProgress: root.hideYearProgress
+                    }
+                }
+
+                // Productivity: only shown on >= 1080 effective height
+                ProductivityPanel {
+                    id: productivityPanel
+                    visible: root.showProductivity
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredHeight: 220
+                }
             }
         }
     }
