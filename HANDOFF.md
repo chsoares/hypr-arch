@@ -153,11 +153,11 @@ visual rules, and the former `TODO.md` roadmap lives below.
   `dim_around` never dims it; panels and overview are `Top` (overview dims
   background but bar stays visible); cheatsheet, notifications, OSD, session
   and screen corners are `Overlay`. Because `Overlay` stays above fullscreen
-  windows, the bar hides itself when the active workspace on its monitor has a
-  fullscreen window (`HyprlandData.windowList` fullscreen >= 2), which also
-  covers shell-restart while a fullscreen app already exists. Keep this
-  hierarchy when adding/altering surfaces. Sidebar/media controls dim in
-  `rules.lua`.
+  windows, the bar and notification popup hide themselves when the active
+  workspace on their monitor has a fullscreen window
+  (`HyprlandData.isFullscreenOnMonitor`, fullscreen >= 2, also covers
+  shell-restart while a fullscreen app already exists). Keep this hierarchy
+  when adding/altering surfaces. Sidebar/media controls dim in `rules.lua`.
 - **Focus grab**: `HyprlandFocusGrab` clears on any click outside whitelisted
   surfaces globally; `SidebarPanel` handles this with `hyprctl cursorpos -j`
   and re-arms via a 150ms timer when pointer returns to panel monitor.

@@ -189,8 +189,9 @@ reused as a standard, add a named token (for example
 - **Panel dim & layers**: sidebars and media controls enable Hyprland
   `dim_around`. The bar lives in `WlrLayer.Overlay` so sidebar/overview dims
   never darken it; panels and overview use `WlrLayer.Top`. Because overlay
-  layers sit above fullscreen, the bar hides itself when its monitor/workspace
-  has a fullscreen window (including after a shell restart). Cheatsheet,
+  layers sit above fullscreen, the bar and notification popup hide themselves
+  when their monitor/workspace has a fullscreen window (including after a shell
+  restart). Cheatsheet,
   notifications, OSD, session and screen corners are also `Overlay` so they
   can appear over fullscreen.
 - **Outside clicks**: sidebars close on outside click only when the click is

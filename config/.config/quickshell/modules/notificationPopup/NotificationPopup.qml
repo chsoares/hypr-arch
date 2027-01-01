@@ -14,7 +14,9 @@ Scope {
 
     PanelWindow {
         id: root
-        visible: (Notifications.popupList.length > 0)
+        readonly property bool fullscreenOnScreen:
+            HyprlandData.isFullscreenOnMonitor(Hyprland.focusedMonitor?.name ?? "")
+        visible: Notifications.popupList.length > 0 && !root.fullscreenOnScreen
         screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? null
 
         WlrLayershell.namespace: "quickshell:notificationPopup"

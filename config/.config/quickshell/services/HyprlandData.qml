@@ -27,6 +27,17 @@ Singleton {
         getLayers.running = true
     }
 
+    function isFullscreenOnMonitor(monitorName: string): bool {
+        const monitor = (root.monitors ?? []).find(m => m.name === monitorName);
+        if (!monitor)
+            return false;
+        const activeWorkspaceId = monitor.activeWorkspace?.id ?? -1;
+        return (root.windowList ?? []).some(win =>
+            Number(win.fullscreen ?? 0) >= 2
+            && win.monitor === monitor.id
+            && (win.workspace?.id ?? -1) === activeWorkspaceId);
+    }
+
     Component.onCompleted: {
         updateWindowList()
         updateLayers()

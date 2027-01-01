@@ -82,18 +82,8 @@ Scope {
             // handled by hiding the bar per monitor/workspace below (Overlay
             // itself would otherwise stay above a fullscreen window).
             WlrLayershell.layer: WlrLayer.Overlay
-            readonly property var monitorData: (HyprlandData.monitors ?? []).find(
-                monitor => monitor.name === modelData.name) ?? null
-            readonly property bool fullscreenOnScreen: {
-                const monitor = barRoot.monitorData;
-                if (!monitor)
-                    return false;
-                const activeWorkspaceId = monitor.activeWorkspace?.id ?? -1;
-                return (HyprlandData.windowList ?? []).some(win =>
-                    Number(win.fullscreen ?? 0) >= 2
-                    && win.monitor === monitor.id
-                    && (win.workspace?.id ?? -1) === activeWorkspaceId);
-            }
+            readonly property bool fullscreenOnScreen:
+                HyprlandData.isFullscreenOnMonitor(modelData.name)
             visible: !barRoot.fullscreenOnScreen
             implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
             exclusiveZone: Appearance.sizes.baseBarHeight + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
