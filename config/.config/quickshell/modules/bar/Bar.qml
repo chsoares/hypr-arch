@@ -78,7 +78,23 @@ Scope {
             }
 
             WlrLayershell.namespace: "quickshell:bar"
-            WlrLayershell.layer: WlrLayer.Overlay
+            // Top (not Overlay) so a fullscreen window covers the bar. Hide it
+            // explicitly too, since Hyprland allows newly mapped Top layers
+            // over an already-fullscreen window after a shell restart.
+            WlrLayershell.layer: WlrLayer.Top
+            readonly property var monitorData: (HyprlandData.monitors ?? []).find(
+                monitor => monitor.name === modelData.name) ?? null
+            readonly property bool fullscreenOnScreen: {
+                const monitor = barRoot.monitorData;
+                if (!monitor)
+                    return false;
+                const activeWorkspaceId = monitor.activeWorkspace?.id ?? -1;
+                return (HyprlandData.windowList ?? []).some(win =>
+                    Number(win.fullscreen ?? 0) >= 2
+                    && win.monitor === monitor.id
+                    && (win.workspace?.id ?? -1) === activeWorkspaceId);
+            }
+            visible: !barRoot.fullscreenOnScreen
             implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
             exclusiveZone: Appearance.sizes.baseBarHeight + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
             mask: Region {

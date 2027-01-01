@@ -149,10 +149,14 @@ visual rules, and the former `TODO.md` roadmap lives below.
   screen is unset (compositor picks output). Use `hyprctl layers -j` lookup as
   in `SidebarPanel.qml`; cursor monitor check uses `Hyprland.monitors.values`
   geometry.
-- **Overlay stacking**: bar is `WlrLayer.Overlay`, panels and overview are
-  `Top` (overview dims background but bar stays visible), cheatsheet is
-  `Overlay` and covers bar. Session is full overlay. Keep this hierarchy when
-  adding/altering surfaces. Sidebar/media controls dim in `rules.lua`.
+- **Overlay stacking**: bar and panels/overview are `WlrLayer.Top` (bar still
+  renders above overview/sidebar dim); cheatsheet, notifications, OSD, session
+  and screen corners are `Overlay` so they can appear over fullscreen. The bar
+  must stay `Top` so a fullscreen window covers it, and additionally hides
+  itself when the active workspace on its monitor has a fullscreen window
+  (`HyprlandData.windowList` fullscreen >= 2), covering shell-restart while a
+  fullscreen app already exists. Keep this hierarchy when adding/altering
+  surfaces. Sidebar/media controls dim in `rules.lua`.
 - **Focus grab**: `HyprlandFocusGrab` clears on any click outside whitelisted
   surfaces globally; `SidebarPanel` handles this with `hyprctl cursorpos -j`
   and re-arms via a 150ms timer when pointer returns to panel monitor.
