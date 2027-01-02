@@ -69,7 +69,9 @@ visual rules, and the former `TODO.md` roadmap lives below.
     running; media/resource/bar priorities and monospace counters.
 - **Right sidebar**:
   - main hero + quick toggles + Notifications card + bottom tabs
-    System / Resources / Updates (icon-only horizontal tabs);
+    System / Resources / Updates (icon-only horizontal tabs); Resources tab
+    shows Processor, Memory, Storage, Temperature, GPU usage, VRAM before
+    Download/Upload (GPU/VRAM via nvidia-smi or AMD sysfs, hidden with no GPU);
   - scoped sudo grants hidden from UI; housekeeping colors kept;
   - Audio panel, Network panel (Ookla speedtest CLI, throttled results),
     Bluetooth panel, Battery panel; shared card/list patterns; empty optional
