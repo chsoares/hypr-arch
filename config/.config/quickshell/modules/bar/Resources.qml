@@ -34,9 +34,11 @@ Item {
         return false;
     }
 
-    readonly property bool anyConfigured: root.enabled
-        && ["cpu", "memory", "disk", "temperature", "download", "upload"]
+    readonly property bool anyConfigured: root.enabled && (
+        ["cpu", "memory", "disk", "temperature", "download", "upload"]
             .some(resource => root.modeFor(resource) !== "off")
+        || (ResourceUsage.gpuAvailable && (
+            root.modeFor("gpu") !== "off" || root.modeFor("vram") !== "off")))
 
     visible: root.anyConfigured
     implicitWidth: rowLayout.implicitWidth + rowLayout.anchors.leftMargin + rowLayout.anchors.rightMargin
@@ -68,6 +70,22 @@ Item {
             iconName: "hard_drive"
             percentage: ResourceUsage.diskUsedPercentage ?? 0
             shown: root.isShown("disk", ResourceUsage.diskUsedPercentage ?? 0, Config.options?.bar?.resources?.diskThreshold ?? 80)
+            Layout.leftMargin: shown ? 4 : 0
+        }
+
+        Resource {
+            iconName: "speed"
+            percentage: ResourceUsage.gpuUsage ?? 0
+            shown: ResourceUsage.gpuAvailable
+                && root.isShown("gpu", ResourceUsage.gpuUsage ?? 0, Config.options?.bar?.resources?.gpuThreshold ?? 80)
+            Layout.leftMargin: shown ? 4 : 0
+        }
+
+        Resource {
+            iconName: "memory_alt"
+            percentage: ResourceUsage.vramUsedPercentage ?? 0
+            shown: ResourceUsage.gpuAvailable
+                && root.isShown("vram", ResourceUsage.vramUsedPercentage ?? 0, Config.options?.bar?.resources?.vramThreshold ?? 80)
             Layout.leftMargin: shown ? 4 : 0
         }
 

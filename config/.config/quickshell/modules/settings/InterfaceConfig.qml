@@ -189,6 +189,42 @@ ContentPage {
 
         ContentSubsection {
             visible: Config.options.bar.resources.enable && root.resourcesAdvanced
+            title: "GPU"
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.gpu
+                threshold: Config.options.bar.resources.gpuThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
+                    Config.options.bar.resources.gpu = newValue;
+                }
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.gpuThreshold = newValue;
+                }
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
+            title: "VRAM"
+            ResourceModeRow {
+                currentMode: Config.options.bar.resources.vram
+                threshold: Config.options.bar.resources.vramThreshold
+                from: 1
+                to: 100
+                unit: "%"
+                onModeSelected: (newValue) => {
+                    Config.options.bar.resources.vram = newValue;
+                }
+                onThresholdEdited: (newValue) => {
+                    Config.options.bar.resources.vramThreshold = newValue;
+                }
+            }
+        }
+
+        ContentSubsection {
+            visible: Config.options.bar.resources.enable && root.resourcesAdvanced
             title: "Temperature"
             ResourceModeRow {
                 currentMode: Config.options.bar.resources.temperature

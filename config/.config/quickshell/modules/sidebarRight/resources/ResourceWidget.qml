@@ -11,21 +11,25 @@ Rectangle {
     radius: Appearance.rounding.small
     color: "transparent"
 
-    function formatVram(): string {
-        const used = ResourceUsage.vramUsedMB ?? 0;
-        const total = ResourceUsage.vramTotalMB ?? 0;
-        if (total >= 1024) {
-            const usedGb = used / 1024;
-            const totalGb = total / 1024;
-            const totalText = Number.isInteger(totalGb)
-                ? totalGb.toFixed(0)
-                : totalGb.toFixed(1);
-            return `${usedGb.toFixed(1)} / ${totalText} GB`;
+    function formatCapacityUsage(usedMB: real, totalMB: real, fraction: real): string {
+        const pct = `${Math.round((fraction ?? (totalMB > 0 ? usedMB / totalMB : 0)) * 100)}%`;
+        if (totalMB >= 1024) {
+            const usedGB = usedMB / 1024;
+            const totalGB = totalMB / 1024;
+            const totalText = totalGB >= 100
+                    || Math.abs(totalGB - Math.round(totalGB)) < 0.05
+                ? totalGB.toFixed(0)
+                : totalGB.toFixed(1);
+            return `${usedGB.toFixed(1)} / ${totalText} GB (${pct})`;
         }
-        return `${Math.round(used)} / ${Math.round(total)} MB`;
+        return `${Math.round(usedMB)} / ${Math.round(totalMB)} MB (${pct})`;
     }
 
     property var resourceItems: {
+        const memoryUsedMB = (ResourceUsage.memoryUsed ?? 0) / 1024;
+        const memoryTotalMB = (ResourceUsage.memoryTotal ?? 0) / 1024;
+        const diskUsedMB = (ResourceUsage.diskUsedGB ?? 0) * 1024;
+        const diskTotalMB = (ResourceUsage.diskTotalGB ?? 0) * 1024;
         const items = [
             {
                 "name": qsTr("Processor"),
@@ -36,20 +40,14 @@ Rectangle {
             {
                 "name": qsTr("Memory"),
                 "icon": "memory",
-                "value": Math.round(ResourceUsage.memoryUsedPercentage * 100),
-                "unit": "%"
+                "value": root.formatCapacityUsage(memoryUsedMB, memoryTotalMB, ResourceUsage.memoryUsedPercentage),
+                "unit": ""
             },
             {
                 "name": qsTr("Storage"),
                 "icon": "hard_drive",
-                "value": Math.round(ResourceUsage.diskUsedPercentage * 100),
-                "unit": "%"
-            },
-            {
-                "name": qsTr("Temperature"),
-                "icon": "thermostat",
-                "value": Math.round(ResourceUsage.cpuTemperature),
-                "unit": "°C"
+                "value": root.formatCapacityUsage(diskUsedMB, diskTotalMB, ResourceUsage.diskUsedPercentage),
+                "unit": ""
             }
         ]
         if (ResourceUsage.gpuAvailable) {
@@ -62,10 +60,19 @@ Rectangle {
             items.push({
                 "name": qsTr("VRAM"),
                 "icon": "memory_alt",
-                "value": root.formatVram(),
+                "value": root.formatCapacityUsage(
+                    ResourceUsage.vramUsedMB ?? 0,
+                    ResourceUsage.vramTotalMB ?? 0,
+                    ResourceUsage.vramUsedPercentage),
                 "unit": ""
             });
         }
+        items.push({
+            "name": qsTr("Temperature"),
+            "icon": "thermostat",
+            "value": Math.round(ResourceUsage.cpuTemperature),
+            "unit": "°C"
+        });
         items.push(
             {
                 "name": qsTr("Download"),

@@ -430,10 +430,13 @@ reused as a standard, add a named token (for example
   - **System tab**: same `ListValueRow` with copy action on each field:
     User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
     No ascii art; memory/disk stay in Resources.
-  - **Resources tab**: Processor, Memory, Storage, Temperature, GPU (%), VRAM
-    (`used / total GB`), Download, Upload. GPU/VRAM rows appear when a GPU is
-    detected (NVIDIA via `nvidia-smi`, AMD via DRM sysfs) and sit before the
-    network rows.
+  - **Resources tab**: Processor, Memory, Storage, GPU (%), VRAM, Temperature,
+    Download, Upload. Memory, Storage and VRAM use `used / total GB (pct%)`
+    (e.g. `1.4 / 8 GB (20%)`). GPU/VRAM rows appear when a GPU is detected
+    (NVIDIA via `nvidia-smi`, AMD via DRM sysfs) and sit before Temperature
+    and the network rows. Bar resource toggles in Settings → Bar → Resources
+    include GPU and VRAM with the same always/threshold/off modes and
+    thresholds.
   - All tab labels sentence/title case — no all-caps.
 - **Empty states:** centered icon 44px + descriptive text 16px in
   `colSubtext`; keep compact.

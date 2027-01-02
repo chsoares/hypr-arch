@@ -70,8 +70,10 @@ visual rules, and the former `TODO.md` roadmap lives below.
 - **Right sidebar**:
   - main hero + quick toggles + Notifications card + bottom tabs
     System / Resources / Updates (icon-only horizontal tabs); Resources tab
-    shows Processor, Memory, Storage, Temperature, GPU usage, VRAM before
-    Download/Upload (GPU/VRAM via nvidia-smi or AMD sysfs, hidden with no GPU);
+    shows Processor, Memory, Storage, GPU usage, VRAM, Temperature, Download,
+    Upload (Memory/Storage/VRAM as `used / total GB (pct%)`; GPU/VRAM via
+    nvidia-smi or AMD sysfs, hidden with no GPU); bar Resources advanced
+    settings also expose GPU and VRAM always/threshold/off toggles;
   - scoped sudo grants hidden from UI; housekeeping colors kept;
   - Audio panel, Network panel (Ookla speedtest CLI, throttled results),
     Bluetooth panel, Battery panel; shared card/list patterns; empty optional

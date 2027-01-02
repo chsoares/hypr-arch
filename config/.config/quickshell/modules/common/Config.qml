@@ -127,12 +127,16 @@ Singleton {
                     property string cpu: "always" // always | threshold | off
                     property string memory: "always"
                     property string disk: "always"
+                    property string gpu: "threshold"
+                    property string vram: "threshold"
                     property string temperature: "threshold"
                     property string download: "threshold"
                     property string upload: "threshold"
                     property int cpuThreshold: 80
                     property int memoryThreshold: 80
                     property int diskThreshold: 80
+                    property int gpuThreshold: 80
+                    property int vramThreshold: 80
                     property int temperatureThreshold: 70
                     property int downloadThreshold: 10
                     property int uploadThreshold: 10

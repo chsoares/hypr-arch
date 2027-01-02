@@ -24,6 +24,8 @@ Singleton {
     property var previousCpuStats // Internal for CPU calculation
 
     property double diskUsedPercentage: 0
+    property double diskUsedGB: 0
+    property double diskTotalGB: 0
     property double cpuTemperature: 0 // In Celsius
     property double gpuUsage: 0
     property double vramUsedMB: 0
@@ -188,6 +190,8 @@ Singleton {
                 if (parts.length === 2) {
                     const usedBlocks = Number(parts[0]);
                     const totalBlocks = Number(parts[1]);
+                    ResourceUsage.diskUsedGB = usedBlocks / 1048576;
+                    ResourceUsage.diskTotalGB = totalBlocks / 1048576;
                     if (totalBlocks > 0) {
                         ResourceUsage.diskUsedPercentage = usedBlocks / totalBlocks;
                     } else {
@@ -195,6 +199,8 @@ Singleton {
                     }
                 } else {
                     ResourceUsage.diskUsedPercentage = 0;
+                    ResourceUsage.diskUsedGB = 0;
+                    ResourceUsage.diskTotalGB = 0;
                 }
             }
         }
