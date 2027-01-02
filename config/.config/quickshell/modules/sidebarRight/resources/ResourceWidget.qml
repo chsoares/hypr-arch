@@ -11,8 +11,7 @@ Rectangle {
     radius: Appearance.rounding.small
     color: "transparent"
 
-    function formatCapacityUsage(usedMB: real, totalMB: real, fraction: real): string {
-        const pct = `${Math.round((fraction ?? (totalMB > 0 ? usedMB / totalMB : 0)) * 100)}%`;
+    function formatCapacityUsage(usedMB: real, totalMB: real): string {
         if (totalMB >= 1024) {
             const usedGB = usedMB / 1024;
             const totalGB = totalMB / 1024;
@@ -20,9 +19,9 @@ Rectangle {
                     || Math.abs(totalGB - Math.round(totalGB)) < 0.05
                 ? totalGB.toFixed(0)
                 : totalGB.toFixed(1);
-            return `${usedGB.toFixed(1)} / ${totalText} GB (${pct})`;
+            return `${usedGB.toFixed(1)} / ${totalText} GB`;
         }
-        return `${Math.round(usedMB)} / ${Math.round(totalMB)} MB (${pct})`;
+        return `${Math.round(usedMB)} / ${Math.round(totalMB)} MB`;
     }
 
     property var resourceItems: {
@@ -40,13 +39,13 @@ Rectangle {
             {
                 "name": qsTr("Memory"),
                 "icon": "memory",
-                "value": root.formatCapacityUsage(memoryUsedMB, memoryTotalMB, ResourceUsage.memoryUsedPercentage),
+                "value": root.formatCapacityUsage(memoryUsedMB, memoryTotalMB),
                 "unit": ""
             },
             {
                 "name": qsTr("Storage"),
                 "icon": "hard_drive",
-                "value": root.formatCapacityUsage(diskUsedMB, diskTotalMB, ResourceUsage.diskUsedPercentage),
+                "value": root.formatCapacityUsage(diskUsedMB, diskTotalMB),
                 "unit": ""
             }
         ]
@@ -62,8 +61,7 @@ Rectangle {
                 "icon": "memory_alt",
                 "value": root.formatCapacityUsage(
                     ResourceUsage.vramUsedMB ?? 0,
-                    ResourceUsage.vramTotalMB ?? 0,
-                    ResourceUsage.vramUsedPercentage),
+                    ResourceUsage.vramTotalMB ?? 0),
                 "unit": ""
             });
         }
