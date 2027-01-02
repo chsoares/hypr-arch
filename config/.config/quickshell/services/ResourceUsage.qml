@@ -25,6 +25,11 @@ Singleton {
 
     property double diskUsedPercentage: 0
     property double cpuTemperature: 0 // In Celsius
+    property double gpuUsage: 0
+    property double vramUsedMB: 0
+    property double vramTotalMB: 0
+    property double vramUsedPercentage: 0
+    property bool gpuAvailable: false
     property double netDownloadSpeed: 0 // In KB/s
     property double netUploadSpeed: 0   // In KB/s
     property var previousNetStats // Internal for network speed calculation
@@ -126,6 +131,10 @@ Singleton {
             cpuTempProcess.running = false;
             cpuTempProcess.running = true;
 
+            // Trigger GPU usage / VRAM Process
+            gpuUsageProcess.running = false;
+            gpuUsageProcess.running = true;
+
             // Parse Network Usage
             const textNetDev = fileNetDev.text()
             // Use auto-detected network interface
@@ -190,6 +199,41 @@ Singleton {
             }
         }
         stderr: SplitParser { onRead: data => console.error(`ResourceUsage: Disk process error: ${data.trim()}`); }
+    }
+
+    // Process for GPU usage and VRAM (NVIDIA via nvidia-smi; AMD fallback via sysfs)
+    Process {
+        id: gpuUsageProcess
+        command: ["bash", "-c", `
+if command -v nvidia-smi >/dev/null 2>&1; then
+  out=$(nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -d ' ')
+  [ -n "$out" ] && echo "$out"
+else
+  for dev in /sys/class/drm/card*/device; do
+    if [ -r "$dev/gpu_busy_percent" ] && [ -r "$dev/mem_info_vram_used" ] && [ -r "$dev/mem_info_vram_total" ]; then
+      used=$(( $(cat "$dev/mem_info_vram_used") / 1048576 ))
+      total=$(( $(cat "$dev/mem_info_vram_total") / 1048576 ))
+      echo "$(cat "$dev/gpu_busy_percent"),$used,$total"
+      break
+    fi
+  done
+fi
+`]
+        running: false
+
+        stdout: SplitParser {
+            onRead: data => {
+                const parts = data.trim().split(",").map(Number);
+                if (parts.length >= 3 && isFinite(parts[0]) && isFinite(parts[1]) && isFinite(parts[2])) {
+                    ResourceUsage.gpuUsage = parts[0] / 100;
+                    ResourceUsage.vramUsedMB = parts[1];
+                    ResourceUsage.vramTotalMB = parts[2];
+                    ResourceUsage.vramUsedPercentage = parts[2] > 0 ? parts[1] / parts[2] : 0;
+                    ResourceUsage.gpuAvailable = true;
+                }
+            }
+        }
+        stderr: SplitParser { onRead: data => console.error(`ResourceUsage: GPU process error: ${data.trim()}`); }
     }
 
     // Process for CPU Temperature

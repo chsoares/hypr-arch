@@ -430,6 +430,10 @@ reused as a standard, add a named token (for example
   - **System tab**: same `ListValueRow` with copy action on each field:
     User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
     No ascii art; memory/disk stay in Resources.
+  - **Resources tab**: Processor, Memory, Storage, Temperature, GPU (%), VRAM
+    (`used / total GB`), Download, Upload. GPU/VRAM rows appear when a GPU is
+    detected (NVIDIA via `nvidia-smi`, AMD via DRM sysfs) and sit before the
+    network rows.
   - All tab labels sentence/title case — no all-caps.
 - **Empty states:** centered icon 44px + descriptive text 16px in
   `colSubtext`; keep compact.
