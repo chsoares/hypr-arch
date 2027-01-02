@@ -23,19 +23,6 @@ Item {
     readonly property string distroValue: root.present(
         `${SystemInfo.distroName}${SystemInfo.architecture.length > 0 ? ` ${SystemInfo.architecture}` : ""}`
     )
-    readonly property string networkValue: {
-        if (!Network.connected)
-            return "—";
-        const address = Network.ipAddressRaw.length > 0
-            ? Network.ipAddressRaw
-            : Network.ipAddress;
-        if (address.length === 0)
-            return "—";
-        return Network.interfaceName.length > 0
-            ? `${address} (${Network.interfaceName})`
-            : address;
-    }
-
     readonly property var rows: [
         {"icon": "person", "label": qsTr("User"), "value": root.present(SystemInfo.username)},
         {"icon": "dns", "label": qsTr("Hostname"), "value": root.present(SystemInfo.hostname)},
@@ -44,8 +31,7 @@ Item {
         {"icon": "settings", "label": qsTr("Kernel"), "value": root.present(SystemInfo.kernelVersion)},
         {"icon": "terminal", "label": qsTr("Terminal"), "value": root.present(SystemInfo.terminalVersion)},
         {"icon": "code", "label": qsTr("Shell"), "value": root.present(SystemInfo.shellVersion)},
-        {"icon": "developer_board", "label": qsTr("CPU"), "value": root.present(SystemInfo.cpuInfo)},
-        {"icon": "lan", "label": qsTr("Network"), "value": root.networkValue}
+        {"icon": "developer_board", "label": qsTr("CPU"), "value": root.present(SystemInfo.cpuInfo)}
     ]
 
     Flickable {

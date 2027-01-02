@@ -428,8 +428,9 @@ reused as a standard, add a named token (for example
     optional trailing 28×28 `content_copy` button. No colored icons, no
     second description line, no bold weights, no extra vertical gaps.
   - **System tab**: same `ListValueRow` with copy action on each field:
-    User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU, Network.
-    No ascii art; memory/disk stay in Resources.
+    User, Hostname, Uptime, Distro, Kernel, Terminal, Shell, CPU.
+    No ascii art; memory/disk stay in Resources and network lives in the
+    Network panel.
   - **Resources tab**: Processor, Memory, Storage, GPU (%), VRAM, Temperature,
     Download, Upload. Memory, Storage and VRAM use `used / total GB` without
     a redundant percentage (e.g. `1.4 / 8 GB`). GPU/VRAM rows appear when a
